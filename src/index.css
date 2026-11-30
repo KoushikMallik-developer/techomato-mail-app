@@ -1,0 +1,120 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Gmail-style Material 3 tokens. Components only use these names, so both themes stay in sync. */
+:root {
+  --bg: #f6f8fc;
+  --auth-bg: #f0f4f9;
+  --surface: #ffffff;
+  --surface-2: #eaf1fb; /* search field, hovered chips */
+  --surface-3: #f2f6fc; /* read rows, subtle fills */
+  --fg: #1f1f1f;
+  --fg-muted: #444746;
+  --fg-subtle: #5f6368;
+  --outline: #747775;
+  --divider: #e0e3e7;
+  --hover: rgba(68, 71, 70, 0.08);
+  --primary: #0b57d0;
+  --on-primary: #ffffff;
+  --primary-hover: #0a4cba;
+  --primary-container: #d3e3fd; /* active nav item */
+  --compose: #c2e7ff;
+  --compose-hover: #b3dcf7;
+  --error: #b3261e;
+  --success: #146c2e;
+  --snackbar: #303030;
+  --primary-inverse: #a8c7fa; /* action text on the snackbar */
+}
+
+.dark {
+  --bg: #111214;
+  --auth-bg: #111214;
+  --surface: #1e1f22;
+  --surface-2: #2a2b2f;
+  --surface-3: #26272a;
+  --fg: #e3e3e3;
+  --fg-muted: #c4c7c5;
+  --fg-subtle: #9aa0a6;
+  --outline: #8e918f;
+  --divider: #3c4043;
+  --hover: rgba(227, 227, 227, 0.08);
+  --primary: #a8c7fa;
+  --on-primary: #062e6f;
+  --primary-hover: #c2d7fb;
+  --primary-container: #004a77;
+  --compose: #004a77;
+  --compose-hover: #0b5a8f;
+  --error: #f2b8b5;
+  --success: #6dd58c;
+  --snackbar: #e3e3e3;
+  --primary-inverse: #0b57d0;
+}
+
+@theme inline {
+  --font-sans: 'Roboto', 'Helvetica Neue', Arial, sans-serif;
+  --color-bg: var(--bg);
+  --color-auth-bg: var(--auth-bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-fg: var(--fg);
+  --color-fg-muted: var(--fg-muted);
+  --color-fg-subtle: var(--fg-subtle);
+  --color-outline: var(--outline);
+  --color-divider: var(--divider);
+  --color-hover: var(--hover);
+  --color-primary: var(--primary);
+  --color-on-primary: var(--on-primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-container: var(--primary-container);
+  --color-compose: var(--compose);
+  --color-compose-hover: var(--compose-hover);
+  --color-error: var(--error);
+  --color-success: var(--success);
+  --color-snackbar: var(--snackbar);
+  --color-primary-inverse: var(--primary-inverse);
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    @apply bg-bg font-sans text-sm text-fg antialiased;
+  }
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+}
+
+@keyframes tmail-indeterminate {
+  0% { transform: translateX(-100%) scaleX(0.3); }
+  50% { transform: translateX(20%) scaleX(0.6); }
+  100% { transform: translateX(100%) scaleX(0.3); }
+}
+@keyframes tmail-slide-up {
+  from { transform: translateY(16px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+@keyframes tmail-pulse {
+  50% { opacity: 0.5; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Compose editor: Tailwind's reset strips list and quote styling, which mail needs back. */
+.tmail-editor ul { list-style: disc; padding-left: 2em; }
+.tmail-editor ol { list-style: decimal; padding-left: 2em; }
+.tmail-editor blockquote { margin: 0 0 0 0.8ex; border-left: 1px solid var(--divider); padding-left: 1ex; }
+.tmail-editor a { color: var(--primary); text-decoration: underline; }
+.tmail-editor .tmail-quote, .tmail-editor .tmail-signature { color: var(--fg-muted); }
+.tmail-editor img { max-width: 100%; height: auto; }
