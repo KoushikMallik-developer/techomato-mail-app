@@ -14,6 +14,7 @@ import {
   useAdminInvitesQuery,
   useAdminRetryProvisioningMutation,
   useAdminRevokeInviteMutation,
+  useAdminSetRegistrationMutation,
   useAdminRevokeSessionsMutation,
   useAdminStatsQuery,
   useAdminUpdateUserMutation,
@@ -545,6 +546,8 @@ function Invites() {
   const { data, isLoading } = useAdminInvitesQuery()
   const [create, { isLoading: creating }] = useAdminCreateInviteMutation()
   const [revoke] = useAdminRevokeInviteMutation()
+  const [setRegistration, { isLoading: switching }] = useAdminSetRegistrationMutation()
+  const isSuper = useAppSelector((s) => s.auth.user?.role === 'super_admin')
   const [note, setNote] = useState('')
   const [days, setDays] = useState(7)
   const [link, setLink] = useState<string | null>(null)
@@ -561,8 +564,25 @@ function Invites() {
   if (isLoading || !data) return <Muted>Loading…</Muted>
   return (
     <div className="p-6">
-      <p className="text-sm text-fg-muted">
-        {MODE_TEXT[data.mode]} The mode is set on the server with <code className="font-mono text-xs">REGISTRATION_MODE</code>.
+      <label className="flex items-center gap-3 text-sm font-medium text-fg">
+        <input
+          type="checkbox"
+          role="switch"
+          className="size-5 accent-primary"
+          checked={data.mode !== 'open'}
+          disabled={!isSuper || switching}
+          onChange={async (e) => {
+            const mode = e.target.checked ? 'invite' : 'open'
+            if (mode === 'open' && !window.confirm('Open sign-up to anyone? There is no CAPTCHA, so sign-ups are capped per hour.')) return
+            const r = await setRegistration(mode)
+            if ('error' in r) dispatch(showToast((r.error as { message: string }).message, 'error'))
+          }}
+        />
+        Invite-only sign-up
+      </label>
+      <p className="mt-2 text-sm text-fg-muted">
+        {MODE_TEXT[data.mode]}
+        {!isSuper && ' Only a super admin can change this.'}
       </p>
 
       <form

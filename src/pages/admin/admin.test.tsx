@@ -26,12 +26,13 @@ beforeEach(() => {
     }
     if (cfg.url === '/admin/invites') return { data: { mode: 'invite', items: [invite] } }
     if (cfg.url === '/admin/invites/i1') return { data: null }
+    if (cfg.url === '/admin/registration') return { data: { mode: 'open' } }
     throw new Error(`unexpected ${cfg.url}`)
   }) as never)
 })
 afterEach(() => vi.restoreAllMocks())
 
-const renderAdmin = (path: string, role: 'user' | 'admin') =>
+const renderAdmin = (path: string, role: 'user' | 'admin' | 'super_admin') =>
   renderAt(
     <Routes>
       <Route element={<RequireAdmin />}>
@@ -56,6 +57,22 @@ describe('admin console', () => {
     expect(api.request).toHaveBeenCalledWith(
       expect.objectContaining({ url: '/admin/users/u2', method: 'patch', data: { status: 'suspended', reason: 'spam complaints' } }),
     )
+  })
+
+  it('lets a super admin turn invite-only sign-up off, after confirming', async () => {
+    vi.spyOn(window, 'confirm').mockReturnValue(true)
+    renderAdmin('/admin/invites', 'super_admin')
+    const toggle = await screen.findByRole('switch', { name: 'Invite-only sign-up' })
+    expect(toggle).toBeChecked()
+    await userEvent.click(toggle)
+    expect(window.confirm).toHaveBeenCalled()
+    expect(api.request).toHaveBeenCalledWith(expect.objectContaining({ url: '/admin/registration', method: 'put', data: { mode: 'open' } }))
+  })
+
+  it('shows the sign-up switch to plain admins, but locked', async () => {
+    renderAdmin('/admin/invites', 'admin')
+    expect(await screen.findByRole('switch', { name: 'Invite-only sign-up' })).toBeDisabled()
+    expect(screen.getByText(/Only a super admin can change this/)).toBeInTheDocument()
   })
 
   it('creates an invite, shows its link once, and revokes another', async () => {

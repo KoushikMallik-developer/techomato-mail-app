@@ -98,6 +98,10 @@ const adminApi = mailApi.enhanceEndpoints({ addTagTypes: ['AdminUsers', 'AdminUs
       query: (data) => ({ url: '/admin/invites', method: 'post', data }),
       invalidatesTags: ['Invites', 'Audit'],
     }),
+    adminSetRegistration: b.mutation<{ mode: 'open' | 'invite' }, 'open' | 'invite'>({
+      query: (mode) => ({ url: '/admin/registration', method: 'put', data: { mode } }),
+      invalidatesTags: ['Invites', 'Audit'],
+    }),
     adminRevokeInvite: b.mutation<void, string>({
       query: (id) => ({ url: `/admin/invites/${id}`, method: 'delete' }),
       invalidatesTags: ['Invites', 'Audit'],
@@ -117,4 +121,5 @@ export const {
   useAdminInvitesQuery,
   useAdminCreateInviteMutation,
   useAdminRevokeInviteMutation,
+  useAdminSetRegistrationMutation,
 } = adminApi
