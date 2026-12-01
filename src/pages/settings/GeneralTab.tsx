@@ -2,8 +2,10 @@ import { useState } from 'react'
 import { Editor } from '@/components/compose/Editor'
 import { useAppDispatch, useAppSelector } from '@/app/store'
 import { Button } from '@/components/ui/Button'
+import { TextField } from '@/components/ui/TextField'
 import { authApi } from '@/features/auth/authApi'
 import { userUpdated } from '@/features/auth/authSlice'
+import { SIGNATURE_STYLES, buildSignature, type SignatureFields, type SignatureStyle } from '@/features/compose/signatureTemplates'
 import type { Profile } from '@/features/auth/types'
 import { showToast } from '@/features/ui/toastSlice'
 import { errorMessage } from '@/lib/api'
@@ -51,6 +53,40 @@ const tile = (on: boolean) =>
   `flex cursor-pointer flex-col gap-2 rounded-lg border p-2 text-sm transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-primary ${
     on ? 'border-primary bg-primary-container/50 font-semibold' : 'border-divider hover:border-outline'
   }`
+
+/** Fills the signature from a ready-made design with the user's own name and job title. */
+function SignatureTemplate({ onUse }: { onUse: (html: string) => void }) {
+  const user = useAppSelector((s) => s.auth.user!)
+  const [style, setStyle] = useState<SignatureStyle>('tmail')
+  const [f, setF] = useState<SignatureFields>({ name: user.profile.display_name || user.full_name, title: '', company: '', location: '' })
+  const field = (k: keyof SignatureFields, label: string) => (
+    <TextField label={label} value={f[k]} onChange={(e) => setF({ ...f, [k]: e.target.value })} />
+  )
+  return (
+    <details className="mb-3 max-w-2xl rounded-lg border border-divider px-4 py-2 open:pb-4">
+      <summary className="cursor-pointer py-1 font-semibold text-fg">Create from a template</summary>
+      <div className="mt-3 grid grid-cols-3 gap-2">
+        {SIGNATURE_STYLES.map((s) => (
+          <label key={s.id} className={tile(style === s.id)}>
+            <span className="flex items-center gap-2">
+              <input type="radio" name="sig-style" className="sr-only" checked={style === s.id} onChange={() => setStyle(s.id)} />
+              {s.label}
+            </span>
+          </label>
+        ))}
+      </div>
+      <div className="mt-4 grid gap-3 sm:grid-cols-2">
+        {field('name', 'Name')}
+        {field('title', 'Job title')}
+        {field('company', 'Company')}
+        {field('location', 'Location')}
+      </div>
+      <Button variant="tonal" className="mt-4" disabled={!f.name.trim()} onClick={() => onUse(buildSignature(style, f, window.location.origin))}>
+        Use this signature
+      </Button>
+    </details>
+  )
+}
 
 export function GeneralTab() {
   const profile = useAppSelector((s) => s.auth.user!.profile)
@@ -118,8 +154,9 @@ export function GeneralTab() {
       </SettingRow>
       <SettingRow label="Signature">
         <p className="mb-2 text-fg-muted">Appended at the end of all outgoing messages.</p>
+        <SignatureTemplate onUse={(html) => (set('signature_html', html), setResetKey((k) => k + 1))} />
         <div className="flex min-h-[180px] max-w-2xl flex-col overflow-hidden rounded-lg border border-divider">
-          <Editor key={resetKey} label="Signature" initialHtml={profile.signature_html ?? ''} onChange={(html) => set('signature_html', html.replace(/<br>$/, '') || null)} />
+          <Editor key={resetKey} label="Signature" initialHtml={draft.signature_html ?? ''} onChange={(html) => set('signature_html', html.replace(/<br>$/, '') || null)} />
         </div>
       </SettingRow>
       <SettingRow label="Density">

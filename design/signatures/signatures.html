@@ -1,0 +1,136 @@
+<!doctype html>
+<!--
+  Email signatures for Koushik Mallik. Open via the dev server: http://localhost:5173/design/signatures/signatures.html
+  "Copy signature" puts the rich version on the clipboard with production image URLs
+  (https://tmail.techomato.com/email/...), so paste it straight into Gmail, Outlook or TMail.
+  The preview below uses local images so it also works before the frontend is deployed.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Email signatures</title>
+<style>
+  body { margin: 0; background: #eceff2; color: #1c2229; font: 15px/1.5 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 32px 16px 48px; }
+  h1 { font-size: 24px; margin: 0 0 4px; }
+  .lead { margin: 0 0 24px; color: #4b5561; }
+  .card { background: #fff; border-radius: 14px; padding: 20px 24px; margin-bottom: 20px; }
+  .card h2 { font-size: 15px; margin: 0 0 16px; color: #4b5561; font-weight: 600; }
+  .sig { padding: 20px; border: 1px dashed #d5dae0; border-radius: 10px; }
+  .sig.dark { background: #181d23; border-color: #2e353e; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  button { font: inherit; font-weight: 600; border: 0; border-radius: 8px; padding: 9px 16px; cursor: pointer; background: #c93d24; color: #fff; }
+  button.ghost { background: #eceff2; color: #1c2229; }
+  .status { align-self: center; color: #2e7d6b; font-size: 14px; }
+  ol { margin: 8px 0 0; padding-left: 20px; } li { margin: 4px 0; }
+  code { background: #eceff2; padding: 1px 5px; border-radius: 4px; font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Email signatures</h1>
+  <p class="lead">Two versions. Copy one and paste it into the signature box of each app (steps at the bottom).</p>
+
+  <section class="card">
+    <h2>1 · TMail logo</h2>
+    <div class="sig" id="prev-tmail"></div>
+    <div class="row">
+      <button data-copy="tmail">Copy signature</button>
+      <button class="ghost" data-source="tmail">Copy HTML source</button>
+      <span class="status" id="status-tmail" role="status"></span>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>2 · Techomato logo</h2>
+    <div class="sig" id="prev-techomato"></div>
+    <div class="row">
+      <button data-copy="techomato">Copy signature</button>
+      <button class="ghost" data-source="techomato">Copy HTML source</button>
+      <span class="status" id="status-techomato" role="status"></span>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>How they look in dark mode</h2>
+    <div class="sig dark" id="dark-tmail"></div>
+    <p style="margin:8px 0 0;font-size:13px;color:#69737e">Mail apps in dark mode lighten dark text on their own; the logos have transparent backgrounds.</p>
+  </section>
+
+  <section class="card">
+    <h2>Where to paste</h2>
+    <ol>
+      <li><b>Gmail:</b> Settings (gear) → See all settings → General → Signature → Create new → paste → Save Changes at the bottom.</li>
+      <li><b>Outlook on the web / new Outlook:</b> Settings → Accounts → Signatures → New signature → paste → Save. Pick it as the default for new messages and replies.</li>
+      <li><b>Outlook desktop (classic):</b> File → Options → Mail → Signatures → New → paste into the edit box → OK.</li>
+      <li><b>TMail:</b> Settings → General → Signature → paste → Save.</li>
+      <li><b>Outlook / Gmail phone apps:</b> they only take plain text; use the four lines without the logo.</li>
+    </ol>
+    <p style="margin:12px 0 0;font-size:14px;color:#4b5561">The logos load from <code>https://tmail.techomato.com/email/</code>, so they show up only after the frontend is deployed.</p>
+  </section>
+</main>
+
+<script>
+  const PROD = 'https://tmail.techomato.com'
+  const FONT = "font-family:'Segoe UI',Roboto,Helvetica,Arial,sans-serif"
+
+  // Tables and inline styles only: signature editors strip <style> blocks and most layout CSS.
+  const details = (dark) => `
+<td style="border-left:2px solid #c93d24;padding:2px 0 2px 16px;vertical-align:middle;line-height:1.45;${FONT}">
+<div style="font-size:16px;font-weight:700;color:${dark ? '#f4f5f6' : '#1c2229'}">Koushik Mallik</div>
+<div style="font-size:14px;color:${dark ? '#c3cad2' : '#4b5561'}">Founder &amp; CEO</div>
+<div style="font-size:14px;font-weight:600"><a href="https://techomato.com" style="color:${dark ? '#f07a62' : '#c93d24'};text-decoration:none">Techomato</a></div>
+<div style="font-size:13px;color:${dark ? '#8d97a3' : '#69737e'}">Kolkata, India - 700156</div>
+</td>`
+
+  const SIGS = {
+    tmail: (base, dark = false) => `<table cellpadding="0" cellspacing="0" border="0" role="presentation" style="border-collapse:collapse;${FONT}"><tr>
+<td style="padding:0 16px 0 0;vertical-align:middle;text-align:center">
+<img src="${base}/email/tmail-logo.png" width="56" height="56" alt="TMail" style="display:block;border:0;width:56px;height:56px;margin:0 auto">
+<div style="margin-top:4px;font-size:14px;font-weight:700;line-height:1.2;color:${dark ? '#f4f5f6' : '#1c2229'};${FONT}">TMail</div>
+</td>${details(dark)}</tr></table>`,
+    techomato: (base, dark = false) => `<table cellpadding="0" cellspacing="0" border="0" role="presentation" style="border-collapse:collapse;${FONT}"><tr>
+<td style="padding:0 16px 0 0;vertical-align:middle">
+<img src="${base}/email/techomato-logo.png" width="56" height="56" alt="Techomato" style="display:block;border:0;width:56px;height:56px">
+</td>${details(dark)}</tr></table>`,
+  }
+
+  for (const id of Object.keys(SIGS)) document.getElementById(`prev-${id}`).innerHTML = SIGS[id]('')
+  document.getElementById('dark-tmail').innerHTML = SIGS.tmail('', true)
+
+  const say = (id, msg) => {
+    const el = document.getElementById(`status-${id}`)
+    el.textContent = msg
+    setTimeout(() => (el.textContent = ''), 4000)
+  }
+  const plain = 'Koushik Mallik\nFounder & CEO\nTechomato\nKolkata, India - 700156'
+
+  document.querySelectorAll('[data-copy]').forEach((b) =>
+    b.addEventListener('click', async () => {
+      const id = b.dataset.copy
+      try {
+        await navigator.clipboard.write([new ClipboardItem({
+          'text/html': new Blob([SIGS[id](PROD)], { type: 'text/html' }),
+          'text/plain': new Blob([plain], { type: 'text/plain' }),
+        })])
+        say(id, 'Copied. Paste it into the signature box.')
+      } catch {
+        say(id, 'Copy blocked by the browser: select the preview and press Ctrl+C instead.')
+      }
+    }),
+  )
+  document.querySelectorAll('[data-source]').forEach((b) =>
+    b.addEventListener('click', async () => {
+      const id = b.dataset.source
+      try {
+        await navigator.clipboard.writeText(SIGS[id](PROD))
+        say(id, 'HTML copied.')
+      } catch {
+        say(id, 'Copy blocked by the browser.')
+      }
+    }),
+  )
+</script>
+</body>
+</html>

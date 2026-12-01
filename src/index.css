@@ -160,3 +160,7 @@
 .tmail-editor a { color: var(--primary); text-decoration: underline; }
 .tmail-editor .tmail-quote, .tmail-editor .tmail-signature { color: var(--fg-muted); }
 .tmail-editor img { max-width: 100%; height: auto; }
+/* Dark mode: pasted signatures and quoted mail carry inline colours made for white paper. On screen they follow
+   the theme instead (!important beats inline styles); the HTML that is sent keeps its colours untouched. */
+.dark .tmail-editor * { color: inherit !important; background-color: transparent !important; }
+.dark .tmail-editor a { color: var(--primary) !important; }
