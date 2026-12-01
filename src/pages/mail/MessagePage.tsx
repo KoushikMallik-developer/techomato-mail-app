@@ -133,13 +133,13 @@ function Reader({ folder, folders, uid }: { folder: CurrentFolder; folders: Fold
               <IconButton label={m.flagged ? 'Starred' : 'Not starred'} aria-pressed={m.flagged} onClick={() => actions.setFlagged([uid], !m.flagged)}>
                 <Star className={`size-[18px] ${m.flagged ? 'fill-star text-star' : ''}`} />
               </IconButton>
-              <IconButton label="Reply" onClick={() => respond('reply')} className="sm:hidden">
+              <IconButton label="Reply" onClick={() => respond('reply')}>
                 <Reply className="size-[18px]" />
               </IconButton>
             </div>
           </div>
 
-          <div className="pt-4 sm:pl-[52px]">
+          <div className="pt-4 sm:pl-[52px] xl:pl-0">
             {m.has_remote_content && !images && (
               <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-divider bg-surface-3 px-3.5 py-2.5 text-sm text-fg">
                 <ImageOff className="size-4 shrink-0 text-fg-muted" aria-hidden />
@@ -183,29 +183,19 @@ function Reader({ folder, folders, uid }: { folder: CurrentFolder; folders: Fold
               </section>
             )}
 
-            <section aria-label="Quick reply" className="mt-8 rounded-xl border border-divider bg-surface-3 p-3 sm:-ml-[52px]">
-              <button
-                type="button"
-                onClick={() => respond('reply')}
-                className="flex w-full items-center gap-3 rounded-lg border border-divider bg-surface px-3 py-2.5 text-left text-sm text-fg-subtle transition-colors hover:border-outline"
-              >
-                <Avatar name={user.profile.display_name || user.full_name} className="size-7 text-xs" />
-                Reply to {displayName(sender)}…
-              </button>
-              <div className="mt-2 flex flex-wrap gap-2">
-                <Button variant="outlined" onClick={() => respond('reply')}>
-                  <Reply className="size-4" aria-hidden /> Reply
+            <div className="mt-8 flex flex-wrap gap-2">
+              <Button variant="outlined" className="rounded-full! px-5" onClick={() => respond('reply')}>
+                <Reply className="size-4" aria-hidden /> Reply
+              </Button>
+              {manyRecipients && (
+                <Button variant="outlined" className="rounded-full! px-5" onClick={() => respond('replyAll')}>
+                  <ReplyAll className="size-4" aria-hidden /> Reply all
                 </Button>
-                {manyRecipients && (
-                  <Button variant="outlined" onClick={() => respond('replyAll')}>
-                    <ReplyAll className="size-4" aria-hidden /> Reply all
-                  </Button>
-                )}
-                <Button variant="outlined" onClick={() => respond('forward')}>
-                  <Forward className="size-4" aria-hidden /> Forward
-                </Button>
-              </div>
-            </section>
+              )}
+              <Button variant="outlined" className="rounded-full! px-5" onClick={() => respond('forward')}>
+                <Forward className="size-4" aria-hidden /> Forward
+              </Button>
+            </div>
           </div>
         </div>
       </article>

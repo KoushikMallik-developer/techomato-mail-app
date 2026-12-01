@@ -34,7 +34,7 @@ export function QuickSettings({ open, onClose }: { open: boolean; onClose: () =>
 
   if (!open) return null
   return (
-    <aside aria-label="Quick settings" className="flex w-[300px] shrink-0 flex-col overflow-y-auto rounded-xl border border-divider bg-surface p-4 max-lg:fixed max-lg:inset-y-2 max-lg:right-2 max-lg:z-40 max-lg:shadow-menu lg:my-2 lg:mr-2">
+    <aside aria-label="Quick settings" className="relative flex w-[300px] shrink-0 flex-col overflow-y-auto rounded-xl border border-divider bg-surface p-4 max-lg:fixed max-lg:inset-y-2 max-lg:right-2 max-lg:z-40 max-lg:shadow-menu lg:my-2 lg:mr-2">
       <div className="flex items-center justify-between">
         <h2 className="text-base font-semibold">Quick settings</h2>
         <IconButton label="Close" onClick={onClose}>

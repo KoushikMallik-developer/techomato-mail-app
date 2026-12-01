@@ -49,7 +49,7 @@ export default function SettingsPage() {
           ))}
         </nav>
       </aside>
-      <div className="min-h-0 flex-1 overflow-y-auto bg-surface-3/40">
+      <div className="relative min-h-0 flex-1 overflow-y-auto bg-surface-3/40">
         <div className="mx-auto max-w-3xl px-4 pb-24 pt-5 sm:px-6">
           <h2 className="text-xl font-semibold text-fg">{current.label}</h2>
           <p className="mb-5 mt-1 text-sm text-fg-muted">{current.hint}</p>

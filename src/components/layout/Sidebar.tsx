@@ -91,7 +91,7 @@ export function Sidebar({ expanded, onCompose, onCreateLabel, onNavigate }: Prop
   )
   const labels = customFolders(folders)
   return (
-    <nav aria-label="Mailbox" className={`flex h-full shrink-0 flex-col gap-0.5 overflow-y-auto pb-4 transition-[width] duration-200 ${expanded ? 'w-[256px]' : 'w-[68px]'}`}>
+    <nav aria-label="Mailbox" className={`relative flex h-full shrink-0 flex-col gap-0.5 overflow-y-auto pb-4 transition-[width] duration-200 ${expanded ? 'w-[256px]' : 'w-[68px]'}`}>
       <div className={`pb-3 pt-3 ${expanded ? 'px-2' : 'flex justify-center'}`}>
         <button
           type="button"

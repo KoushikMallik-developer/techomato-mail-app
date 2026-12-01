@@ -1,49 +1,106 @@
+import { MoreHorizontal } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useAppSelector } from '@/app/store'
+
+// Quoted history as Gmail, Outlook, Yahoo, Thunderbird and TMail itself mark it.
+const QUOTES = '.gmail_quote, .tmail-quote, .yahoo_quoted, .moz-cite-prefix, .moz-cite-prefix ~ blockquote, #appendonsend ~ *, #divRplyFwdMsg, #divRplyFwdMsg ~ *'
+const MIN_ZOOM = 0.5 // below this, wide mail scrolls sideways instead of shrinking further
+// Mail that sets any colour of its own is designed for white paper; anything else may follow the app's theme.
+const COLOURED = /(color|background|bgcolor)\s*[:=]/i
 
 /**
  * Renders message HTML (already sanitised by the API) in a sandboxed iframe:
  * - no allow-scripts → nothing in the message can run, even if sanitising missed something;
- * - allow-same-origin only so this component can measure the height (safe without scripts);
+ * - allow-same-origin only so this component can measure, fit and trim it (safe without scripts);
  * - its own CSP blocks every network request, and remote images until the user opts in.
+ * Like Gmail and Outlook, mail wider than the pane is shrunk to fit, and quoted history is folded behind "•••".
+ * In dark mode, plain mail takes the app's colours; designed mail keeps its white paper, padded as a card.
  */
 export function MessageFrame({ html, showImages }: { html: string; showImages: boolean }) {
   const ref = useRef<HTMLIFrameElement>(null)
   const [height, setHeight] = useState(160)
+  const [trimmed, setTrimmed] = useState(false) // there is quoted history to show
+  const [showQuoted, setShowQuoted] = useState(false)
+  const theme = useAppSelector((s) => s.auth.user?.profile.theme)
+  const dark = theme === 'dark' || (theme === 'system' && !!window.matchMedia?.('(prefers-color-scheme: dark)').matches)
+  const themed = dark && !COLOURED.test(html) // dark text-on-surface instead of white paper
   const srcDoc = useMemo(
     () =>
       `<!doctype html><html><head><meta charset="utf-8">` +
       `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; font-src data:; img-src data:${showImages ? ' https: http:' : ''}">` +
-      `<base target="_blank"><style>html,body{margin:0;background:#fff;color:#222}` +
-      `body{font:14px/1.5 Roboto,Arial,sans-serif;overflow-wrap:anywhere;padding:1px 0}img{max-width:100%}` +
-      `pre{white-space:pre-wrap}blockquote{margin:0 0 0 .8ex;border-left:1px solid #ccc;padding-left:1ex}</style>` +
+      `<base target="_blank"><style>html,body{margin:0;background:#fff;color:#222}html{overflow-x:auto;overflow-y:hidden}` +
+      `body{font:14px/1.5 Roboto,Arial,sans-serif;overflow-wrap:anywhere;padding:${dark && !themed ? '16px' : '1px 0'}}img{max-width:100%}` +
+      `pre{white-space:pre-wrap}blockquote{margin:0 0 0 .8ex;border-left:1px solid #ccc;padding-left:1ex}` +
+      // Themed: colours are copied from the app's tokens on load; color-scheme keeps the frame transparent.
+      (themed ? `html{color-scheme:dark}html,body{background:transparent;color:var(--fg)}a{color:var(--primary)}blockquote{border-color:var(--divider)}` : '') +
+      `html:not(.show-quoted) [data-tmail-quote]{display:none!important}</style>` +
       `</head><body>${html}</body></html>`,
-    [html, showImages],
+    [html, showImages, dark, themed],
   )
 
   const observer = useRef<ResizeObserver | null>(null)
   const onLoad = useCallback(() => {
     const doc = ref.current?.contentDocument
     if (!doc) return
-    const measure = () => setHeight(doc.documentElement.scrollHeight)
-    measure()
+    const app = getComputedStyle(document.documentElement)
+    for (const k of ['fg', 'primary', 'divider']) doc.documentElement.style.setProperty(`--${k}`, app.getPropertyValue(`--color-${k}`))
+    // Fold quoted history, but never a forward (that is the message) or the whole body.
+    const quotes = [...doc.querySelectorAll<HTMLElement>(QUOTES)].filter((q) => !/Forwarded message|Original Message/i.test(q.textContent ?? ''))
+    quotes.forEach((q) => q.setAttribute('data-tmail-quote', ''))
+    if (quotes.length && !(doc.body.innerText ?? doc.body.textContent ?? '').trim()) quotes.forEach((q) => q.removeAttribute('data-tmail-quote'))
+    setTrimmed(doc.querySelector('[data-tmail-quote]') !== null)
+    setShowQuoted(false) // a reload (e.g. showing images) folds the history again
+
+    const fit = () => {
+      const frame = ref.current
+      if (!frame) return
+      doc.body.style.zoom = '' // measure the mail's natural width, then shrink in the same frame
+      const zoom = Math.max(MIN_ZOOM, Math.min(1, frame.clientWidth / doc.documentElement.scrollWidth))
+      if (frame.clientWidth && zoom < 1) doc.body.style.zoom = String(zoom)
+      // The mail's own height (the page's would never be shorter than the frame), plus a sideways scrollbar if any.
+      const scrollbar = (doc.defaultView?.innerHeight ?? 0) - doc.documentElement.clientHeight
+      setHeight(Math.ceil(doc.body.getBoundingClientRect().height) + Math.max(0, scrollbar))
+    }
+    fit()
     observer.current?.disconnect()
     if (typeof ResizeObserver !== 'undefined') {
-      observer.current = new ResizeObserver(measure) // images loading, fonts, window resizes
+      observer.current = new ResizeObserver(fit) // images loading, fonts, the pane resizing
       observer.current.observe(doc.body)
+      if (ref.current) observer.current.observe(ref.current)
     }
   }, [])
   useEffect(() => () => observer.current?.disconnect(), [])
 
+  const toggleQuoted = () => {
+    const next = !showQuoted
+    setShowQuoted(next)
+    ref.current?.contentDocument?.documentElement.classList.toggle('show-quoted', next)
+  }
+
   return (
-    <iframe
-      ref={ref}
-      title="Message body"
-      sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox"
-      referrerPolicy="no-referrer"
-      srcDoc={srcDoc}
-      onLoad={onLoad}
-      style={{ height }}
-      className="block w-full rounded-lg border-0 bg-white"
-    />
+    <>
+      <iframe
+        ref={ref}
+        title="Message body"
+        sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox"
+        referrerPolicy="no-referrer"
+        srcDoc={srcDoc}
+        onLoad={onLoad}
+        style={{ height }}
+        className={`block w-full rounded-lg border-0 ${themed ? 'bg-transparent' : 'bg-white'}`}
+      />
+      {trimmed && (
+        <button
+          type="button"
+          onClick={toggleQuoted}
+          aria-expanded={showQuoted}
+          aria-label={showQuoted ? 'Hide quoted text' : 'Show quoted text'}
+          title={showQuoted ? 'Hide quoted text' : 'Show trimmed content'}
+          className="mt-2 inline-flex h-5 items-center rounded-full bg-surface-2 px-2 text-fg-muted hover:bg-hover hover:text-fg pointer-coarse:h-8 pointer-coarse:px-3"
+        >
+          <MoreHorizontal className="size-4" aria-hidden />
+        </button>
+      )}
+    </>
   )
 }
