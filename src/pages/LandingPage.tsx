@@ -4,12 +4,12 @@ import { ProductPreview } from '@/components/marketing/ProductPreview'
 import { Logo } from '@/components/ui/Logo'
 
 const DOMAIN = import.meta.env.VITE_MAIL_DOMAIN || 'techomato.com'
-const primaryCta = 'inline-flex h-11 items-center gap-2 rounded-lg bg-primary px-5 text-[15px] font-semibold text-on-primary shadow-[0_6px_20px_-6px_rgba(201,61,36,.7)] hover:bg-primary-hover'
+const primaryCta = 'inline-flex h-11 items-center gap-2 rounded-lg bg-primary px-5 text-md font-semibold text-on-primary shadow-cta hover:bg-primary-hover'
 
 /** Small working-looking demos beside each feature: the product shown doing the job. */
 function SearchDemo() {
   return (
-    <div aria-hidden className="rounded-xl border border-divider bg-surface p-4 shadow-[0_16px_40px_-20px_rgba(0,0,0,.35)]">
+    <div aria-hidden className="rounded-xl border border-divider bg-surface p-4 shadow-card">
       <div className="flex h-10 items-center gap-2 rounded-lg border border-divider px-3 text-sm">
         <Search className="size-4 text-fg-muted" />
         <span className="rounded bg-primary-container px-1.5 font-medium">from:priya</span>
@@ -32,7 +32,7 @@ function SearchDemo() {
 function UndoDemo() {
   return (
     <div aria-hidden className="relative rounded-xl border border-divider bg-surface-3 p-6">
-      <div className="rounded-lg border border-divider bg-surface p-4 text-sm shadow-[0_8px_24px_-12px_rgba(0,0,0,.3)]">
+      <div className="rounded-lg border border-divider bg-surface p-4 text-sm shadow-card">
         <p className="text-fg-muted">
           To: <span className="text-fg">arjun@{DOMAIN}</span>
         </p>
@@ -50,7 +50,7 @@ function UndoDemo() {
 
 function LiveDemo() {
   return (
-    <div aria-hidden className="rounded-xl border border-divider bg-surface p-2 shadow-[0_16px_40px_-20px_rgba(0,0,0,.35)]">
+    <div aria-hidden className="rounded-xl border border-divider bg-surface p-2 shadow-card">
       {[
         { from: 'Rahul Verma', s: 'Lunch Thursday?', t: 'now', fresh: true },
         { from: 'Ananya Rao', s: 'Quarterly numbers', t: '9:12 AM' },
@@ -136,7 +136,7 @@ export default function LandingPage() {
             <Link to="/login" className={primaryCta}>
               Sign in to TMail <ArrowRight className="size-4" aria-hidden />
             </Link>
-            <a href="#access" className="inline-flex h-11 items-center gap-2 rounded-lg bg-shell-field px-5 text-[15px] font-semibold text-on-shell hover:bg-shell-field-hover">
+            <a href="#access" className="inline-flex h-11 items-center gap-2 rounded-lg bg-shell-field px-5 text-md font-semibold text-on-shell hover:bg-shell-field-hover">
               How do I get an account?
             </a>
           </div>
@@ -151,7 +151,7 @@ export default function LandingPage() {
       <main className="pt-36 sm:pt-52">
         <section id="access" className="mx-auto max-w-6xl scroll-mt-8 px-4 pb-20 sm:px-6">
           <div className="max-w-2xl">
-            <h2 className="text-balance text-[28px] font-semibold leading-tight tracking-[-0.02em] text-fg sm:text-[32px]">Getting access</h2>
+            <h2 className="text-balance text-title font-semibold leading-tight tracking-[-0.02em] text-fg sm:text-display">Getting access</h2>
             <p className="mt-3 text-fg-muted">There's no public sign-up. Every account is set up for a Techomato employee by an admin.</p>
           </div>
           <ol className="mt-10 grid gap-4 md:grid-cols-3">
@@ -166,7 +166,7 @@ export default function LandingPage() {
                   </span>
                 </div>
                 <h3 className="mt-5 text-lg font-semibold text-fg">{title}</h3>
-                <p className="mt-2 text-[15px] leading-relaxed text-fg-muted">{body}</p>
+                <p className="mt-2 text-md leading-relaxed text-fg-muted">{body}</p>
               </li>
             ))}
           </ol>
@@ -175,7 +175,7 @@ export default function LandingPage() {
               <KeyRound className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
               <div>
                 <h3 className="font-semibold text-fg">Already have a Techomato mailbox?</h3>
-                <p className="mt-1 text-[15px] text-fg-muted">
+                <p className="mt-1 text-md text-fg-muted">
                   Sign in with your @{DOMAIN} address and its current mailbox password. Your folders and mail are already there.
                 </p>
                 <Link to="/login" className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline">
@@ -187,7 +187,7 @@ export default function LandingPage() {
               <ServerCog className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
               <div>
                 <h3 className="font-semibold text-fg">Joining the team?</h3>
-                <p className="mt-1 text-[15px] text-fg-muted">
+                <p className="mt-1 text-md text-fg-muted">
                   Ask your manager or IT admin to create your account. Your setup link goes to the personal email you give them.
                 </p>
               </div>
@@ -203,7 +203,7 @@ export default function LandingPage() {
                   <span className="flex size-11 items-center justify-center rounded-xl bg-primary-container text-primary">
                     <Icon className="size-5" aria-hidden />
                   </span>
-                  <h2 className="mt-5 text-balance text-[28px] font-semibold leading-tight tracking-[-0.02em] text-fg sm:text-[32px]">{title}</h2>
+                  <h2 className="mt-5 text-balance text-title font-semibold leading-tight tracking-[-0.02em] text-fg sm:text-display">{title}</h2>
                   <p className="mt-4 max-w-md text-base leading-relaxed text-fg-muted">{body}</p>
                 </div>
                 <div>{demo}</div>
@@ -215,12 +215,12 @@ export default function LandingPage() {
         <section className="bg-bg">
           <div className="mx-auto grid max-w-6xl gap-10 px-4 py-20 sm:px-6 md:grid-cols-[1fr_1.3fr] md:gap-16">
             <div>
-              <h2 className="text-balance text-[28px] font-semibold leading-tight tracking-[-0.02em] text-fg">Everything you expect from work mail</h2>
+              <h2 className="text-balance text-title font-semibold leading-tight tracking-[-0.02em] text-fg">Everything you expect from work mail</h2>
               <p className="mt-4 max-w-sm text-fg-muted">If you've used Gmail or Outlook on the web, you already know your way around.</p>
             </div>
             <ul className="grid gap-x-8 gap-y-3 sm:grid-cols-2">
               {MORE.map((m) => (
-                <li key={m} className="flex items-start gap-3 text-[15px] text-fg">
+                <li key={m} className="flex items-start gap-3 text-md text-fg">
                   <Check className="mt-0.5 size-[18px] shrink-0 text-primary" aria-hidden />
                   {m}
                 </li>

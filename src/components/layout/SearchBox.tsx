@@ -2,6 +2,7 @@ import { Clock, Paperclip, Search, SlidersHorizontal, Star, MailOpen, X } from '
 import { useCallback, useRef, useState, type FormEvent } from 'react'
 import { Button } from '@/components/ui/Button'
 import { useDismiss } from '@/hooks/useDismiss'
+import { fieldClass } from '@/components/ui/TextField'
 
 export const RECENT_SEARCHES_KEY = 'tmail.recentSearches'
 const QUICK = [
@@ -78,7 +79,7 @@ export function SearchBox({ onSearch }: { onSearch: (q: string) => void }) {
       <form
         role="search"
         className={`group flex h-10 items-center rounded-lg transition-colors ${
-          panel === 'none' ? 'bg-shell-field text-on-shell hover:bg-shell-field-hover' : 'bg-surface text-fg shadow-[0_2px_8px_rgba(0,0,0,.25)]'
+          panel === 'none' ? 'bg-shell-field text-on-shell hover:bg-shell-field-hover' : 'bg-surface text-fg shadow-raised'
         } ${panel !== 'none' ? 'rounded-b-none' : ''}`}
         onSubmit={(e: FormEvent) => {
           e.preventDefault()
@@ -98,7 +99,7 @@ export function SearchBox({ onSearch }: { onSearch: (q: string) => void }) {
           value={value}
           onChange={(e) => setValue(e.target.value)}
           onFocus={() => panel === 'none' && setPanel('suggest')}
-          className={`h-full min-w-0 flex-1 bg-transparent pr-2 text-[15px] outline-none [&::-webkit-search-cancel-button]:hidden ${
+          className={`h-full min-w-0 flex-1 bg-transparent pr-2 text-md outline-none [&::-webkit-search-cancel-button]:hidden ${
             panel === 'none' ? 'placeholder:text-on-shell-muted' : 'placeholder:text-fg-subtle'
           }`}
         />
@@ -129,7 +130,7 @@ export function SearchBox({ onSearch }: { onSearch: (q: string) => void }) {
       </form>
 
       {panel === 'suggest' && (
-        <div className="absolute inset-x-0 top-10 z-40 rounded-b-lg border-t border-divider bg-surface p-2 text-fg shadow-[0_12px_24px_-6px_rgba(0,0,0,.3)]">
+        <div className="absolute inset-x-0 top-10 z-40 rounded-b-lg border-t border-divider bg-surface p-2 text-fg shadow-menu">
           <p className="px-2 pb-1.5 pt-1 text-xs font-semibold text-fg-muted">Quick filters</p>
           <div className="flex flex-wrap gap-1.5 px-2 pb-2">
             {QUICK.map(({ label, q, icon: Icon }) => (
@@ -159,7 +160,7 @@ export function SearchBox({ onSearch }: { onSearch: (q: string) => void }) {
       {panel === 'advanced' && (
         <form
           aria-label="Advanced search"
-          className="absolute inset-x-0 top-10 z-40 space-y-2 rounded-b-lg border-t border-divider bg-surface p-5 text-fg shadow-[0_12px_24px_-6px_rgba(0,0,0,.3)]"
+          className="absolute inset-x-0 top-10 z-40 space-y-2 rounded-b-lg border-t border-divider bg-surface p-5 text-fg shadow-menu"
           onSubmit={(e) => {
             e.preventDefault()
             run(buildQuery(adv))
@@ -172,9 +173,9 @@ export function SearchBox({ onSearch }: { onSearch: (q: string) => void }) {
           <div className="grid grid-cols-[110px_1fr] items-center gap-3 text-sm text-fg-muted">
             Date
             <div className="flex flex-wrap items-center gap-2">
-              <input type="date" aria-label="After" value={adv.after} onChange={(e) => setAdv((a) => ({ ...a, after: e.target.value }))} className="h-9 rounded-lg border border-divider bg-surface px-2 text-fg" />
+              <input type="date" aria-label="After" value={adv.after} onChange={(e) => setAdv((a) => ({ ...a, after: e.target.value }))} className={fieldClass} />
               <span>to</span>
-              <input type="date" aria-label="Before" value={adv.before} onChange={(e) => setAdv((a) => ({ ...a, before: e.target.value }))} className="h-9 rounded-lg border border-divider bg-surface px-2 text-fg" />
+              <input type="date" aria-label="Before" value={adv.before} onChange={(e) => setAdv((a) => ({ ...a, before: e.target.value }))} className={fieldClass} />
             </div>
           </div>
           <div className="flex flex-wrap gap-5 pt-2 text-sm">

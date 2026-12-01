@@ -20,22 +20,22 @@ export function AuthCard({ title, subtitle, loading, children }: Props) {
     <div className="flex min-h-full flex-col bg-surface sm:items-center sm:justify-center sm:bg-shell sm:bg-[radial-gradient(ellipse_70%_55%_at_50%_0%,rgb(201_61_36/.22),transparent)] sm:px-6 sm:py-10">
       <main
         className="relative grid w-full flex-1 bg-surface sm:max-w-[480px] sm:flex-none sm:overflow-hidden sm:rounded-[28px]
-          sm:shadow-[0_32px_80px_-24px_rgba(0,0,0,.55)] md:min-h-[580px] md:max-w-[1000px] md:grid-cols-2 dark:sm:border dark:sm:border-divider"
+          sm:shadow-hero md:min-h-[580px] md:max-w-[1000px] md:grid-cols-2 dark:sm:border dark:sm:border-divider"
       >
         <div className="absolute inset-x-0 top-0 z-10 h-1 overflow-hidden" aria-hidden={!loading}>
           {loading && (
-            <div role="progressbar" aria-label="Loading" className="h-full w-full origin-left animate-[tmail-indeterminate_1.2s_ease-in-out_infinite] bg-primary" />
+            <div role="progressbar" aria-label="Loading" className="h-full w-full origin-left animate-indeterminate bg-primary" />
           )}
         </div>
 
         {/* Brand panel; the banner art has its own ink background, so it stays ink in both themes. */}
-        <aside className="relative hidden overflow-hidden bg-[#1c2229] bg-[radial-gradient(rgb(255_255_255/.07)_1px,transparent_1px)] bg-[size:16px_16px] md:block">
+        <aside className="relative hidden overflow-hidden bg-ink bg-[radial-gradient(rgb(255_255_255/.07)_1px,transparent_1px)] bg-[size:16px_16px] md:block">
           <img src="/brand/banner.svg" alt="" className="absolute inset-x-0 top-0 w-full" />
           <div className="absolute inset-x-10 bottom-12">
-            <p className="text-balance text-[26px] font-semibold leading-tight tracking-[-0.01em] text-[#f4f5f6]">
-              Your <span className="text-[#ff9f87]">@{DOMAIN}</span> inbox, built for the workday
+            <p className="text-balance text-[26px] font-semibold leading-tight tracking-[-0.01em] text-on-shell">
+              Your <span className="text-[#ff9f87]" /* light tomato that reads on ink; no theme token stays this colour */>@{DOMAIN}</span> inbox, built for the workday
             </p>
-            <p className="mt-2 text-sm text-[#b3bcc6]">Secure email by Techomato.</p>
+            <p className="mt-2 text-sm text-on-shell-muted">Secure email by Techomato.</p>
           </div>
         </aside>
 
@@ -45,7 +45,7 @@ export function AuthCard({ title, subtitle, loading, children }: Props) {
           <Link to="/" aria-label="TMail home" className="inline-block w-fit">
             <Logo />
           </Link>
-          <h1 className="mt-8 text-balance text-[32px] font-semibold leading-[1.15] tracking-[-0.02em] text-fg">{title}</h1>
+          <h1 className="mt-8 text-balance text-display font-semibold leading-[1.15] tracking-[-0.02em] text-fg">{title}</h1>
           {subtitle && <div className="mt-2 text-base text-fg-muted">{subtitle}</div>}
           <div className="mt-8">{children}</div>
         </div>

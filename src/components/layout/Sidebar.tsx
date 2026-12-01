@@ -98,8 +98,8 @@ export function Sidebar({ expanded, onCompose, onCreateLabel, onNavigate }: Prop
           onClick={onCompose}
           aria-label="Compose"
           title={expanded ? undefined : 'Compose'}
-          className={`flex h-11 items-center gap-2.5 rounded-lg bg-compose text-sm font-semibold text-on-primary shadow-[0_1px_2px_rgba(0,0,0,.2),0_4px_12px_-4px_rgba(201,61,36,.5)]
-            transition-[background-color,box-shadow] hover:bg-compose-hover active:shadow-none ${expanded ? 'w-full justify-center' : 'w-11 justify-center'}`}
+          className={`flex h-11 items-center gap-2.5 rounded-lg bg-primary text-sm font-semibold text-on-primary shadow-cta
+            transition-[background-color,box-shadow] hover:bg-primary-hover active:shadow-none ${expanded ? 'w-full justify-center' : 'w-11 justify-center'}`}
         >
           <Pencil className="size-[18px]" aria-hidden />
           {expanded && 'Compose'}
@@ -113,7 +113,7 @@ export function Sidebar({ expanded, onCompose, onCreateLabel, onNavigate }: Prop
       {expanded ? (
         <GroupHeading
           action={
-            <button type="button" aria-label="Create new label" title="Create new label" className="inline-flex size-7 items-center justify-center rounded-md text-fg-muted hover:bg-hover hover:text-fg pointer-coarse:size-10" onClick={onCreateLabel}>
+            <button type="button" aria-label="Create new label" title="Create new label" className="inline-flex size-7 items-center justify-center rounded-md text-fg-muted hover:bg-hover hover:text-fg pointer-coarse:size-11" onClick={onCreateLabel}>
               <Plus className="size-4" />
             </button>
           }

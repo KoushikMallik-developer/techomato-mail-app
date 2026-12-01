@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useStore } from 'react-redux'
 import { useAppDispatch, type RootState } from '@/app/store'
 import { Button, IconButton } from '@/components/ui/Button'
+import { useConfirm } from '@/components/ui/ConfirmDialog'
 import { composeApi, attachmentOrder } from '@/features/compose/composeApi'
 import {
   closeCompose,
@@ -30,6 +31,7 @@ const snapshot = ({ key: _k, initialHtml: _i, revision: _r, saveState: _s, ...re
 
 export function ComposeWindow({ w }: { w: ComposeState }) {
   const dispatch = useAppDispatch()
+  const { ask, dialog } = useConfirm()
   const store = useStore<RootState>()
   const { data: limits } = useLimitsQuery()
   const editor = useRef<EditorHandle>(null)
@@ -109,7 +111,12 @@ export function ComposeWindow({ w }: { w: ComposeState }) {
     if (!all.length) return dispatch(showToast('Please specify at least one recipient.', 'error'))
     if (bad) return dispatch(showToast(`The address “${bad.email}” was not recognized. Please make sure that all addresses are properly formed.`, 'error'))
     if (w.attachments.some((a) => a.status === 'uploading')) return dispatch(showToast('Please wait until your attachments finish uploading.'))
-    if (!w.subject.trim() && !hasContent({ ...w, to: [], cc: [], bcc: [] }) && !window.confirm('Send this message without a subject or text in the body?')) return
+    if (
+      !w.subject.trim() &&
+      !hasContent({ ...w, to: [], cc: [], bcc: [] }) &&
+      !(await ask({ title: 'Send without a subject?', body: 'This message has no subject and no text in the body.', confirm: 'Send anyway' }))
+    )
+      return
     setSending(true)
     finished.current = true
     await saving.current // the draft_ref sent must be the newest saved copy
@@ -182,7 +189,7 @@ export function ComposeWindow({ w }: { w: ComposeState }) {
 
   if (w.minimized) {
     return (
-      <section aria-label={title} className="w-[280px] self-end overflow-hidden rounded-t-xl bg-surface shadow-[0_8px_28px_-6px_rgba(0,0,0,.35)]">
+      <section aria-label={title} className="w-[280px] self-end overflow-hidden rounded-t-xl bg-surface shadow-float ring-1 ring-black/5 dark:ring-divider">
         {header}
       </section>
     )
@@ -193,10 +200,11 @@ export function ComposeWindow({ w }: { w: ComposeState }) {
     : 'fixed inset-0 z-50 sm:static sm:h-[min(620px,calc(100vh-88px))] sm:w-[560px] sm:rounded-t-xl'
   return (
     <>
-      {w.maximized && <div className="fixed inset-0 z-40 bg-black/40" onClick={() => ui({ maximized: false })} />}
+      {dialog}
+      {w.maximized && <div className="fixed inset-0 z-40 bg-scrim" onClick={() => ui({ maximized: false })} />}
       <section
         aria-label={title}
-        className={`flex flex-col overflow-hidden bg-surface shadow-[0_16px_48px_-12px_rgba(0,0,0,.4)] ring-1 ring-black/5 ${frame}`}
+        className={`flex flex-col overflow-hidden bg-surface shadow-overlay ring-1 ring-black/5 dark:ring-divider ${frame}`}
         onKeyDown={(e) => {
           if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
             e.preventDefault()
@@ -240,7 +248,7 @@ export function ComposeWindow({ w }: { w: ComposeState }) {
           value={w.subject}
           maxLength={255}
           onChange={(e) => edit({ subject: e.target.value.replace(/[\r\n]/g, ' ') })}
-          className="h-10 shrink-0 border-b border-divider bg-transparent px-4 text-sm text-fg outline-none placeholder:text-fg-muted"
+          className="h-10 shrink-0 border-b border-divider bg-transparent px-4 text-sm text-fg outline-none placeholder:text-fg-muted focus:border-primary"
         />
         <Editor ref={editor} label="Message Body" initialHtml={w.initialHtml} autoFocus={!!w.to.length} onChange={(html) => edit({ html })} />
 

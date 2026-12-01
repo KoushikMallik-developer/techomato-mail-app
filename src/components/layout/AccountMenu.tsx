@@ -32,7 +32,7 @@ export function AccountMenu() {
           role="dialog"
           aria-label="Account"
           className="absolute right-0 top-12 z-40 w-[min(340px,calc(100vw-16px))] overflow-hidden rounded-xl border border-divider bg-surface text-fg
-            shadow-[0_12px_32px_-8px_rgba(0,0,0,.28)] animate-[tmail-pop_.16s_cubic-bezier(.2,.9,.3,1)]"
+            shadow-menu animate-pop"
         >
           <div className="flex items-center justify-between border-b border-divider px-4 py-2.5 text-xs text-fg-muted">
             <span className="font-semibold text-fg">Techomato Mail</span>

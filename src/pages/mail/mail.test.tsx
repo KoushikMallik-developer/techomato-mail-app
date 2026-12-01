@@ -4,6 +4,7 @@ import { Route, Routes } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { sessionExpired } from '@/features/auth/authSlice'
 import { mailApi, type MessageDetail, type MessageSummary } from '@/features/mail/mailApi'
+import { toastActions } from '@/features/ui/toastSlice'
 import { api } from '@/lib/api'
 import { renderAt, testUser } from '@/test/render'
 import MailboxPage from './MailboxPage'
@@ -46,7 +47,9 @@ beforeEach(() => {
     if (cfg.url === '/mail/messages/flags' && cfg.data?.flagged !== undefined) {
       ;(cfg.data.uids as number[]).forEach((u) => (cfg.data!.flagged ? starred.add(u) : starred.delete(u)))
     }
-    if (cfg.url === '/mail/messages/move' || cfg.url === '/mail/messages/flags') return { data: undefined }
+    if (cfg.url === '/mail/messages/move') return { data: cfg.data?.to === 'Archive' ? { uids: [7] } : { uids: [] } }
+    if (cfg.url === '/mail/messages/delete') return { data: { result: 'deleted', folder: null, uids: [] } }
+    if (cfg.url === '/mail/messages/flags') return { data: undefined }
     throw new Error(`unexpected ${cfg.url}`)
   }) as never)
 })
@@ -69,7 +72,7 @@ describe('mailbox list', () => {
     expect(document.title).toBe('Inbox (2) – TMail')
     const rows = within(list).getAllByRole('listitem')
     expect(rows).toHaveLength(2)
-    expect(rows[0]).toHaveAccessibleName(/^Unread, Sender 61, Subject 61/)
+    expect(within(rows[0]).getByRole('button', { name: /^Unread, Sender 61, Subject 61/ })).toBeInTheDocument()
     expect(within(rows[0]).getByText('Subject 61')).toHaveClass('font-bold')
     expect(within(rows[1]).getByText('Subject 60')).not.toHaveClass('font-bold')
     expect(screen.getByText('1–2 of 61')).toBeInTheDocument()
@@ -86,6 +89,31 @@ describe('mailbox list', () => {
     await userEvent.click(within(screen.getByRole('toolbar', { name: 'Selected conversations' })).getByRole('button', { name: 'Archive' }))
     expect(request()).toHaveBeenCalledWith(expect.objectContaining({ url: '/mail/messages/move', method: 'post', data: { folder: 'INBOX', uids: [60], to: 'Archive' } }))
     await waitFor(() => expect(store.getState().toasts.at(-1)?.message).toBe('Conversation archived.'))
+  })
+
+  it('undoes an archive by moving the message back with its new UID', async () => {
+    const { store } = renderMail('/mail/inbox')
+    await userEvent.click(await screen.findByRole('checkbox', { name: 'Select: Subject 60' }))
+    await userEvent.click(within(screen.getByRole('toolbar', { name: 'Selected conversations' })).getByRole('button', { name: 'Archive' }))
+    await waitFor(() => expect(store.getState().toasts.at(-1)?.action).toBe('Undo'))
+    toastActions.get(store.getState().toasts.at(-1)!.id)!()
+    await waitFor(() =>
+      expect(request()).toHaveBeenCalledWith(expect.objectContaining({ url: '/mail/messages/move', data: { folder: 'Archive', uids: [7], to: 'INBOX' } })),
+    )
+  })
+
+  it('asks before deleting forever from Trash', async () => {
+    renderMail('/mail/trash')
+    await userEvent.click(await screen.findByRole('checkbox', { name: 'Select: Subject 60' }))
+    const del = () => within(screen.getByRole('toolbar', { name: 'Selected conversations' })).getByRole('button', { name: 'Delete forever' })
+    await userEvent.click(del())
+    // jsdom can't open a native <dialog>, so its contents count as hidden there
+    await userEvent.click(screen.getByRole('button', { name: 'Cancel', hidden: true }))
+    expect(request()).not.toHaveBeenCalledWith(expect.objectContaining({ url: '/mail/messages/delete' }))
+    await userEvent.click(del())
+    const dialog = screen.getByText('Delete this conversation forever?').closest('dialog')!
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Delete forever', hidden: true }))
+    await waitFor(() => expect(request()).toHaveBeenCalledWith(expect.objectContaining({ url: '/mail/messages/delete', data: { folder: 'Trash', uids: [60] } })))
   })
 
   it('stars a conversation without opening it', async () => {

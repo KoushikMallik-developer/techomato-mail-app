@@ -11,7 +11,7 @@ import { Dialog } from '@/components/ui/Dialog'
 import { Logo } from '@/components/ui/Logo'
 import { parseAddresses } from '@/components/compose/RecipientInput'
 import { MessageFrame } from '@/components/mail/MessageFrame'
-import { TextField } from '@/components/ui/TextField'
+import { TextField, fieldClass } from '@/components/ui/TextField'
 import {
   type AdminUserUpdate,
   useAdminAbuseQuery,
@@ -30,6 +30,7 @@ import {
 import { newUserSchema } from '@/features/auth/schemas'
 import { showToast } from '@/features/ui/toastSlice'
 import { useApplyTheme } from '@/hooks/useApplyTheme'
+import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 
 const TABS: { id: string; label: string; hint: string; icon: LucideIcon }[] = [
   { id: 'overview', label: 'Overview', hint: 'Accounts, sessions and mail flow at a glance.', icon: LayoutDashboard },
@@ -60,6 +61,7 @@ const Pill = ({ value }: { value: string }) => (
 export default function AdminPage() {
   const { tab = 'overview', id } = useParams()
   const theme = useAppSelector((s) => s.auth.user?.profile.theme ?? 'system')
+  useDocumentTitle(`Admin: ${TABS.find((t) => t.id === tab)?.label ?? 'Overview'}`)
   useApplyTheme(theme)
   if (!TABS.some((t) => t.id === tab)) return <Navigate to="/admin/overview" replace />
   const current = TABS.find((t) => t.id === tab)!
@@ -213,7 +215,7 @@ function Users() {
             setQ(e.target.value)
             setOffset(0)
           }}
-          className="h-9 w-full max-w-sm rounded-lg border border-divider bg-surface px-3 text-sm text-fg outline-none focus:ring-2 focus:ring-primary"
+          className={`${fieldClass} w-full max-w-sm`}
         />
         {data && (
           <div className="ml-auto flex items-center text-xs text-fg-muted">
@@ -425,7 +427,7 @@ function UserDetail({ id }: { id: string }) {
         <h2 className="text-base font-semibold text-fg">Actions</h2>
         <label className="mt-3 block text-sm text-fg-muted">
           Reason (recorded in the audit log)
-          <input value={reason} maxLength={255} onChange={(e) => setReason(e.target.value)} className="mt-1 block h-10 w-full max-w-lg rounded-lg border border-divider bg-surface px-3 text-fg" />
+          <input value={reason} maxLength={255} onChange={(e) => setReason(e.target.value)} className={`${fieldClass} mt-1 block w-full max-w-lg`} />
         </label>
         <div className="mt-4 flex flex-wrap gap-2">
           {u.status === 'active' && !self && (
@@ -472,7 +474,7 @@ function UserDetail({ id }: { id: string }) {
               placeholder="default"
               value={limit ?? u.daily_send_limit ?? ''}
               onChange={(e) => setLimit(e.target.value)}
-              className="mt-1 block h-10 w-36 rounded-lg border border-divider bg-surface px-3 text-fg"
+              className={`${fieldClass} mt-1 block w-36`}
             />
           </label>
           <label className="text-sm text-fg-muted">
@@ -483,7 +485,7 @@ function UserDetail({ id }: { id: string }) {
               placeholder="none"
               value={quota ?? u.mailbox_quota_mb ?? ''}
               onChange={(e) => setQuota(e.target.value)}
-              className="mt-1 block h-10 w-36 rounded-lg border border-divider bg-surface px-3 text-fg"
+              className={`${fieldClass} mt-1 block w-36`}
             />
           </label>
           {isSuper && !self && (
@@ -492,7 +494,7 @@ function UserDetail({ id }: { id: string }) {
               <select
                 value={u.role}
                 onChange={(e) => apply({ role: e.target.value as AdminUserUpdate['role'] }, 'Role changed.')}
-                className="mt-1 block h-10 rounded-lg border border-outline bg-surface px-3 text-fg"
+                className={`${fieldClass} mt-1 block`}
               >
                 <option value="user">user</option>
                 <option value="admin">admin</option>
@@ -684,7 +686,7 @@ function Audit() {
   return (
     <div>
       <div className="border-b border-divider px-4 py-3">
-        <select aria-label="Filter events" value={action} onChange={(e) => setAction(e.target.value)} className="h-9 rounded-lg border border-outline bg-surface px-4 text-sm text-fg">
+        <select aria-label="Filter events" value={action} onChange={(e) => setAction(e.target.value)} className={fieldClass}>
           <option value="">All events</option>
           <option value="login.">Sign-ins</option>
           <option value="admin.">Admin actions</option>
@@ -706,7 +708,7 @@ function Abuse() {
   return (
     <div className="p-6">
       <div className="flex flex-wrap items-center gap-4">
-        <select aria-label="Time window" value={hours} onChange={(e) => setHours(Number(e.target.value))} className="h-9 rounded-lg border border-outline bg-surface px-4 text-sm text-fg">
+        <select aria-label="Time window" value={hours} onChange={(e) => setHours(Number(e.target.value))} className={fieldClass}>
           <option value={1}>Last hour</option>
           <option value={24}>Last 24 hours</option>
           <option value={168}>Last 7 days</option>

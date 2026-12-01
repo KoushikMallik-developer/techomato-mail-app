@@ -30,7 +30,7 @@ export function AppRail() {
             key={to}
             to={to}
             aria-current={active ? 'page' : undefined}
-            className="group flex w-14 flex-col items-center gap-1 rounded-lg py-1.5 text-[11px] font-medium text-fg-muted hover:text-fg"
+            className="group flex w-14 flex-col items-center gap-1 rounded-lg py-1.5 text-xs font-medium text-fg-muted hover:text-fg"
           >
             <span
               className={`flex h-8 w-11 items-center justify-center rounded-lg transition-colors ${

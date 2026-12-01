@@ -83,7 +83,7 @@ export function SecurityTab() {
       <SettingRow label="Your devices">
         {!sessions ? (
           <div className="space-y-3" aria-busy>
-            {[0, 1].map((i) => <div key={i} className="h-12 max-w-xl animate-[tmail-pulse_1.5s_ease-in-out_infinite] rounded-lg bg-surface-3" />)}
+            {[0, 1].map((i) => <div key={i} className="h-12 max-w-xl animate-pulse rounded-lg bg-surface-3" />)}
           </div>
         ) : (
           <ul className="max-w-xl divide-y divide-divider">

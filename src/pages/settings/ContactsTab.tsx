@@ -6,8 +6,8 @@ import { Avatar } from '@/components/ui/Avatar'
 import { Button, IconButton } from '@/components/ui/Button'
 import { useAddContactMutation, useContactsQuery, useDeleteContactMutation } from '@/features/mail/mailApi'
 import { showToast } from '@/features/ui/toastSlice'
+import { fieldClass } from '@/components/ui/TextField'
 
-const input = 'h-9 rounded-lg border border-divider bg-surface px-3 text-sm text-fg outline-none hover:border-outline focus:border-primary'
 
 /** People you write to are remembered automatically; they appear as suggestions in the To field. */
 export function ContactsTab() {
@@ -32,19 +32,25 @@ export function ContactsTab() {
     <>
       <form
         aria-label="Add contact"
-        className="rounded-xl border border-divider bg-surface flex flex-wrap items-center gap-2 p-4"
+        className="rounded-xl border border-divider bg-surface flex flex-wrap items-end gap-2 p-4"
         onSubmit={(e) => {
           e.preventDefault()
           void submit()
         }}
       >
-        <input aria-label="Name" placeholder="Name" value={name} onChange={(e) => setName(e.target.value)} className={`${input} w-48`} />
-        <input aria-label="Email" placeholder="Email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} className={`${input} w-64`} />
+        <label className="flex flex-col gap-1 text-xs font-semibold text-fg-muted">
+          Name
+          <input value={name} onChange={(e) => setName(e.target.value)} className={`${fieldClass} w-48 font-normal`} />
+        </label>
+        <label className="flex flex-col gap-1 text-xs font-semibold text-fg-muted">
+          Email
+          <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} className={`${fieldClass} w-64 font-normal`} />
+        </label>
         <Button type="submit" variant="tonal" disabled={adding || !email.trim()}>
           Add contact
         </Button>
       </form>
-      <input aria-label="Search contacts" type="search" placeholder="Search contacts" value={q} onChange={(e) => setQ(e.target.value)} className={`${input} w-full`} />
+      <input aria-label="Search contacts" type="search" placeholder="Search contacts" value={q} onChange={(e) => setQ(e.target.value)} className={`${fieldClass} w-full`} />
 
       {isLoading ? (
         <p className="py-2 text-sm text-fg-muted">Loading…</p>

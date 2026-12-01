@@ -23,7 +23,7 @@ export function Dialog({ open, title, onClose, children, actions }: Props) {
       onClose={onClose}
       onCancel={onClose}
       aria-labelledby="dialog-title"
-      className="m-auto w-[calc(100%-32px)] max-w-md rounded-xl border border-divider bg-surface p-6 text-fg shadow-[0_24px_64px_-16px_rgba(0,0,0,.45)] backdrop:bg-black/45"
+      className="m-auto w-[calc(100%-32px)] max-w-md rounded-xl border border-divider bg-surface p-6 text-fg shadow-overlay backdrop:bg-scrim"
     >
       {open && (
         <>

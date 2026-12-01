@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Editor } from '@/components/compose/Editor'
 import { useAppDispatch, useAppSelector } from '@/app/store'
 import { Button } from '@/components/ui/Button'
-import { TextField } from '@/components/ui/TextField'
+import { TextField, fieldClass } from '@/components/ui/TextField'
 import { authApi } from '@/features/auth/authApi'
 import { userUpdated } from '@/features/auth/authSlice'
 import { SIGNATURE_STYLES, buildSignature, type SignatureFields, type SignatureStyle } from '@/features/compose/signatureTemplates'
@@ -15,7 +15,6 @@ const TIMEZONES: string[] = (Intl as { supportedValuesOf?: (k: string) => string
 // shortcut: English only until the UI is translated; add entries here when a locale ships.
 const LANGUAGES = [{ value: 'en', label: 'English' }]
 
-const selectClass = 'h-9 w-full max-w-xs rounded-lg border border-outline bg-surface px-3 text-sm text-fg'
 
 /** A miniature of the app in a theme, for the theme picker. */
 function ThemeSwatch({ theme }: { theme: 'system' | 'light' | 'dark' }) {
@@ -113,7 +112,7 @@ export function GeneralTab() {
   return (
     <>
       <SettingRow label="Language">
-        <select aria-label="Language" className={selectClass} value={draft.language} onChange={(e) => set('language', e.target.value)}>
+        <select aria-label="Language" className={`${fieldClass} w-full max-w-xs`} value={draft.language} onChange={(e) => set('language', e.target.value)}>
           {LANGUAGES.map((l) => (
             <option key={l.value} value={l.value}>
               {l.label}
@@ -122,7 +121,7 @@ export function GeneralTab() {
         </select>
       </SettingRow>
       <SettingRow label="Time zone">
-        <select aria-label="Time zone" className={selectClass} value={draft.timezone} onChange={(e) => set('timezone', e.target.value)}>
+        <select aria-label="Time zone" className={`${fieldClass} w-full max-w-xs`} value={draft.timezone} onChange={(e) => set('timezone', e.target.value)}>
           {TIMEZONES.map((tz) => (
             <option key={tz}>{tz}</option>
           ))}
@@ -144,7 +143,7 @@ export function GeneralTab() {
       <SettingRow label="Maximum page size">
         <label className="flex items-center gap-2">
           Show
-          <select aria-label="Conversations per page" className="h-9 rounded-lg border border-outline bg-surface px-3 text-sm text-fg" value={draft.page_size} onChange={(e) => set('page_size', Number(e.target.value) as Profile['page_size'])}>
+          <select aria-label="Conversations per page" className={fieldClass} value={draft.page_size} onChange={(e) => set('page_size', Number(e.target.value) as Profile['page_size'])}>
             {[25, 50, 100].map((n) => (
               <option key={n}>{n}</option>
             ))}
@@ -179,7 +178,7 @@ export function GeneralTab() {
           ))}
         </div>
       </SettingRow>
-      <div className={`sticky bottom-0 flex items-center justify-end gap-2 rounded-xl border border-divider bg-surface/95 px-5 py-3 shadow-[0_-4px_16px_-8px_rgba(0,0,0,.2)] ${dirty ? '' : 'hidden'}`}>
+      <div className={`sticky bottom-0 flex items-center justify-end gap-2 rounded-xl border border-divider bg-surface/95 px-5 py-3 shadow-up ${dirty ? '' : 'hidden'}`}>
         <span className="mr-auto text-sm text-fg-muted">You have unsaved changes</span>
         <Button onClick={save} disabled={!dirty || saving}>
           Save changes

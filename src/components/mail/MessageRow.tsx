@@ -32,7 +32,7 @@ function RowAction({ label, onClick, children }: { label: string; onClick: () =>
         e.stopPropagation()
         onClick()
       }}
-      className="inline-flex size-8 items-center justify-center rounded-md text-fg-muted hover:bg-hover hover:text-fg"
+      className="relative z-10 inline-flex size-8 items-center justify-center rounded-md text-fg-muted hover:bg-hover hover:text-fg pointer-coarse:size-11"
     >
       {children}
     </button>
@@ -60,7 +60,7 @@ export function MessageRow({ message: m, selected, active, showRecipient, timeZo
       aria-label={m.flagged ? 'Starred' : 'Not starred'}
       aria-pressed={m.flagged}
       onClick={stop(onStar)}
-      className={`-my-1 inline-flex size-7 shrink-0 pointer-coarse:size-10 items-center justify-center rounded-md hover:bg-hover
+      className={`relative z-10 -my-1 inline-flex size-7 shrink-0 pointer-coarse:size-10 items-center justify-center rounded-md hover:bg-hover
         ${m.flagged ? '' : 'text-fg-subtle md:opacity-0 md:group-hover:opacity-100 md:group-focus-within:opacity-100'}`}
     >
       <Star className={`size-4 ${m.flagged ? 'fill-star text-star' : ''}`} />
@@ -70,15 +70,20 @@ export function MessageRow({ message: m, selected, active, showRecipient, timeZo
   return (
     <li
       onClick={onOpen}
-      onKeyDown={(e) => e.key === 'Enter' && e.target === e.currentTarget && onOpen()}
-      tabIndex={0}
-      aria-label={`${unread ? 'Unread, ' : ''}${who}, ${subject}, ${date}`}
       aria-current={active || undefined}
       className={`group relative flex cursor-pointer gap-3 border-b border-divider pl-4 pr-3 text-sm transition-colors
-        focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary
         ${compact ? 'py-1.5' : density === 'comfortable' ? 'py-3' : 'py-2.5'}
         ${selected ? 'bg-primary-container' : active ? 'bg-primary-container/60' : unread ? 'bg-surface hover:bg-surface-3' : 'bg-surface-3/60 hover:bg-hover'}`}
     >
+      {/* The row's one tab stop: a button over the whole row, so screen readers announce it as
+          "Unread, sender, subject, date, button" inside a real list item. The controls below sit above it.
+          shortcut: it covers the row text, so it can't be mouse-selected (as in Gmail); lift text above it if users ask. */}
+      <button
+        type="button"
+        aria-label={`${unread ? 'Unread, ' : ''}${who}, ${subject}, ${date}`}
+        onClick={stop(onOpen)}
+        className="absolute inset-0 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary"
+      />
       {unread && <span className="absolute left-1.5 top-1/2 size-1.5 -translate-y-1/2 rounded-full bg-primary" aria-hidden />}
       <button
         type="button"
@@ -86,7 +91,7 @@ export function MessageRow({ message: m, selected, active, showRecipient, timeZo
         aria-checked={selected}
         aria-label={`Select: ${subject}`}
         onClick={stop(onSelect)}
-        className={`relative inline-flex shrink-0 items-center justify-center rounded-full ${compact ? 'mt-px size-5 rounded-md' : 'mt-0.5 size-9'}`}
+        className={`relative z-10 inline-flex shrink-0 items-center justify-center rounded-full ${compact ? 'mt-px size-5 rounded-md' : 'mt-0.5 size-9'}`}
       >
         {compact ? (
           selected ? (
@@ -102,7 +107,7 @@ export function MessageRow({ message: m, selected, active, showRecipient, timeZo
           </span>
         ) : (
           <>
-            <Avatar name={who.replace(/^To: /, '')} className="size-9 text-[15px] md:group-hover:opacity-0" />
+            <Avatar name={who.replace(/^To: /, '')} className="size-9 text-md md:group-hover:opacity-0" />
             <span className="absolute inset-0 hidden items-center justify-center rounded-full border-2 border-outline bg-surface md:group-hover:flex" aria-hidden />
           </>
         )}

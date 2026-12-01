@@ -22,8 +22,10 @@ beforeEach(() => {
   vi.spyOn(api, 'request').mockImplementation((async (cfg: { url: string; params?: { q?: string } }) => {
     if (cfg.url === '/mail/folders') return { data: { folders } }
     if (cfg.url === '/mail/search') {
-      return { data: { messages: [hit(4, 'Work', `Hit for ${cfg.params?.q}`), hit(9, 'INBOX', 'Inbox hit')], total: 2 } }
+      const binned = cfg.params?.q?.includes('trash') ? [hit(5, 'Trash', 'Binned')] : []
+      return { data: { messages: [hit(4, 'Work', `Hit for ${cfg.params?.q}`), hit(9, 'INBOX', 'Inbox hit'), ...binned], total: 2 + binned.length } }
     }
+    if (cfg.url === '/mail/messages/delete') return { data: { result: 'deleted', folder: null, uids: [] } }
     if (cfg.url === '/mail/messages') return { data: { messages: [hit(1, 'Trash', 'Old')], total: 1, offset: 0, next_cursor: null } }
     if (cfg.url === '/mail/folders/empty') return { data: { deleted: 3 } }
     throw new Error(`unexpected ${cfg.url}`)
@@ -60,6 +62,15 @@ describe('search', () => {
 })
 
 describe('trash', () => {
+  it('asks before deleting hits in Trash forever', async () => {
+    renderMail('/mail/search/in:trash')
+    await userEvent.click(await screen.findByRole('checkbox', { name: 'Select: Binned' }))
+    await userEvent.click(within(screen.getByRole('toolbar', { name: 'Selected conversations' })).getByRole('button', { name: 'Delete' }))
+    expect(screen.getByText('Delete a conversation forever?')).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Cancel', hidden: true })) // jsdom: <dialog> content counts as hidden
+    expect(api.request).not.toHaveBeenCalledWith(expect.objectContaining({ url: '/mail/messages/delete' }))
+  })
+
   it('empties Trash after confirmation', async () => {
     const { store } = renderMail('/mail/trash')
     await userEvent.click(await screen.findByRole('button', { name: 'Empty Trash now' }))

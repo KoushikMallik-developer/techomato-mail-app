@@ -62,7 +62,7 @@ export function RecipientInput({ label, value, onChange, autoFocus, trailing }: 
   }
 
   return (
-    <div className="relative flex min-h-10 items-center gap-1 border-b border-divider px-4 py-1" onClick={() => inputRef.current?.focus()}>
+    <div className="relative flex min-h-10 items-center gap-1 border-b border-divider px-4 py-1 focus-within:border-primary" onClick={() => inputRef.current?.focus()}>
       <span className="mr-1 text-sm text-fg-muted">{label}</span>
       <ul className="flex min-w-0 flex-1 flex-wrap items-center gap-1" aria-label={`${label} recipients`}>
         {value.map((a, i) => {
@@ -75,12 +75,12 @@ export function RecipientInput({ label, value, onChange, autoFocus, trailing }: 
                 valid ? 'border-divider bg-surface-3 text-fg' : 'border-error bg-error/10 text-error'
               }`}
             >
-              <Avatar name={a.name || a.email} className="size-5 text-[10px]" />
+              <Avatar name={a.name || a.email} className="size-5 text-2xs" />
               <span className="truncate">{a.name || a.email}</span>
               <button
                 type="button"
                 aria-label={`Remove ${a.email}`}
-                className="inline-flex size-4 items-center justify-center rounded-full hover:bg-hover"
+                className="relative inline-flex size-4 items-center justify-center rounded-full hover:bg-hover after:absolute after:-inset-2 pointer-coarse:after:-inset-3"
                 onClick={(e) => {
                   e.stopPropagation()
                   onChange(value.filter((_, j) => j !== i))

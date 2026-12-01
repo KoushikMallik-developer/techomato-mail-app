@@ -1,5 +1,16 @@
-// Mid-tone fills that keep white initials above 4.5:1 in both themes.
-const COLORS = ['#b4472e', '#2f6f8f', '#5b6b2e', '#8a4f9e', '#a35d0b', '#2e7d6b', '#4a5bb0', '#9c3b5a']
+// Mid-tone category hues that keep white initials above 4.5:1 in both themes. Avatars, label dots and
+// attachment icons share them; on dark surfaces, use them as icons/dots with dark:brightness-150.
+export const HUES = {
+  tomato: '#b4472e',
+  ocean: '#2f6f8f',
+  olive: '#5b6b2e',
+  plum: '#8a4f9e',
+  amber: '#a35d0b',
+  teal: '#2e7d6b',
+  indigo: '#4a5bb0',
+  rose: '#9c3b5a',
+}
+const COLORS = Object.values(HUES)
 
 /** Stable color for a name; avatars and label dots share it. */
 export const colorFor = (name: string) => COLORS[[...name].reduce((a, c) => a + c.charCodeAt(0), 0) % COLORS.length]

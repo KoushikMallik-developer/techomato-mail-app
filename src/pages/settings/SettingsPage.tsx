@@ -5,6 +5,7 @@ import { ContactsTab } from './ContactsTab'
 import { GeneralTab } from './GeneralTab'
 import { LabelsTab } from './LabelsTab'
 import { SecurityTab } from './SecurityTab'
+import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 
 const TABS: { id: string; label: string; hint: string; icon: LucideIcon; Component: () => JSX.Element }[] = [
   { id: 'general', label: 'General', hint: 'Theme, density, time zone, signature', icon: SlidersHorizontal, Component: GeneralTab },
@@ -18,6 +19,7 @@ const TABS: { id: string; label: string; hint: string; icon: LucideIcon; Compone
 export default function SettingsPage() {
   const { tab } = useParams()
   const current = TABS.find((t) => t.id === tab)
+  useDocumentTitle(current && `${current.label} settings`)
   if (!current) return <Navigate to="/settings/general" replace />
   return (
     <div className="flex min-h-0 flex-1 flex-col md:flex-row">

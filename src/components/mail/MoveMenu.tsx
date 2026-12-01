@@ -26,7 +26,7 @@ export function MoveMenu({ folders, current, onMove }: { folders: Folder[]; curr
         <div
           role="menu"
           aria-label="Move to"
-          className="absolute left-0 top-10 z-30 max-h-80 min-w-52 overflow-y-auto rounded-xl border border-divider bg-surface p-1 shadow-[0_12px_32px_-8px_rgba(0,0,0,.28)] animate-[tmail-pop_.14s_ease-out]"
+          className="absolute left-0 top-10 z-30 max-h-80 min-w-52 overflow-y-auto rounded-xl border border-divider bg-surface p-1 shadow-menu animate-pop"
         >
           <p className="px-3 pb-1 pt-2 text-xs font-semibold text-fg-muted">Move to</p>
           {targets.map(({ name, label, icon: Icon }) => (

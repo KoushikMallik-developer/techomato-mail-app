@@ -71,7 +71,7 @@ export default function ResetPasswordPage({ setup = false }: { setup?: boolean }
         <TextField label="New password" type={show ? 'text' : 'password'} autoComplete="new-password" autoFocus error={formState.errors.password?.message} {...register('password')} />
         <TextField label="Confirm new password" type={show ? 'text' : 'password'} autoComplete="new-password" error={formState.errors.confirm_password?.message} {...register('confirm_password')} />
         <label className="flex w-fit cursor-pointer select-none items-center gap-3 text-sm">
-          <input type="checkbox" className="size-[18px] accent-primary" checked={show} onChange={(e) => setShow(e.target.checked)} />
+          <input type="checkbox" className="size-4 accent-primary" checked={show} onChange={(e) => setShow(e.target.checked)} />
           Show password
         </label>
         <AuthActions>

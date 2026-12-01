@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react'
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { useAppDispatch, useAppSelector } from '@/app/store'
 import { MessageFrame } from '@/components/mail/MessageFrame'
-import { Avatar } from '@/components/ui/Avatar'
+import { Avatar, HUES } from '@/components/ui/Avatar'
 import { Button, IconButton, ToolButton } from '@/components/ui/Button'
 import { MoveMenu } from '@/components/mail/MoveMenu'
 import { openCompose } from '@/features/compose/composeSlice'
@@ -13,6 +13,7 @@ import { displayName, fileSize, fullDate } from '@/features/mail/format'
 import { type Address, attachmentUrl, type Folder, useMessageQuery } from '@/features/mail/mailApi'
 import { useCurrentFolder, useMessageActions } from '@/features/mail/useMail'
 import { CenteredMessage, Spinner } from './MailboxPage'
+import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 
 export default function MessagePage() {
   const { uid } = useParams()
@@ -45,6 +46,7 @@ function Reader({ folder, folders, uid }: { folder: CurrentFolder; folders: Fold
   const user = useAppSelector((s) => s.auth.user)
   // Refetch on every open: opening is what marks the message read on the server.
   const { data: m, error, isLoading, refetch } = useMessageQuery({ folder: folder.name, uid }, { refetchOnMountOrArgChange: true })
+  useDocumentTitle(m && (m.subject || '(no subject)'))
   const actions = useMessageActions(folder, folders)
   const [images, setImages] = useState(false)
   const location = useLocation()
@@ -85,6 +87,7 @@ function Reader({ folder, folders, uid }: { folder: CurrentFolder; folders: Fold
           <MoveMenu folders={folders} current={folder.name} onMove={(to, label) => void then((uids) => actions.moveToFolder(uids, to, label))()} />
         </>
       )}
+      {actions.dialog}
     </div>
   )
 
@@ -164,7 +167,7 @@ function Reader({ folder, folders, uid }: { folder: CurrentFolder; folders: Fold
                           download={a.filename}
                           className="group flex items-center gap-3 rounded-lg border border-divider bg-surface px-3 py-2.5 transition-colors hover:border-outline hover:bg-surface-3"
                         >
-                          <span className="flex size-9 shrink-0 items-center justify-center rounded-md" style={{ backgroundColor: `${tint}1f`, color: tint }}>
+                          <span className="flex size-9 shrink-0 items-center justify-center rounded-md dark:brightness-150" style={{ backgroundColor: `${tint}1f`, color: tint }}>
                             <Icon className="size-5" aria-hidden />
                           </span>
                           <span className="min-w-0 flex-1">
@@ -213,10 +216,10 @@ function Reader({ folder, folders, uid }: { folder: CurrentFolder; folders: Fold
 /** Icon and tint for an attachment card, from its type. */
 function fileKind(name: string, type: string): { icon: LucideIcon; tint: string } {
   const ext = name.split('.').pop()?.toLowerCase() ?? ''
-  if (type.startsWith('image/')) return { icon: FileImage, tint: '#2e7d6b' }
-  if (type === 'application/pdf' || ext === 'pdf') return { icon: FileText, tint: '#c93d24' }
-  if (/^(xlsx?|csv|ods)$/.test(ext)) return { icon: FileSpreadsheet, tint: '#2f7d32' }
-  if (/^(zip|rar|7z|gz|tar)$/.test(ext)) return { icon: FileArchive, tint: '#a35d0b' }
-  if (type.startsWith('audio/') || type.startsWith('video/')) return { icon: FileVideo, tint: '#8a4f9e' }
-  return { icon: File, tint: '#4a5bb0' }
+  if (type.startsWith('image/')) return { icon: FileImage, tint: HUES.teal }
+  if (type === 'application/pdf' || ext === 'pdf') return { icon: FileText, tint: HUES.tomato }
+  if (/^(xlsx?|csv|ods)$/.test(ext)) return { icon: FileSpreadsheet, tint: HUES.olive }
+  if (/^(zip|rar|7z|gz|tar)$/.test(ext)) return { icon: FileArchive, tint: HUES.amber }
+  if (type.startsWith('audio/') || type.startsWith('video/')) return { icon: FileVideo, tint: HUES.plum }
+  return { icon: File, tint: HUES.indigo }
 }

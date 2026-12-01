@@ -14,8 +14,8 @@ function Snackbar({ toast }: { toast: Toast }) {
   return (
     <div
       role={toast.tone === 'error' ? 'alert' : 'status'}
-      className="flex min-h-12 w-full items-center gap-2 rounded-lg bg-snackbar py-1.5 pl-4 pr-1 text-sm text-surface shadow-[0_8px_24px_-6px_rgba(0,0,0,.4)]
-        animate-[tmail-slide-up_.2s_ease-out] sm:w-auto sm:min-w-80 sm:max-w-xl"
+      className="flex min-h-12 w-full items-center gap-2 rounded-lg bg-snackbar py-1.5 pl-4 pr-1 text-sm text-surface shadow-float
+        animate-slide-up sm:w-auto sm:min-w-80 sm:max-w-xl"
     >
       <span className="flex-1">{toast.message}</span>
       {toast.action && (

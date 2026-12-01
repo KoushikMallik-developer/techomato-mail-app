@@ -40,7 +40,7 @@ export default function LegalPage({ doc }: { doc: keyof typeof DOCS }) {
       </header>
       <main className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
         <article className="rounded-xl border border-divider bg-surface px-6 py-8 sm:px-10">
-          <h1 className="text-[32px] font-semibold tracking-[-0.02em] text-fg">{title}</h1>
+          <h1 className="text-display font-semibold tracking-[-0.02em] text-fg">{title}</h1>
           <p className="mt-2 text-sm text-fg-muted">Draft — subject to change before launch.</p>
           {sections.map(([h, p]) => (
             <section key={h} className="mt-8 border-t border-divider pt-6">

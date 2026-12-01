@@ -76,7 +76,7 @@ function PasswordStep({ identifier }: { identifier: string }) {
         {...register('password')}
       />
       <label className="mt-3 flex w-fit cursor-pointer select-none items-center gap-3 py-2 text-sm text-fg">
-        <input type="checkbox" className="size-[18px] accent-primary" checked={show} onChange={(e) => setShow(e.target.checked)} />
+        <input type="checkbox" className="size-4 accent-primary" checked={show} onChange={(e) => setShow(e.target.checked)} />
         Show password
       </label>
       <AuthActions>

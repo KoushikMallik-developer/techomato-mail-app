@@ -5,7 +5,7 @@ import { LogoMark } from '@/components/ui/Logo'
 function Splash() {
   return (
     <div className="flex h-full items-center justify-center bg-bg" role="status" aria-label="Loading TMail">
-      <LogoMark className="size-16 animate-[tmail-pulse_1.5s_ease-in-out_infinite]" />
+      <LogoMark className="size-16 animate-pulse" />
     </div>
   )
 }

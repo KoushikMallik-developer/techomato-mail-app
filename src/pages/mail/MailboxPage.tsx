@@ -1,9 +1,9 @@
 import { AlertTriangle, Archive, ChevronLeft, ChevronRight, Inbox, Loader2, type LucideIcon, Mail, MailOpen, MinusSquare, RotateCw, ShieldAlert, Square, Star, CheckSquare, Trash2 } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { Dialog } from '@/components/ui/Dialog'
 import { showToast } from '@/features/ui/toastSlice'
 import { SearchList } from './SearchPage'
-import { Navigate, useLocation, useNavigate } from 'react-router-dom'
+import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { useAppDispatch, useAppSelector } from '@/app/store'
 import { groupedRows, MessageRow } from '@/components/mail/MessageRow'
 import { MoveMenu } from '@/components/mail/MoveMenu'
@@ -12,6 +12,7 @@ import { restoreSession } from '@/features/auth/authSlice'
 import type { CurrentFolder } from '@/features/mail/folders'
 import { type Folder, mailApi, useEmptyFolderMutation, useMessagesQuery } from '@/features/mail/mailApi'
 import { useCurrentFolder, useMessageActions } from '@/features/mail/useMail'
+import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 
 function MailboxStatus() {
   const user = useAppSelector((s) => s.auth.user)
@@ -58,10 +59,10 @@ export const ListSkeleton = () => (
     <span className="sr-only">Loading</span>
     {Array.from({ length: 9 }, (_, i) => (
       <div key={i} className="flex gap-3 border-b border-divider py-3 pl-4 pr-3" aria-hidden>
-        <span className="size-9 shrink-0 animate-[tmail-pulse_1.6s_ease-in-out_infinite] rounded-full bg-surface-2" />
+        <span className="size-9 shrink-0 animate-pulse rounded-full bg-surface-2" />
         <span className="flex-1 space-y-2 pt-1">
-          <span className="block h-3 animate-[tmail-pulse_1.6s_ease-in-out_infinite] rounded bg-surface-2" style={{ width: `${30 + ((i * 37) % 30)}%` }} />
-          <span className="block h-3 animate-[tmail-pulse_1.6s_ease-in-out_infinite] rounded bg-surface-2" style={{ width: `${55 + ((i * 23) % 40)}%` }} />
+          <span className="block h-3 animate-pulse rounded bg-surface-2" style={{ width: `${30 + ((i * 37) % 30)}%` }} />
+          <span className="block h-3 animate-pulse rounded bg-surface-2" style={{ width: `${55 + ((i * 23) % 40)}%` }} />
         </span>
       </div>
     ))}
@@ -79,6 +80,10 @@ export default function MailboxPage() {
   const dispatch = useAppDispatch()
   const { ready, folders, folder, loading, error, refetch } = useCurrentFolder()
   const [checking, setChecking] = useState(false)
+  // An open message names the tab itself; the list takes it back when the message closes.
+  const { uid } = useParams()
+  const unread = folder && !folder.flagged && folder.role !== 'drafts' ? (folders?.find((f) => f.name === folder.name)?.unread ?? 0) : 0
+  useDocumentTitle(uid || !folder ? undefined : `${folder.label}${unread ? ` (${unread.toLocaleString()})` : ''}`)
 
   if (!ready) {
     const check = async () => {
@@ -101,7 +106,7 @@ export default function MailboxPage() {
   if (error || !folders) return <CenteredMessage onRetry={refetch}>Can't load your folders right now.</CenteredMessage>
   if (!folder) return <Navigate to="/mail/inbox" replace />
   if (folder.flagged) return <SearchList key="starred" q="is:starred" title={folder.label} empty={folder.empty} />
-  return <MessageList key={folder.path} folder={folder} folders={folders} />
+  return <MessageList key={folder.path} folder={folder} folders={folders} unread={unread} />
 }
 
 const FILTERS = [
@@ -137,23 +142,15 @@ function FilterPills({ value, onChange }: { value: FilterId; onChange: (v: Filte
   )
 }
 
-function MessageList({ folder, folders }: { folder: CurrentFolder; folders: Folder[] }) {
+function MessageList({ folder, folders, unread }: { folder: CurrentFolder; folders: Folder[]; unread: number }) {
   const [filter, setFilter] = useState<FilterId>('all')
-  const unreadCount = folders.find((f) => f.name === folder.name)?.unread ?? 0
   const active = FILTERS.find((f) => f.id === filter)!
-  const shownUnread = folder.role === 'drafts' ? 0 : unreadCount
-  useEffect(() => {
-    document.title = `${folder.label}${shownUnread ? ` (${shownUnread.toLocaleString()})` : ''} – TMail`
-    return () => {
-      document.title = 'TMail'
-    }
-  }, [folder.label, shownUnread])
   return (
     <>
       <div className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2 px-4 pb-2 pt-3">
         <div className="flex min-w-0 items-baseline gap-2">
           <h1 className="truncate text-lg font-semibold text-fg">{folder.label}</h1>
-          {shownUnread > 0 && <span className="shrink-0 text-xs font-semibold text-primary">{shownUnread.toLocaleString()} unread</span>}
+          {unread > 0 && <span className="shrink-0 text-xs font-semibold text-primary">{unread.toLocaleString()} unread</span>}
         </div>
         {folder.role !== 'drafts' && (
           <div className="ml-auto">
@@ -196,9 +193,9 @@ function FolderList({ folder, folders }: { folder: CurrentFolder; folders: Folde
   const anyUnread = messages.some((m) => sel.includes(m.uid) && !m.seen)
   const anyUnstarred = messages.some((m) => sel.includes(m.uid) && !m.flagged)
   const showRecipient = folder.role === 'sent' || folder.role === 'drafts'
-  const bulk = (fn: (uids: number[]) => unknown) => () => {
-    fn(sel)
-    setSelected(new Set())
+  // Keep the selection when the action is cancelled (delete-forever confirm) or fails, so it can be retried.
+  const bulk = (fn: (uids: number[]) => unknown) => async () => {
+    if ((await fn(sel)) !== false) setSelected(new Set())
   }
   const toggle = (uid: number) =>
     setSelected((s) => {
@@ -209,6 +206,7 @@ function FolderList({ folder, folders }: { folder: CurrentFolder; folders: Folde
 
   return (
     <>
+      {actions.dialog}
       <div className="@container flex h-11 shrink-0 items-center gap-0.5 border-b border-divider px-2 sm:px-3">
         <IconButton label={all ? 'Deselect all' : 'Select all'} onClick={() => setSelected(new Set(all ? [] : messages.map((m) => m.uid)))} disabled={!messages.length}>
           {all ? <CheckSquare className="size-[18px]" /> : sel.length ? <MinusSquare className="size-[18px]" /> : <Square className="size-[18px]" />}

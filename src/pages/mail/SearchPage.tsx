@@ -4,11 +4,13 @@ import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { useAppDispatch, useAppSelector } from '@/app/store'
 import { groupedRows, MessageRow } from '@/components/mail/MessageRow'
 import { IconButton, ToolButton } from '@/components/ui/Button'
+import { useConfirm } from '@/components/ui/ConfirmDialog'
 import { byRole, FOLDERS, labelPath, MORE_FOLDERS } from '@/features/mail/folders'
 import { type Folder, mailApi, type SearchHit, useDeleteMessagesMutation, useMoveMutation, useSearchQuery, useSetFlagsMutation } from '@/features/mail/mailApi'
 import { useCurrentFolder } from '@/features/mail/useMail'
 import { showToast } from '@/features/ui/toastSlice'
 import { CenteredMessage, ListSkeleton } from './MailboxPage'
+import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 
 /** Route of a message in `folder`: /mail/inbox/12, /mail/label/Work/3, … */
 export function messagePath(folder: string, uid: number, folders: Folder[]) {
@@ -34,6 +36,7 @@ export function SearchList({ q, title, empty, embedded }: { q: string; title: st
   const [flags] = useSetFlagsMutation()
   const [move] = useMoveMutation()
   const [del] = useDeleteMessagesMutation()
+  const { ask, dialog } = useConfirm()
 
   const messages = data?.messages ?? []
   const sel = messages.filter((m) => selected.has(keyOf(m)))
@@ -46,12 +49,27 @@ export function SearchList({ q, title, empty, embedded }: { q: string; title: st
   }
   const toArchive = (hits: SearchHit[]) =>
     archive && each(hits.filter((m) => m.folder !== archive), (folder, uids) => move({ folder, uids, to: archive }), 'archived')
-  const toTrash = (hits: SearchHit[]) => each(hits, (folder, uids) => del({ folder, uids }), 'deleted')
+  const trash = byRole(folders, 'trash')?.name
+  const toTrash = async (hits: SearchHit[]) => {
+    const forever = hits.filter((m) => m.folder === trash).length // the server deletes these for good
+    if (
+      forever &&
+      !(await ask({
+        title: forever === 1 ? 'Delete a conversation forever?' : `Delete ${forever} conversations forever?`,
+        body: "Those in Trash are removed from the server and can't be recovered.",
+        confirm: 'Delete forever',
+        danger: true,
+      }))
+    )
+      return
+    await each(hits, (folder, uids) => del({ folder, uids }), 'deleted')
+  }
   const setSeen = (hits: SearchHit[], seen: boolean) => each(hits, (folder, uids) => flags({ folder, uids, seen }))
   const anyUnread = sel.some((m) => !m.seen)
 
   return (
     <>
+      {dialog}
       {!embedded && <h1 className="truncate px-4 pb-2 pt-3 text-lg font-semibold text-fg">{title}</h1>}
       <div className="@container flex h-11 shrink-0 items-center gap-0.5 border-b border-divider px-2 sm:px-3">
         {sel.length === 0 ? (
@@ -110,6 +128,7 @@ export function SearchList({ q, title, empty, embedded }: { q: string; title: st
 
 export default function SearchPage() {
   const { q = '' } = useParams()
+  useDocumentTitle(q ? `Search: ${q}` : 'Search')
   const { ready } = useCurrentFolder()
   if (!ready) return <CenteredMessage>Your mailbox is still being set up.</CenteredMessage>
   return <SearchList key={q} q={q} title={`Search results for ${q}`} empty="No messages matched your search." />

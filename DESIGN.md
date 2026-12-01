@@ -10,37 +10,45 @@ TMail's visual system, "Tomato & Ink". It is a full webmail client in the Gmail/
 
 ## Color tokens
 
+Tokens live in `@theme` in `src/index.css`; each `--color-x` is the Tailwind class `bg-x` / `text-x` / `border-x`. `.dark` swaps the values. Components use the classes, never raw hex.
+
 | Token | Light | Dark | Job |
 |---|---|---|---|
-| `--bg` | `#eceff2` | `#0f1317` | Ground behind the panes and the sidebar |
-| `--shell` | `#1c2229` | `#0f1317` | Top app bar (admin header, compose title bar) |
-| `--on-shell` / `--on-shell-muted` | `#f4f5f6` / `#b3bcc6` | `#e8eaed` / `#9aa3ad` | Text and icons on the shell |
-| `--shell-field` | white 10% | white 7% | Search field on the shell |
-| `--surface` | `#ffffff` | `#181d23` | Work panes, unread rows, cards |
-| `--surface-2` | `#f1f3f5` | `#222930` | Chips, skeletons, quiet fills |
-| `--surface-3` | `#f7f8f9` | `#1c2228` | Read rows, notices |
-| `--fg` / `--fg-muted` / `--fg-subtle` | `#1c2229` / `#4b5561` / `#69737e` | `#e8eaed` / `#b6bec7` / `#8f99a3` | Text, from strongest to quietest |
-| `--divider` / `--outline` | `#e2e5e9` / `#848d97` | `#2b333b` / `#6f7882` | Hairlines / control borders on hover |
-| `--primary` | `#c93d24` | `#ff8a70` | Tomato: actions, unread, focus, selection |
-| `--primary-container` | `#fbe3dc` | `#4a2119` | Active folder, selected or open row |
-| `--star` | `#e0a100` | `#f5c04a` | Starred |
-| `--error` / `--success` | `#b42318` / `#1d7a46` | `#ff8f86` / `#6fd49a` | States: always paired with an icon or words |
+| `--color-bg` | `#eceff2` | `#0f1317` | Ground behind the panes and the sidebar |
+| `--color-shell` | `#1c2229` | `#0f1317` | Top app bar (admin header, compose title bar) |
+| `--color-on-shell` / `--color-on-shell-muted` | `#f4f5f6` / `#b3bcc6` | `#e8eaed` / `#9aa3ad` | Text and icons on the shell |
+| `--color-shell-field` | white 10% | white 7% | Search field on the shell |
+| `--color-surface` | `#ffffff` | `#181d23` | Work panes, unread rows, cards |
+| `--color-surface-2` | `#f1f3f5` | `#222930` | Chips, skeletons, quiet fills |
+| `--color-surface-3` | `#f7f8f9` | `#1c2228` | Read rows, notices |
+| `--color-fg` / `--color-fg-muted` / `--color-fg-subtle` | `#1c2229` / `#4b5561` / `#69737e` | `#e8eaed` / `#b6bec7` / `#8f99a3` | Text, from strongest to quietest |
+| `--color-divider` / `--color-outline` | `#e2e5e9` / `#848d97` | `#2b333b` / `#6f7882` | Hairlines / control borders on hover |
+| `--color-primary` | `#c93d24` | `#ff8a70` | Tomato: actions, unread, focus, selection |
+| `--color-primary-container` | `#fbe3dc` | `#4a2119` | Active folder, selected or open row |
+| `--color-star` | `#e0a100` | `#f5c04a` | Starred |
+| `--color-error` / `--color-success` | `#b42318` / `#1d7a46` | `#ff8f86` / `#6fd49a` | States: always paired with an icon or words |
 
-Avatars and label dots use 8 mid-tone fills, so white initials stay readable in both themes (`Avatar.tsx`, `Sidebar.tsx`).
+| `--color-ink` | `#1c2229` | `#1c2229` | Brand panels that stay ink in both themes: sign-in art, product mock |
+
+`ProductPreview.tsx` (the landing mock) repeats the light values as hex on purpose, so it always shows the light theme. When a light colour above changes, change it there too.
+| `--color-scrim` | black 40% | black 40% | Behind dialogs, the mobile drawer and maximised compose |
+
+Category hues (`HUES` in `Avatar.tsx`): 8 mid-tone fills shared by avatars, label dots and attachment icons, so white initials stay readable in both themes. Used as a dot or icon on a dark surface, add `dark:brightness-150` (5:1+ on `--color-surface`).
 
 ## Type
 
 - System UI stack (`ui-sans-serif, system-ui, Segoe UI, Roboto…`). No web fonts are loaded, so the CSP has `font-src 'self'`.
-- Base size 14px. Fixed rem scale: 12 (meta), 14 (body), 18 semibold (pane titles), 22 semibold (message subject), 28–32 semibold (auth headings), 56 (landing hero only).
+- Base size 14px. Scale: `text-2xs` 10 (badges), `text-xs` 12 (meta), `text-sm` 14 (body), `text-md` 15 (search, avatar initials, landing buttons), `text-lg` 18 semibold (pane titles), 22 semibold (message subject), `text-title` 28 and `text-display` 32 semibold (auth, legal and landing headings), 56 (landing hero only). `text-2xs`, `text-md`, `text-title` and `text-display` are project tokens; the 40–60px landing sizes stay one-off.
 - Weights: 400 body, 600 for labels, buttons and titles, 700 for unread sender, unread subject and counts.
 - Dates and counts are `tabular-nums`.
 
 ## Shape, depth, motion
 
-- **Radii:** 8px on buttons, inputs, nav items and menus; 12px on panes, dialogs and compose; full circles for avatars only.
-- **Shadows:** offset plus soft blur, never a halo. Small lift on primary buttons, large soft shadow on popovers, compose and dialogs.
-- **Motion:** 150–200ms ease-out, for state only: menu pop, drawer slide, skeleton pulse. `prefers-reduced-motion` disables all of it.
-- **Browser surfaces:** text selection uses `--primary-container`, the caret is tomato, and scrollbars are thin and tinted.
+- **Radii:** 8px on buttons, inputs, nav items and menus; 12px on panes, dialogs and compose; full circles for avatars only. One exception: the sign-in card is 28px, a deliberate hero shape.
+- **Shadows:** offset plus soft blur, never a halo, and only from the scale in `@theme`, smallest to largest: `shadow-pane`, `shadow-lift` (filled buttons), `shadow-raised` (open search), `shadow-cta` (tomato Compose), `shadow-float` (toasts, mobile compose button), `shadow-menu` (dropdowns), `shadow-card` (landing cards), `shadow-overlay` (dialogs, compose), `shadow-drawer` and `shadow-up` (directional), `shadow-hero` (sign-in card). Pick the nearest one; don't add a one-off.
+- **Motion:** 150–200ms ease-out, for state only: `animate-pop` (menus), `animate-drawer` (mobile drawer), `animate-slide-up` (toasts), `animate-indeterminate` (sign-in progress bar), Tailwind's `animate-pulse` (skeletons). `prefers-reduced-motion` disables all of it.
+- **Button states:** hover changes colour, press is `active:brightness-95` (icon buttons darken to `bg-fg/10`), disabled is 50% opacity with no shadow, on every variant.
+- **Browser surfaces:** text selection uses `--color-primary-container`, the caret is tomato, and scrollbars are thin and tinted.
 
 ## Layout
 
@@ -75,7 +83,7 @@ Avatars and label dots use 8 mid-tone fills, so white initials stay readable in 
 
 ## Components
 
-`Button` (filled, tonal, outlined, text, danger; 36px tall, 8px radius), `IconButton` (36px, 8px radius), `ToolButton` (icon plus a label that appears when the container is wide), `MoveMenu`, `SearchBox`, `ProductPreview` (static, aria-hidden), `TextField` (outlined, floating label), `Dialog` (native `<dialog>`), `Toaster` (ink snackbar, tomato-light action), `Avatar`, `Logo` / `LogoMark` (the tomato envelope; `tone="shell"` for the ink bar).
+`Button` (filled, tonal, outlined, text, danger; 36px tall, 8px radius), `IconButton` (36px, 8px radius), `ToolButton` (icon plus a label that appears when the container is wide), `MoveMenu`, `SearchBox`, `ProductPreview` (static, aria-hidden), `TextField` (outlined, floating label, 56px: sign-in and account forms), `fieldClass` (compact 36px field for selects, filters and inline inputs; divider border, outline on hover, global focus ring), checkboxes `size-4 accent-primary`, `Dialog` (native `<dialog>`), `Toaster` (ink snackbar, tomato-light action), `Avatar`, `Logo` / `LogoMark` (the tomato envelope; `tone="shell"` for the ink bar).
 
 ## Brand
 

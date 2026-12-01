@@ -167,12 +167,14 @@ export const mailApi = createApi({
       },
       invalidatesTags: (_r, error) => (error ? [] : ['Folders', 'List']),
     }),
-    move: b.mutation<void, Selection & { to: string }>({
+    /** Returns the messages' new UIDs in `to`, for Undo (empty if the server didn't report them). */
+    move: b.mutation<{ uids: number[] }, Selection & { to: string }>({
       query: (data) => ({ url: '/mail/messages/move', method: 'post', data }),
       onQueryStarted: ({ folder, uids }, ctx) => removeOptimistically(folder, uids, ctx),
       invalidatesTags: ['Folders', 'List'],
     }),
-    deleteMessages: b.mutation<{ result: 'trashed' | 'deleted' }, Selection>({
+    /** When trashed, `folder` (Trash) and `uids` say where Undo moves the messages back from. */
+    deleteMessages: b.mutation<{ result: 'trashed' | 'deleted'; folder: string | null; uids: number[] }, Selection>({
       query: (data) => ({ url: '/mail/messages/delete', method: 'post', data }),
       onQueryStarted: ({ folder, uids }, ctx) => removeOptimistically(folder, uids, ctx),
       invalidatesTags: ['Folders', 'List'],
