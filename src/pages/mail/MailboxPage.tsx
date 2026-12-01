@@ -1,12 +1,13 @@
-import { AlertTriangle, Archive, ChevronLeft, ChevronRight, Inbox, Loader2, Mail, MailOpen, MinusSquare, RotateCw, ShieldAlert, Square, CheckSquare, Trash2 } from 'lucide-react'
-import { useState } from 'react'
+import { AlertTriangle, Archive, ChevronLeft, ChevronRight, Inbox, Loader2, type LucideIcon, Mail, MailOpen, MinusSquare, RotateCw, ShieldAlert, Square, Star, CheckSquare, Trash2 } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import { Dialog } from '@/components/ui/Dialog'
 import { showToast } from '@/features/ui/toastSlice'
 import { SearchList } from './SearchPage'
-import { Navigate, useNavigate } from 'react-router-dom'
+import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { useAppDispatch, useAppSelector } from '@/app/store'
-import { MessageRow } from '@/components/mail/MessageRow'
-import { Button, IconButton } from '@/components/ui/Button'
+import { groupedRows, MessageRow } from '@/components/mail/MessageRow'
+import { MoveMenu } from '@/components/mail/MoveMenu'
+import { Button, IconButton, ToolButton } from '@/components/ui/Button'
 import { restoreSession } from '@/features/auth/authSlice'
 import type { CurrentFolder } from '@/features/mail/folders'
 import { type Folder, mailApi, useEmptyFolderMutation, useMessagesQuery } from '@/features/mail/mailApi'
@@ -21,10 +22,10 @@ function MailboxStatus() {
       <div className={`flex size-16 items-center justify-center rounded-full ${failed ? 'bg-error/10 text-error' : 'bg-primary-container text-primary'}`}>
         {failed ? <AlertTriangle className="size-8" aria-hidden /> : <Loader2 className="size-8 animate-spin [animation-duration:2.5s]" aria-hidden />}
       </div>
-      <h2 className="mt-6 text-[22px] text-fg">{failed ? "We couldn't finish setting up your mailbox" : 'Your mailbox is being set up'}</h2>
+      <h2 className="mt-6 text-lg font-semibold text-fg">{failed ? "We couldn't finish setting up your mailbox" : 'Your mailbox is being set up'}</h2>
       <p className="mt-2 max-w-md text-sm text-fg-muted">
         {failed ? (
-          <>Something went wrong while creating <b className="font-medium text-fg">{user.email}</b>. Please contact support so we can fix it.</>
+          <>Something went wrong while creating <b className="font-medium text-fg">{user.email}</b>. Please contact support@techomato.com so we can fix it.</>
         ) : (
           <>We're preparing <b className="font-medium text-fg">{user.email}</b>. New mail will appear here as soon as it's ready.</>
         )}
@@ -33,10 +34,15 @@ function MailboxStatus() {
   )
 }
 
-export function CenteredMessage({ children, onRetry }: { children: string; onRetry?: () => void }) {
+export function CenteredMessage({ children, onRetry, icon: Icon }: { children: string; onRetry?: () => void; icon?: LucideIcon }) {
   return (
-    <div className="flex flex-1 flex-col items-center justify-center gap-4 px-6 text-center text-sm text-fg-muted">
-      <p>{children}</p>
+    <div className="flex flex-1 flex-col items-center justify-center gap-4 px-6 py-12 text-center text-sm text-fg-muted">
+      {Icon && (
+        <span className="flex size-14 items-center justify-center rounded-2xl bg-surface-2 text-fg-subtle">
+          <Icon className="size-7" strokeWidth={1.6} aria-hidden />
+        </span>
+      )}
+      <p className="max-w-sm text-pretty">{children}</p>
       {onRetry && (
         <Button variant="outlined" onClick={onRetry}>
           Try again
@@ -45,6 +51,22 @@ export function CenteredMessage({ children, onRetry }: { children: string; onRet
     </div>
   )
 }
+
+/** Placeholder rows while a list loads, shaped like the real ones. */
+export const ListSkeleton = () => (
+  <div role="status" className="min-h-0 flex-1 overflow-hidden border-t border-divider">
+    <span className="sr-only">Loading</span>
+    {Array.from({ length: 9 }, (_, i) => (
+      <div key={i} className="flex gap-3 border-b border-divider py-3 pl-4 pr-3" aria-hidden>
+        <span className="size-9 shrink-0 animate-[tmail-pulse_1.6s_ease-in-out_infinite] rounded-full bg-surface-2" />
+        <span className="flex-1 space-y-2 pt-1">
+          <span className="block h-3 animate-[tmail-pulse_1.6s_ease-in-out_infinite] rounded bg-surface-2" style={{ width: `${30 + ((i * 37) % 30)}%` }} />
+          <span className="block h-3 animate-[tmail-pulse_1.6s_ease-in-out_infinite] rounded bg-surface-2" style={{ width: `${55 + ((i * 23) % 40)}%` }} />
+        </span>
+      </div>
+    ))}
+  </div>
+)
 
 export const Spinner = () => (
   <div className="flex flex-1 items-center justify-center" role="status">
@@ -66,7 +88,7 @@ export default function MailboxPage() {
     }
     return (
       <>
-        <div className="flex h-12 shrink-0 items-center px-2 sm:px-4">
+        <div className="flex h-12 shrink-0 items-center px-2 sm:px-3">
           <IconButton label="Refresh" onClick={check} disabled={checking}>
             <RotateCw className={`size-[18px] ${checking ? 'animate-spin' : ''}`} />
           </IconButton>
@@ -75,16 +97,89 @@ export default function MailboxPage() {
       </>
     )
   }
-  if (loading) return <Spinner />
+  if (loading) return <ListSkeleton />
   if (error || !folders) return <CenteredMessage onRetry={refetch}>Can't load your folders right now.</CenteredMessage>
   if (!folder) return <Navigate to="/mail/inbox" replace />
   if (folder.flagged) return <SearchList key="starred" q="is:starred" title={folder.label} empty={folder.empty} />
   return <MessageList key={folder.path} folder={folder} folders={folders} />
 }
 
+const FILTERS = [
+  { id: 'all', label: 'All', q: '' },
+  { id: 'unread', label: 'Unread', q: 'is:unread' },
+  { id: 'starred', label: 'Starred', q: 'is:starred' },
+  { id: 'files', label: 'Has files', q: 'has:attachment' },
+] as const
+type FilterId = (typeof FILTERS)[number]['id']
+
+const IN_TOKEN: Record<string, string> = { inbox: 'inbox', sent: 'sent', drafts: 'drafts', archive: 'archive', junk: 'spam', trash: 'trash' }
+/** The search operator that scopes a search to this folder or label. */
+const inFolder = (folder: CurrentFolder) => (folder.role ? `in:${IN_TOKEN[folder.role]}` : `in:"${folder.name}"`)
+
+function FilterPills({ value, onChange }: { value: FilterId; onChange: (v: FilterId) => void }) {
+  return (
+    <div role="radiogroup" aria-label="Filter conversations" className="flex gap-1 overflow-x-auto">
+      {FILTERS.map((f) => (
+        <button
+          key={f.id}
+          type="button"
+          role="radio"
+          aria-checked={value === f.id}
+          onClick={() => onChange(f.id)}
+          className={`h-7 shrink-0 rounded-full px-3 text-xs pointer-coarse:h-9 font-semibold transition-colors ${
+            value === f.id ? 'bg-fg text-surface' : 'bg-surface-2 text-fg-muted hover:bg-hover hover:text-fg'
+          }`}
+        >
+          {f.label}
+        </button>
+      ))}
+    </div>
+  )
+}
+
 function MessageList({ folder, folders }: { folder: CurrentFolder; folders: Folder[] }) {
+  const [filter, setFilter] = useState<FilterId>('all')
+  const unreadCount = folders.find((f) => f.name === folder.name)?.unread ?? 0
+  const active = FILTERS.find((f) => f.id === filter)!
+  const shownUnread = folder.role === 'drafts' ? 0 : unreadCount
+  useEffect(() => {
+    document.title = `${folder.label}${shownUnread ? ` (${shownUnread.toLocaleString()})` : ''} – TMail`
+    return () => {
+      document.title = 'TMail'
+    }
+  }, [folder.label, shownUnread])
+  return (
+    <>
+      <div className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2 px-4 pb-2 pt-3">
+        <div className="flex min-w-0 items-baseline gap-2">
+          <h1 className="truncate text-lg font-semibold text-fg">{folder.label}</h1>
+          {shownUnread > 0 && <span className="shrink-0 text-xs font-semibold text-primary">{shownUnread.toLocaleString()} unread</span>}
+        </div>
+        {folder.role !== 'drafts' && (
+          <div className="ml-auto">
+            <FilterPills value={filter} onChange={setFilter} />
+          </div>
+        )}
+      </div>
+      {active.q ? (
+        <SearchList
+          key={active.id}
+          q={`${inFolder(folder)} ${active.q}`}
+          title={`${folder.label}: ${active.label}`}
+          empty={`No ${active.label.toLowerCase()} conversations in ${folder.label}.`}
+          embedded
+        />
+      ) : (
+        <FolderList folder={folder} folders={folders} />
+      )}
+    </>
+  )
+}
+
+function FolderList({ folder, folders }: { folder: CurrentFolder; folders: Folder[] }) {
   const dispatch = useAppDispatch()
   const navigate = useNavigate()
+  const location = useLocation()
   const timeZone = useAppSelector((s) => s.auth.user?.profile.timezone ?? 'UTC')
   const pageSize = useAppSelector((s) => s.auth.user?.profile.page_size ?? 50)
   const [cursors, setCursors] = useState<number[]>([]) // `before` of every page after the first
@@ -99,6 +194,7 @@ function MessageList({ folder, folders }: { folder: CurrentFolder; folders: Fold
   const sel = messages.filter((m) => selected.has(m.uid)).map((m) => m.uid)
   const all = sel.length > 0 && sel.length === messages.length
   const anyUnread = messages.some((m) => sel.includes(m.uid) && !m.seen)
+  const anyUnstarred = messages.some((m) => sel.includes(m.uid) && !m.flagged)
   const showRecipient = folder.role === 'sent' || folder.role === 'drafts'
   const bulk = (fn: (uids: number[]) => unknown) => () => {
     fn(sel)
@@ -113,8 +209,7 @@ function MessageList({ folder, folders }: { folder: CurrentFolder; folders: Fold
 
   return (
     <>
-      <h1 className="sr-only">{folder.label}</h1>
-      <div className="flex h-12 shrink-0 items-center gap-1 px-2 sm:px-4">
+      <div className="@container flex h-11 shrink-0 items-center gap-0.5 border-b border-divider px-2 sm:px-3">
         <IconButton label={all ? 'Deselect all' : 'Select all'} onClick={() => setSelected(new Set(all ? [] : messages.map((m) => m.uid)))} disabled={!messages.length}>
           {all ? <CheckSquare className="size-[18px]" /> : sel.length ? <MinusSquare className="size-[18px]" /> : <Square className="size-[18px]" />}
         </IconButton>
@@ -123,38 +218,21 @@ function MessageList({ folder, folders }: { folder: CurrentFolder; folders: Fold
             <RotateCw className={`size-[18px] ${isFetching ? 'animate-spin' : ''}`} />
           </IconButton>
         ) : (
-          <div className="flex items-center gap-1" role="toolbar" aria-label="Selected conversations">
-            {actions.canArchive && (
-              <IconButton label="Archive" onClick={bulk(actions.archive)}>
-                <Archive className="size-[18px]" />
-              </IconButton>
-            )}
-            {actions.canSpam && (
-              <IconButton label="Report spam" onClick={bulk(actions.spam)}>
-                <ShieldAlert className="size-[18px]" />
-              </IconButton>
-            )}
-            {folder.role === 'junk' && (
-              <IconButton label="Not spam" onClick={bulk(actions.moveToInbox)}>
-                <Inbox className="size-[18px]" />
-              </IconButton>
-            )}
-            <IconButton label={actions.deleteForever ? 'Delete forever' : 'Delete'} onClick={bulk(actions.remove)}>
-              <Trash2 className="size-[18px]" />
-            </IconButton>
-            <IconButton label={anyUnread ? 'Mark as read' : 'Mark as unread'} onClick={bulk((uids) => actions.setSeen(uids, anyUnread))}>
-              {anyUnread ? <MailOpen className="size-[18px]" /> : <Mail className="size-[18px]" />}
-            </IconButton>
-            {actions.canMoveToInbox && folder.role !== 'junk' && (
-              <IconButton label="Move to Inbox" onClick={bulk(actions.moveToInbox)}>
-                <Inbox className="size-[18px]" />
-              </IconButton>
-            )}
+          <div className="flex min-w-0 items-center gap-0.5" role="toolbar" aria-label="Selected conversations">
+            <span className="px-1.5 text-xs font-semibold tabular-nums text-primary">{sel.length}</span>
+            {actions.canArchive && <ToolButton label="Archive" icon={Archive} onClick={bulk(actions.archive)} />}
+            <ToolButton label={actions.deleteForever ? 'Delete forever' : 'Delete'} icon={Trash2} onClick={bulk(actions.remove)} />
+            {actions.canSpam && <ToolButton label="Report spam" icon={ShieldAlert} onClick={bulk(actions.spam)} />}
+            {folder.role === 'junk' && <ToolButton label="Not spam" icon={Inbox} onClick={bulk(actions.moveToInbox)} />}
+            {actions.canMoveToInbox && folder.role !== 'junk' && <ToolButton label="Move to Inbox" icon={Inbox} onClick={bulk(actions.moveToInbox)} />}
+            <ToolButton label={anyUnread ? 'Mark as read' : 'Mark as unread'} icon={anyUnread ? MailOpen : Mail} onClick={bulk((uids) => actions.setSeen(uids, anyUnread))} />
+            <ToolButton label={anyUnstarred ? 'Star' : 'Remove star'} icon={Star} onClick={bulk((uids) => actions.setFlagged(uids, anyUnstarred))} />
+            <MoveMenu folders={folders} current={folder.name} onMove={(to, label) => bulk((uids) => actions.moveToFolder(uids, to, label))()} />
           </div>
         )}
         {data && data.total > 0 && (
-          <div className="ml-auto flex items-center gap-1 text-xs text-fg-muted">
-            <span className="hidden px-2 tabular-nums sm:inline">
+          <div className="ml-auto flex shrink-0 items-center gap-0.5 text-xs text-fg-muted">
+            <span className="px-1 tabular-nums">
               {(data.offset + 1).toLocaleString()}–{(data.offset + messages.length).toLocaleString()} of {data.total.toLocaleString()}
             </span>
             <IconButton label="Newer" disabled={!cursors.length} onClick={() => setCursors((c) => c.slice(0, -1))}>
@@ -169,18 +247,19 @@ function MessageList({ folder, folders }: { folder: CurrentFolder; folders: Fold
 
       {(folder.role === 'trash' || folder.role === 'junk') && messages.length > 0 && <EmptyBar folder={folder} />}
       {isLoading ? (
-        <Spinner />
+        <ListSkeleton />
       ) : error && !data ? (
         <CenteredMessage onRetry={refetch}>{error.message ?? "Can't load messages."}</CenteredMessage>
       ) : !messages.length ? (
-        <CenteredMessage>{folder.empty}</CenteredMessage>
+        <CenteredMessage icon={Inbox}>{folder.empty}</CenteredMessage>
       ) : (
-        <ul aria-label={`${folder.label} conversations`} className="min-h-0 flex-1 overflow-y-auto border-t border-divider">
-          {messages.map((m) => (
+        <ul aria-label={`${folder.label} conversations`} className="min-h-0 flex-1 overflow-y-auto max-md:pb-20">
+          {groupedRows(messages, timeZone, (m) => (
             <MessageRow
               key={m.uid}
               message={m}
               selected={selected.has(m.uid)}
+              active={location.pathname === `${folder.path}/${m.uid}`}
               showRecipient={showRecipient}
               timeZone={timeZone}
               onOpen={() => navigate(`${folder.path}/${m.uid}`)}
@@ -210,7 +289,7 @@ function EmptyBar({ folder }: { folder: CurrentFolder }) {
     else dispatch(showToast("Couldn't empty this folder.", 'error'))
   }
   return (
-    <div className="flex shrink-0 items-center justify-center gap-2 bg-surface-3 px-4 py-2.5 text-center text-sm text-fg-muted">
+    <div className="flex shrink-0 flex-wrap items-center justify-center gap-x-2 gap-y-1 border-t border-divider bg-surface-3 px-4 py-2 text-center text-xs text-fg-muted">
       <span>Messages here can be deleted forever.</span>
       <button type="button" className="font-medium text-primary hover:underline" onClick={() => setConfirming(true)}>
         {what}

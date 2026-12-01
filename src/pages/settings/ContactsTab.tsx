@@ -7,7 +7,7 @@ import { Button, IconButton } from '@/components/ui/Button'
 import { useAddContactMutation, useContactsQuery, useDeleteContactMutation } from '@/features/mail/mailApi'
 import { showToast } from '@/features/ui/toastSlice'
 
-const input = 'h-10 rounded border border-outline bg-surface px-3 text-sm text-fg outline-none focus:border-primary'
+const input = 'h-9 rounded-lg border border-divider bg-surface px-3 text-sm text-fg outline-none hover:border-outline focus:border-primary'
 
 /** People you write to are remembered automatically; they appear as suggestions in the To field. */
 export function ContactsTab() {
@@ -29,9 +29,10 @@ export function ContactsTab() {
   }
 
   return (
-    <div className="px-6 py-5">
+    <>
       <form
-        className="flex flex-wrap items-center gap-2"
+        aria-label="Add contact"
+        className="rounded-xl border border-divider bg-surface flex flex-wrap items-center gap-2 p-4"
         onSubmit={(e) => {
           e.preventDefault()
           void submit()
@@ -42,23 +43,23 @@ export function ContactsTab() {
         <Button type="submit" variant="tonal" disabled={adding || !email.trim()}>
           Add contact
         </Button>
-        <input aria-label="Search contacts" type="search" placeholder="Search contacts" value={q} onChange={(e) => setQ(e.target.value)} className={`${input} ml-auto w-56`} />
       </form>
+      <input aria-label="Search contacts" type="search" placeholder="Search contacts" value={q} onChange={(e) => setQ(e.target.value)} className={`${input} w-full`} />
 
       {isLoading ? (
-        <p className="py-6 text-sm text-fg-muted">Loading…</p>
+        <p className="py-2 text-sm text-fg-muted">Loading…</p>
       ) : contacts.length === 0 ? (
-        <p className="py-6 text-sm text-fg-muted">{q ? 'No contacts match your search.' : 'No contacts yet. People you send mail to are added here automatically.'}</p>
+        <p className="py-2 text-sm text-fg-muted">{q ? 'No contacts match your search.' : 'No contacts yet. People you send mail to are added here automatically.'}</p>
       ) : (
-        <ul className="mt-4 divide-y divide-divider border-y border-divider">
+        <ul className="grid gap-2 sm:grid-cols-2">
           {contacts.map((c) => (
-            <li key={c.id} className="flex items-center gap-3 py-2">
+            <li key={c.id} className="rounded-xl border border-divider bg-surface flex items-center gap-3 py-2.5 pl-3 pr-1">
               <Avatar name={c.name || c.email} className="size-9 text-base" />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm text-fg">{c.name || c.email}</p>
                 {c.name && <p className="truncate text-xs text-fg-muted">{c.email}</p>}
               </div>
-              <span className="hidden text-xs text-fg-muted sm:inline">{c.times_used ? `emailed ${c.times_used}×` : 'added manually'}</span>
+              <span className="hidden shrink-0 text-xs text-fg-muted lg:inline">{c.times_used ? `emailed ${c.times_used}×` : 'added manually'}</span>
               <IconButton label={`Delete ${c.email}`} onClick={() => remove(c.id)}>
                 <Trash2 className="size-[18px]" />
               </IconButton>
@@ -66,6 +67,6 @@ export function ContactsTab() {
           ))}
         </ul>
       )}
-    </div>
+    </>
   )
 }

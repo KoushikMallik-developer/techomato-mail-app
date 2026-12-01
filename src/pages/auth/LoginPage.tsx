@@ -1,5 +1,5 @@
-﻿import { zodResolver } from '@hookform/resolvers/zod'
-import { ChevronDown } from 'lucide-react'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { ChevronDown, ShieldCheck } from 'lucide-react'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
@@ -12,7 +12,6 @@ import { TextField } from '@/components/ui/TextField'
 import { authApi } from '@/features/auth/authApi'
 import { signedIn } from '@/features/auth/authSlice'
 import { identifierSchema, loginPasswordSchema } from '@/features/auth/schemas'
-import { showToast } from '@/features/ui/toastSlice'
 import { errorCode, errorMessage } from '@/lib/api'
 
 const DOMAIN = import.meta.env.VITE_MAIL_DOMAIN || 'techomato.com'
@@ -30,14 +29,14 @@ function IdentifierStep({ onNext }: { onNext: (id: string) => void }) {
         error={formState.errors.identifier?.message}
         {...register('identifier')}
       />
-      <Link to="/forgot-password" className="mt-2 inline-block text-sm font-medium text-primary hover:underline">
+      <Link to="/forgot-password" className="mt-3 inline-block text-sm font-semibold text-primary hover:underline">
         Forgot password?
       </Link>
-      <p className="mt-10 text-sm text-fg-muted">Not your computer? Use a private browsing window to sign in.</p>
+      <p className="mt-8 flex items-start gap-2.5 text-sm text-fg-muted">
+        <ShieldCheck className="mt-px size-4 shrink-0" aria-hidden />
+        Not your computer? Use a private window to sign in.
+      </p>
       <AuthActions>
-        <Link to="/signup" className="inline-flex h-10 items-center rounded-full px-6 text-sm font-medium text-primary hover:bg-primary/10">
-          Create account
-        </Link>
         <Button type="submit">Next</Button>
       </AuthActions>
     </form>
@@ -49,7 +48,6 @@ function PasswordStep({ identifier }: { identifier: string }) {
   const navigate = useNavigate()
   const location = useLocation()
   const [show, setShow] = useState(false)
-  const [unverified, setUnverified] = useState(false)
   const { register, handleSubmit, setError, formState } = useForm<z.infer<typeof loginPasswordSchema>>({
     resolver: zodResolver(loginPasswordSchema),
   })
@@ -61,18 +59,11 @@ function PasswordStep({ identifier }: { identifier: string }) {
       const from = (location.state as { from?: string } | null)?.from
       navigate(from && from.startsWith('/') ? from : '/mail/inbox', { replace: true })
     } catch (e) {
-      const code = errorCode(e)
-      if (code === 'email_not_verified') setUnverified(true)
       const message =
-        code === 'invalid_credentials' ? 'Wrong password. Try again or click Forgot password to reset it.' : errorMessage(e)
+        errorCode(e) === 'invalid_credentials' ? 'Wrong password. Try again or click Forgot password to reset it.' : errorMessage(e)
       setError('password', { message })
     }
   })
-
-  const resend = async () => {
-    await authApi.resendVerification(identifier).catch(() => undefined)
-    dispatch(showToast('If your account needs verification, we sent a new link to your recovery email.'))
-  }
 
   return (
     <form noValidate onSubmit={submit}>
@@ -84,17 +75,12 @@ function PasswordStep({ identifier }: { identifier: string }) {
         error={formState.errors.password?.message}
         {...register('password')}
       />
-      <label className="mt-3 flex w-fit cursor-pointer items-center gap-3 py-2 text-sm text-fg">
+      <label className="mt-3 flex w-fit cursor-pointer select-none items-center gap-3 py-2 text-sm text-fg">
         <input type="checkbox" className="size-[18px] accent-primary" checked={show} onChange={(e) => setShow(e.target.checked)} />
         Show password
       </label>
-      {unverified && (
-        <button type="button" onClick={resend} className="mt-2 text-sm font-medium text-primary hover:underline">
-          Resend verification email
-        </button>
-      )}
       <AuthActions>
-        <Link to="/forgot-password" state={{ identifier }} className="mr-auto inline-flex h-10 items-center rounded-full px-3 text-sm font-medium text-primary hover:bg-primary/10">
+        <Link to="/forgot-password" state={{ identifier }} className="mr-auto inline-flex items-center rounded-lg text-sm font-semibold text-primary hover:bg-primary/10">
           Forgot password?
         </Link>
         <Button type="submit" disabled={formState.isSubmitting}>
@@ -117,10 +103,10 @@ export default function LoginPage() {
           <button
             type="button"
             onClick={() => setIdentifier(null)}
-            aria-label={`${display} â€” use a different account`}
-            className="inline-flex h-8 max-w-full items-center gap-2 rounded-full border border-outline py-0.5 pl-0.5 pr-2 text-sm font-medium hover:bg-hover"
+            aria-label={`${display} — use a different account`}
+            className="inline-flex h-10 max-w-full items-center gap-2.5 rounded-full border border-divider py-1 pl-1 pr-3 text-sm font-semibold text-fg hover:bg-hover"
           >
-            <Avatar name={identifier} className="size-6 text-xs" />
+            <Avatar name={identifier} className="size-8 text-sm" />
             <span className="truncate">{display}</span>
             <ChevronDown className="size-4 shrink-0" />
           </button>

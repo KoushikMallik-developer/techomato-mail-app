@@ -84,12 +84,12 @@ export function AccountTab() {
   })
 
   return (
-    <div>
+    <>
       <SettingRow label="Your TMail account">
         <div className="flex items-center gap-4">
-          <Avatar name={user.profile.display_name || user.full_name} className="size-14 text-2xl" />
+          <Avatar name={user.profile.display_name || user.full_name} className="size-16 text-3xl" />
           <div className="min-w-0">
-            <p className="truncate text-base font-medium">{user.email}</p>
+            <p className="truncate text-base font-semibold">{user.email}</p>
             <p className="text-fg-muted">Member since {new Date(user.created_at).toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}</p>
           </div>
         </div>
@@ -121,6 +121,6 @@ export function AccountTab() {
       <SettingRow label="Delete account">
         <DeleteAccount />
       </SettingRow>
-    </div>
+    </>
   )
 }

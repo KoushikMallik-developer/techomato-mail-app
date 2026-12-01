@@ -14,7 +14,7 @@ function Snackbar({ toast }: { toast: Toast }) {
   return (
     <div
       role={toast.tone === 'error' ? 'alert' : 'status'}
-      className="flex min-h-12 w-full items-center gap-2 rounded bg-snackbar py-1.5 pl-4 pr-1 text-sm text-surface shadow-lg
+      className="flex min-h-12 w-full items-center gap-2 rounded-lg bg-snackbar py-1.5 pl-4 pr-1 text-sm text-surface shadow-[0_8px_24px_-6px_rgba(0,0,0,.4)]
         animate-[tmail-slide-up_.2s_ease-out] sm:w-auto sm:min-w-80 sm:max-w-xl"
     >
       <span className="flex-1">{toast.message}</span>
@@ -25,7 +25,7 @@ function Snackbar({ toast }: { toast: Toast }) {
             toastActions.get(toast.id)?.()
             dispatch(dismissToast(toast.id))
           }}
-          className="h-9 rounded px-3 font-medium text-primary-inverse hover:bg-white/10"
+          className="h-9 rounded-md px-3 font-semibold text-primary-inverse hover:bg-surface/10"
         >
           {toast.action}
         </button>
@@ -34,7 +34,7 @@ function Snackbar({ toast }: { toast: Toast }) {
         type="button"
         aria-label="Dismiss"
         onClick={() => dispatch(dismissToast(toast.id))}
-        className="inline-flex size-9 items-center justify-center rounded-full hover:bg-white/10"
+        className="inline-flex size-9 items-center justify-center rounded-md hover:bg-surface/10"
       >
         <X className="size-5" />
       </button>
@@ -42,7 +42,7 @@ function Snackbar({ toast }: { toast: Toast }) {
   )
 }
 
-/** Gmail-style snackbars, bottom-left. */
+/** Snackbars, bottom-left. */
 export function Toaster() {
   const toasts = useAppSelector((s) => s.toasts)
   return (

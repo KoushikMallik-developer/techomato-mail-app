@@ -38,7 +38,8 @@ describe('MailLayout', () => {
   it('compose explains the mailbox is not ready yet', async () => {
     setViewport(false)
     const { store } = renderShell()
-    await userEvent.click(await screen.findByRole('button', { name: 'Compose' }))
+    const nav = await screen.findByRole('navigation', { name: 'Mailbox' })
+    await userEvent.click(within(nav).getByRole('button', { name: 'Compose' }))
     expect(store.getState().toasts[0].message).toMatch(/still being set up/)
   })
 

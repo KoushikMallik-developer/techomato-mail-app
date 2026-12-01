@@ -1,14 +1,14 @@
-import { Archive, Mail, MailOpen, RotateCw, Trash2 } from 'lucide-react'
+import { Archive, Mail, MailOpen, RotateCw, SearchX, Star, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import { useAppDispatch, useAppSelector } from '@/app/store'
-import { MessageRow } from '@/components/mail/MessageRow'
-import { IconButton } from '@/components/ui/Button'
+import { groupedRows, MessageRow } from '@/components/mail/MessageRow'
+import { IconButton, ToolButton } from '@/components/ui/Button'
 import { byRole, FOLDERS, labelPath, MORE_FOLDERS } from '@/features/mail/folders'
 import { type Folder, mailApi, type SearchHit, useDeleteMessagesMutation, useMoveMutation, useSearchQuery, useSetFlagsMutation } from '@/features/mail/mailApi'
 import { useCurrentFolder } from '@/features/mail/useMail'
 import { showToast } from '@/features/ui/toastSlice'
-import { CenteredMessage, Spinner } from './MailboxPage'
+import { CenteredMessage, ListSkeleton } from './MailboxPage'
 
 /** Route of a message in `folder`: /mail/inbox/12, /mail/label/Work/3, … */
 export function messagePath(folder: string, uid: number, folders: Folder[]) {
@@ -23,7 +23,7 @@ const groupByFolder = (hits: SearchHit[]) =>
 const keyOf = (m: SearchHit) => `${m.folder}\u0000${m.uid}`
 
 /** Results across folders, newest first. Also backs Starred (is:starred). */
-export function SearchList({ q, title, empty }: { q: string; title: string; empty: string }) {
+export function SearchList({ q, title, empty, embedded }: { q: string; title: string; empty: string; /** inside a folder view, which owns the heading */ embedded?: boolean }) {
   const dispatch = useAppDispatch()
   const navigate = useNavigate()
   const location = useLocation()
@@ -52,25 +52,18 @@ export function SearchList({ q, title, empty }: { q: string; title: string; empt
 
   return (
     <>
-      <h1 className="sr-only">{title}</h1>
-      <div className="flex h-12 shrink-0 items-center gap-1 px-2 sm:px-4">
+      {!embedded && <h1 className="truncate px-4 pb-2 pt-3 text-lg font-semibold text-fg">{title}</h1>}
+      <div className="@container flex h-11 shrink-0 items-center gap-0.5 border-b border-divider px-2 sm:px-3">
         {sel.length === 0 ? (
           <IconButton label="Refresh" onClick={() => refetch()} disabled={isFetching}>
             <RotateCw className={`size-[18px] ${isFetching ? 'animate-spin' : ''}`} />
           </IconButton>
         ) : (
           <div className="flex items-center gap-1" role="toolbar" aria-label="Selected conversations">
-            {archive && (
-              <IconButton label="Archive" onClick={() => toArchive(sel)}>
-                <Archive className="size-[18px]" />
-              </IconButton>
-            )}
-            <IconButton label="Delete" onClick={() => toTrash(sel)}>
-              <Trash2 className="size-[18px]" />
-            </IconButton>
-            <IconButton label={anyUnread ? 'Mark as read' : 'Mark as unread'} onClick={() => setSeen(sel, anyUnread)}>
-              {anyUnread ? <MailOpen className="size-[18px]" /> : <Mail className="size-[18px]" />}
-            </IconButton>
+            <span className="px-1.5 text-xs font-semibold tabular-nums text-primary">{sel.length}</span>
+            {archive && <ToolButton label="Archive" icon={Archive} onClick={() => toArchive(sel)} />}
+            <ToolButton label="Delete" icon={Trash2} onClick={() => toTrash(sel)} />
+            <ToolButton label={anyUnread ? 'Mark as read' : 'Mark as unread'} icon={anyUnread ? MailOpen : Mail} onClick={() => setSeen(sel, anyUnread)} />
           </div>
         )}
         {data && data.total > 0 && (
@@ -80,14 +73,14 @@ export function SearchList({ q, title, empty }: { q: string; title: string; empt
         )}
       </div>
       {isLoading ? (
-        <Spinner />
+        <ListSkeleton />
       ) : error && !data ? (
         <CenteredMessage onRetry={refetch}>{error.message ?? "Can't search right now."}</CenteredMessage>
       ) : !messages.length ? (
-        <CenteredMessage>{empty}</CenteredMessage>
+        <CenteredMessage icon={q === 'is:starred' ? Star : SearchX}>{empty}</CenteredMessage>
       ) : (
-        <ul aria-label={title} className="min-h-0 flex-1 overflow-y-auto border-t border-divider">
-          {messages.map((m) => (
+        <ul aria-label={title} className="min-h-0 flex-1 overflow-y-auto max-md:pb-20">
+          {groupedRows(messages, timeZone, (m) => (
             <MessageRow
               key={keyOf(m)}
               message={m}

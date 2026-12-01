@@ -26,21 +26,29 @@ const DOCS = {
 export default function LegalPage({ doc }: { doc: keyof typeof DOCS }) {
   const { title, sections } = DOCS[doc]
   return (
-    <div className="min-h-full bg-surface">
-      <header className="mx-auto flex h-16 max-w-3xl items-center px-4 sm:px-6">
-        <Link to="/" aria-label="TMail home">
-          <Logo />
-        </Link>
+    <div className="min-h-full bg-bg">
+      <header className="bg-shell">
+        <div className="mx-auto flex h-14 max-w-3xl items-center justify-between px-4 sm:px-6">
+          <Link to="/" aria-label="TMail home">
+            <Logo tone="shell" />
+          </Link>
+          <nav className="flex gap-1 text-sm">
+            <Link to="/terms" className={`rounded-lg px-3 py-1.5 ${doc === 'terms' ? 'bg-shell-field font-semibold text-on-shell' : 'text-on-shell-muted hover:text-on-shell'}`}>Terms</Link>
+            <Link to="/privacy" className={`rounded-lg px-3 py-1.5 ${doc === 'privacy' ? 'bg-shell-field font-semibold text-on-shell' : 'text-on-shell-muted hover:text-on-shell'}`}>Privacy</Link>
+          </nav>
+        </div>
       </header>
-      <main className="mx-auto max-w-3xl px-4 pb-16 sm:px-6">
-        <h1 className="mt-6 text-4xl text-fg">{title}</h1>
-        <p className="mt-2 text-sm text-fg-muted">Draft — subject to change before launch.</p>
-        {sections.map(([h, p]) => (
-          <section key={h} className="mt-8">
-            <h2 className="text-xl text-fg">{h}</h2>
-            <p className="mt-2 text-base text-fg-muted">{p}</p>
-          </section>
-        ))}
+      <main className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
+        <article className="rounded-xl border border-divider bg-surface px-6 py-8 sm:px-10">
+          <h1 className="text-[32px] font-semibold tracking-[-0.02em] text-fg">{title}</h1>
+          <p className="mt-2 text-sm text-fg-muted">Draft — subject to change before launch.</p>
+          {sections.map(([h, p]) => (
+            <section key={h} className="mt-8 border-t border-divider pt-6">
+              <h2 className="text-lg font-semibold text-fg">{h}</h2>
+              <p className="mt-2 max-w-prose text-base leading-relaxed text-fg-muted">{p}</p>
+            </section>
+          ))}
+        </article>
       </main>
     </div>
   )

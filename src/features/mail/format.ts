@@ -28,3 +28,17 @@ export function fileSize(bytes: number): string {
   if (bytes < 1024 ** 3) return `${(bytes / 1024 / 1024).toFixed(1)} MB`
   return `${+(bytes / 1024 ** 3).toFixed(2)} GB`
 }
+
+/** Outlook-style list section for a message date: Today, Yesterday, Last 7 days, Earlier this month, then month or year. */
+export function dateGroup(iso: string | null, timeZone: string, now = new Date()): string {
+  if (!iso) return 'Older'
+  const d = new Date(iso)
+  const day = (x: Date) => x.toLocaleDateString('en-CA', { timeZone }) // YYYY-MM-DD in the user's zone
+  const days = Math.round((Date.parse(day(now)) - Date.parse(day(d))) / 864e5)
+  if (days <= 0) return 'Today'
+  if (days === 1) return 'Yesterday'
+  if (days < 7) return 'Last 7 days'
+  if (day(d).slice(0, 7) === day(now).slice(0, 7)) return 'Earlier this month'
+  if (day(d).slice(0, 4) === day(now).slice(0, 4)) return d.toLocaleDateString('en-US', { month: 'long', timeZone })
+  return day(d).slice(0, 4)
+}

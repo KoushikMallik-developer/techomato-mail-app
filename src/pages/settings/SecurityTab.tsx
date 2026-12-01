@@ -76,7 +76,7 @@ export function SecurityTab() {
   }
 
   return (
-    <div>
+    <>
       <SettingRow label="Password">
         <ChangePassword />
       </SettingRow>
@@ -92,9 +92,9 @@ export function SecurityTab() {
               const Icon = mobile ? Smartphone : Laptop
               return (
                 <li key={s.id} className="flex items-center gap-4 py-3">
-                  <Icon className="size-6 shrink-0 text-fg-muted" aria-hidden />
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-surface-2"><Icon className="size-5 text-fg-muted" aria-hidden /></span>
                   <div className="min-w-0 flex-1">
-                    <p className="font-medium">{label}</p>
+                    <p className="font-semibold">{label}</p>
                     <p className="text-xs text-fg-muted">
                       {s.current ? <span className="font-medium text-success">This device</span> : `Last active ${when(s.last_seen_at)}`} · {s.ip ?? 'unknown IP'}
                     </p>
@@ -129,6 +129,6 @@ export function SecurityTab() {
           ))}
         </ul>
       </SettingRow>
-    </div>
+    </>
   )
 }

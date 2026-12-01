@@ -8,7 +8,7 @@ interface Props {
   actions: ReactNode
 }
 
-/** Material 3 basic dialog on the native <dialog> element (focus trap and Esc for free). */
+/** Basic dialog on the native <dialog> element (focus trap and Esc for free). */
 export function Dialog({ open, title, onClose, children, actions }: Props) {
   const ref = useRef<HTMLDialogElement>(null)
   useEffect(() => {
@@ -23,11 +23,11 @@ export function Dialog({ open, title, onClose, children, actions }: Props) {
       onClose={onClose}
       onCancel={onClose}
       aria-labelledby="dialog-title"
-      className="m-auto w-[calc(100%-32px)] max-w-md rounded-[28px] bg-surface p-6 text-fg shadow-xl backdrop:bg-black/40"
+      className="m-auto w-[calc(100%-32px)] max-w-md rounded-xl border border-divider bg-surface p-6 text-fg shadow-[0_24px_64px_-16px_rgba(0,0,0,.45)] backdrop:bg-black/45"
     >
       {open && (
         <>
-          <h2 id="dialog-title" className="mb-4 text-2xl font-normal">
+          <h2 id="dialog-title" className="mb-3 text-lg font-semibold">
             {title}
           </h2>
           <div className="text-sm text-fg-muted">{children}</div>

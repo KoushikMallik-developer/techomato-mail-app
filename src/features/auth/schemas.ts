@@ -11,35 +11,24 @@ export const passwordSchema = z
   .refine((p) => /[A-Za-z]/.test(p) && /\d/.test(p), 'Use a mix of letters and numbers')
   .refine((p) => !COMMON.has(p.toLowerCase()), 'This password is too common. Try another.')
 
-export const registerSchema = z
-  .object({
-    full_name: z.string().trim().min(1, 'Enter your name').max(120),
-    recovery_email: z.string().trim().min(1, 'Enter a recovery email').email('Enter a valid email address'),
-    phone: z
-      .string()
-      .trim()
-      .regex(/^(\+?[0-9 ()-]{7,20})?$/, 'Enter a valid phone number'),
-    username: z
-      .string()
-      .trim()
-      .toLowerCase()
-      .min(3, 'Sorry, your username must be between 3 and 30 characters long.')
-      .max(30, 'Sorry, your username must be between 3 and 30 characters long.')
-      .regex(USERNAME_RE, 'Only letters (a-z), numbers (0-9) and periods (.) are allowed, not at the start or end.'),
-    password: passwordSchema,
-    confirm_password: z.string().min(1, 'Confirm your password'),
-    accept_terms: z.literal(true, { error: 'You must agree to continue' }),
-  })
-  .refine((d) => d.password === d.confirm_password, {
-    path: ['confirm_password'],
-    message: "Those passwords didn't match. Try again.",
-  })
-  .refine((d) => d.username.length < 3 || !d.password.toLowerCase().includes(d.username.replace(/\./g, '')), {
-    path: ['password'],
-    message: "Don't include your username in your password",
-  })
+const DOMAIN = import.meta.env.VITE_MAIL_DOMAIN || 'techomato.com'
 
-export type RegisterForm = z.infer<typeof registerSchema>
+/** Admin console → New user. The employee picks their own password from the emailed setup link. */
+export const newUserSchema = z.object({
+  full_name: z.string().trim().min(1, 'Enter their full name').max(120),
+  username: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .transform((v) => (v.endsWith(`@${DOMAIN}`) ? v.slice(0, -DOMAIN.length - 1) : v))
+    .pipe(z.string().regex(USERNAME_RE, 'Use 3–30 letters (a-z), numbers and periods, not at the start or end.')),
+  recovery_email: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .email('Enter a valid email address')
+    .refine((v) => !v.endsWith(`@${DOMAIN}`), `Use a personal email, not @${DOMAIN}: the setup link is sent there.`),
+})
 
 export const identifierSchema = z.object({
   identifier: z.string().trim().min(1, 'Enter an email or username'),

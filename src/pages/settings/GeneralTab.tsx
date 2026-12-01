@@ -13,7 +13,44 @@ const TIMEZONES: string[] = (Intl as { supportedValuesOf?: (k: string) => string
 // shortcut: English only until the UI is translated; add entries here when a locale ships.
 const LANGUAGES = [{ value: 'en', label: 'English' }]
 
-const selectClass = 'h-10 w-full max-w-xs rounded border border-outline bg-surface px-3 text-sm text-fg'
+const selectClass = 'h-9 w-full max-w-xs rounded-lg border border-outline bg-surface px-3 text-sm text-fg'
+
+/** A miniature of the app in a theme, for the theme picker. */
+function ThemeSwatch({ theme }: { theme: 'system' | 'light' | 'dark' }) {
+  const pane = (dark: boolean) => (
+    <span className={`flex h-full flex-1 flex-col ${dark ? 'bg-[#0f1317]' : 'bg-[#eceff2]'}`}>
+      <span className={`h-2.5 ${dark ? 'bg-[#0f1317] border-b border-[#2b333b]' : 'bg-[#1c2229]'}`} />
+      <span className="flex flex-1 gap-1 p-1">
+        <span className="w-3 space-y-1 pt-0.5">
+          <span className="block h-1.5 rounded-sm bg-[#c93d24]" />
+          <span className={`block h-1 rounded-sm ${dark ? 'bg-[#2b333b]' : 'bg-[#cfd4da]'}`} />
+        </span>
+        <span className={`flex-1 space-y-1 rounded-sm p-1 ${dark ? 'bg-[#181d23]' : 'bg-white'}`}>
+          {[0, 1, 2].map((i) => (
+            <span key={i} className={`block h-1 rounded-sm ${dark ? 'bg-[#2b333b]' : 'bg-[#e2e5e9]'}`} />
+          ))}
+        </span>
+      </span>
+    </span>
+  )
+  return (
+    <span aria-hidden className="flex h-16 w-full overflow-hidden rounded-md border border-divider">
+      {theme === 'system' ? (
+        <>
+          {pane(false)}
+          {pane(true)}
+        </>
+      ) : (
+        pane(theme === 'dark')
+      )}
+    </span>
+  )
+}
+
+const tile = (on: boolean) =>
+  `flex cursor-pointer flex-col gap-2 rounded-lg border p-2 text-sm transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-primary ${
+    on ? 'border-primary bg-primary-container/50 font-semibold' : 'border-divider hover:border-outline'
+  }`
 
 export function GeneralTab() {
   const profile = useAppSelector((s) => s.auth.user!.profile)
@@ -38,7 +75,7 @@ export function GeneralTab() {
   }
 
   return (
-    <div>
+    <>
       <SettingRow label="Language">
         <select aria-label="Language" className={selectClass} value={draft.language} onChange={(e) => set('language', e.target.value)}>
           {LANGUAGES.map((l) => (
@@ -56,11 +93,14 @@ export function GeneralTab() {
         </select>
       </SettingRow>
       <SettingRow label="Theme">
-        <div className="flex flex-wrap gap-4">
+        <div className="grid max-w-md grid-cols-3 gap-2">
           {(['system', 'light', 'dark'] as const).map((t) => (
-            <label key={t} className="flex cursor-pointer items-center gap-2">
-              <input type="radio" name="theme" className="size-[18px] accent-primary" checked={draft.theme === t} onChange={() => set('theme', t)} />
-              {t === 'system' ? 'Device default' : t[0].toUpperCase() + t.slice(1)}
+            <label key={t} className={tile(draft.theme === t)}>
+              <ThemeSwatch theme={t} />
+              <span className="flex items-center gap-2">
+                <input type="radio" name="theme" className="sr-only" checked={draft.theme === t} onChange={() => set('theme', t)} />
+                {t === 'system' ? 'Device default' : t[0].toUpperCase() + t.slice(1)}
+              </span>
             </label>
           ))}
         </div>
@@ -68,7 +108,7 @@ export function GeneralTab() {
       <SettingRow label="Maximum page size">
         <label className="flex items-center gap-2">
           Show
-          <select aria-label="Conversations per page" className="h-10 rounded border border-outline bg-surface px-3 text-sm text-fg" value={draft.page_size} onChange={(e) => set('page_size', Number(e.target.value) as Profile['page_size'])}>
+          <select aria-label="Conversations per page" className="h-9 rounded-lg border border-outline bg-surface px-3 text-sm text-fg" value={draft.page_size} onChange={(e) => set('page_size', Number(e.target.value) as Profile['page_size'])}>
             {[25, 50, 100].map((n) => (
               <option key={n}>{n}</option>
             ))}
@@ -78,21 +118,32 @@ export function GeneralTab() {
       </SettingRow>
       <SettingRow label="Signature">
         <p className="mb-2 text-fg-muted">Appended at the end of all outgoing messages.</p>
-        <div className="flex min-h-[180px] max-w-2xl flex-col rounded border border-outline">
+        <div className="flex min-h-[180px] max-w-2xl flex-col overflow-hidden rounded-lg border border-divider">
           <Editor key={resetKey} label="Signature" initialHtml={profile.signature_html ?? ''} onChange={(html) => set('signature_html', html.replace(/<br>$/, '') || null)} />
         </div>
       </SettingRow>
       <SettingRow label="Density">
-        <div className="flex flex-wrap gap-4">
+        <div className="grid max-w-md grid-cols-3 gap-2">
           {(['default', 'comfortable', 'compact'] as const).map((d) => (
-            <label key={d} className="flex cursor-pointer items-center gap-2">
-              <input type="radio" name="density" className="size-[18px] accent-primary" checked={draft.density === d} onChange={() => set('density', d)} />
-              {d[0].toUpperCase() + d.slice(1)}
+            <label key={d} className={tile(draft.density === d)}>
+              <span aria-hidden className="flex h-16 flex-col justify-center gap-1 rounded-md border border-divider bg-surface-3 px-2">
+                {Array.from({ length: d === 'compact' ? 4 : d === 'comfortable' ? 2 : 3 }, (_, i) => (
+                  <span key={i} className="flex items-center gap-1">
+                    {d !== 'compact' && <span className="size-2 shrink-0 rounded-full bg-fg-subtle/50" />}
+                    <span className={`block flex-1 rounded-sm bg-fg-subtle/30 ${d === 'comfortable' ? 'h-2.5' : 'h-1.5'}`} />
+                  </span>
+                ))}
+              </span>
+              <span>
+                <input type="radio" name="density" className="sr-only" checked={draft.density === d} onChange={() => set('density', d)} />
+                {d[0].toUpperCase() + d.slice(1)}
+              </span>
             </label>
           ))}
         </div>
       </SettingRow>
-      <div className="flex justify-center gap-2 px-6 py-6">
+      <div className={`sticky bottom-0 flex items-center justify-end gap-2 rounded-xl border border-divider bg-surface/95 px-5 py-3 shadow-[0_-4px_16px_-8px_rgba(0,0,0,.2)] ${dirty ? '' : 'hidden'}`}>
+        <span className="mr-auto text-sm text-fg-muted">You have unsaved changes</span>
         <Button onClick={save} disabled={!dirty || saving}>
           Save changes
         </Button>
@@ -100,6 +151,6 @@ export function GeneralTab() {
           Cancel
         </Button>
       </div>
-    </div>
+    </>
   )
 }

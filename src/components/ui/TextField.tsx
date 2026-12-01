@@ -8,7 +8,7 @@ interface Props extends InputHTMLAttributes<HTMLInputElement> {
   suffix?: ReactNode
 }
 
-/** Material 3 outlined text field with a floating label, as on Google sign-in pages. */
+/** Outlined text field with a floating label. */
 export const TextField = forwardRef<HTMLInputElement, Props>(function TextField(
   { label, error, hint, suffix, className = '', id, ...rest },
   ref,
@@ -25,7 +25,7 @@ export const TextField = forwardRef<HTMLInputElement, Props>(function TextField(
           placeholder=" "
           aria-invalid={!!error}
           aria-describedby={describedBy}
-          className={`peer h-14 w-full rounded bg-transparent px-[15px] pt-1 text-base text-fg outline-none transition-[border-color]
+          className={`peer h-14 w-full rounded-lg bg-transparent px-[15px] pt-1 text-base text-fg outline-none transition-[border-color]
             border ${error ? 'border-error focus:border-2 focus:border-error' : 'border-outline focus:border-2 focus:border-primary'}
             focus:px-[14px] ${suffix ? 'pr-36' : ''}`}
           {...rest}

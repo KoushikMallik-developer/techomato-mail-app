@@ -43,7 +43,7 @@ export default function ForgotPasswordPage() {
             </p>
           </div>
           <AuthActions>
-            <Link to="/login" className="inline-flex h-10 items-center rounded-full bg-primary px-6 text-sm font-medium text-on-primary hover:bg-primary-hover">
+            <Link to="/login" className="inline-flex h-9 items-center rounded-lg bg-primary px-6 text-sm font-semibold text-on-primary hover:bg-primary-hover">
               Back to sign in
             </Link>
           </AuthActions>
@@ -52,7 +52,7 @@ export default function ForgotPasswordPage() {
         <form noValidate onSubmit={submit}>
           <TextField label="Email or username" autoComplete="username" autoFocus error={formState.errors.identifier?.message} {...register('identifier')} />
           <AuthActions>
-            <Link to="/login" className="mr-auto inline-flex h-10 items-center rounded-full px-3 text-sm font-medium text-primary hover:bg-primary/10">
+            <Link to="/login" className="mr-auto inline-flex items-center rounded-lg text-sm font-semibold text-primary hover:bg-primary/10">
               Back to sign in
             </Link>
             <Button type="submit" disabled={formState.isSubmitting}>

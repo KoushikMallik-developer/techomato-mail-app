@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
+  <!-- TMail: a faceted tomato envelope; the flap and sides fold toward the centre. -->
+  <defs><clipPath id="tm-env"><rect x="3" y="9" width="42" height="30" rx="10"/></clipPath></defs>
+  <g clip-path="url(#tm-env)">
+    <rect x="3" y="9" width="42" height="30" fill="#c93d24"/>
+    <path d="M3 39 24 22l21 17z" fill="#ec6a50"/>
+    <path d="M3 39 18.5 26.5 3 16z" fill="#da4b31"/>
+    <path d="M45 39 29.5 26.5 45 16z" fill="#b5351e"/>
+    <path d="M3 9h42L24 25.5z" fill="#9b2b16"/>
+  </g>
+</svg>

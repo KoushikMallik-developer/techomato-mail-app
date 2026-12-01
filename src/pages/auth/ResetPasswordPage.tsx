@@ -10,7 +10,8 @@ import { authApi } from '@/features/auth/authApi'
 import { newPasswordSchema } from '@/features/auth/schemas'
 import { errorCode, errorMessage } from '@/lib/api'
 
-export default function ResetPasswordPage() {
+/** Password reset, or (setup) the first password from an admin-created account's setup link. */
+export default function ResetPasswordPage({ setup = false }: { setup?: boolean }) {
   const [params] = useSearchParams()
   const token = params.get('token') ?? ''
   const [state, setState] = useState<'form' | 'done' | 'invalid'>(token ? 'form' : 'invalid')
@@ -21,7 +22,7 @@ export default function ResetPasswordPage() {
 
   const submit = handleSubmit(async ({ password }) => {
     try {
-      await authApi.resetPassword(token, password)
+      await (setup ? authApi.activate : authApi.resetPassword)(token, password)
       setState('done')
     } catch (e) {
       if (errorCode(e) === 'invalid_token') setState('invalid')
@@ -33,15 +34,23 @@ export default function ResetPasswordPage() {
     const ok = state === 'done'
     return (
       <AuthCard
-        title={ok ? 'Password changed' : 'Link expired'}
-        subtitle={ok ? 'You were signed out everywhere. Sign in with your new password.' : 'This reset link is invalid or was already used. Request a new one.'}
+        title={ok ? (setup ? 'Your account is ready' : 'Password changed') : 'Link expired'}
+        subtitle={
+          ok
+            ? setup
+              ? 'Your password is set and your mailbox is being prepared. Sign in to start using TMail.'
+              : 'You were signed out everywhere. Sign in with your new password.'
+            : setup
+              ? 'This setup link is invalid, expired or already used. Ask your Techomato admin to send a new one.'
+              : 'This reset link is invalid or was already used. Request a new one.'
+        }
       >
         <AuthActions>
           <Link
-            to={ok ? '/login' : '/forgot-password'}
-            className="inline-flex h-10 items-center rounded-full bg-primary px-6 text-sm font-medium text-on-primary hover:bg-primary-hover"
+            to={ok || setup ? '/login' : '/forgot-password'}
+            className="inline-flex h-9 items-center rounded-lg bg-primary px-6 text-sm font-semibold text-on-primary hover:bg-primary-hover"
           >
-            {ok ? 'Sign in' : 'Get a new link'}
+            {ok || setup ? 'Sign in' : 'Get a new link'}
           </Link>
         </AuthActions>
       </AuthCard>
@@ -49,17 +58,25 @@ export default function ResetPasswordPage() {
   }
 
   return (
-    <AuthCard title="Change password" subtitle="Create a strong password you don't use on other sites" loading={formState.isSubmitting}>
+    <AuthCard
+      title={setup ? 'Set up your account' : 'Change password'}
+      subtitle={
+        setup
+          ? 'Your TMail account is ready. Create a strong password to verify it and start using TMail.'
+          : "Create a strong password you don't use on other sites"
+      }
+      loading={formState.isSubmitting}
+    >
       <form noValidate onSubmit={submit} className="flex flex-col gap-4">
         <TextField label="New password" type={show ? 'text' : 'password'} autoComplete="new-password" autoFocus error={formState.errors.password?.message} {...register('password')} />
         <TextField label="Confirm new password" type={show ? 'text' : 'password'} autoComplete="new-password" error={formState.errors.confirm_password?.message} {...register('confirm_password')} />
-        <label className="flex w-fit cursor-pointer items-center gap-3 text-sm">
+        <label className="flex w-fit cursor-pointer select-none items-center gap-3 text-sm">
           <input type="checkbox" className="size-[18px] accent-primary" checked={show} onChange={(e) => setShow(e.target.checked)} />
           Show password
         </label>
         <AuthActions>
           <Button type="submit" disabled={formState.isSubmitting}>
-            Save password
+            {setup ? 'Activate account' : 'Save password'}
           </Button>
         </AuthActions>
       </form>

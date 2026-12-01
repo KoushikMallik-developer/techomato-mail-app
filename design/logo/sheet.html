@@ -1,0 +1,15 @@
+<!doctype html><meta charset="utf-8"><style>
+body{margin:0;font-family:'Segoe UI',system-ui,sans-serif;background:#eceff2;color:#1c2229}
+.wrap{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;padding:24px;width:1150px}
+.card{background:#fff;border-radius:16px;padding:20px}
+.card.dark{background:#181d23;color:#e8eaed}
+h2{margin:0 0 4px;font-size:16px}p{margin:0 0 16px;font-size:12px;color:#69737e}
+.row{display:flex;align-items:flex-end;gap:14px;margin-bottom:14px}
+.lock{display:flex;align-items:center;gap:10px;font-weight:600;font-size:20px}
+.tab{display:flex;align-items:center;gap:6px;background:#f1f3f5;border-radius:8px 8px 0 0;padding:6px 10px;font-size:12px;width:fit-content}
+.dark .tab{background:#222930}
+</style><div class="wrap" id="sheet"></div><script>
+const opts=[['current','Current','Tile + envelope + T'],['tomato','B · final','Faceted tomato envelope'],];
+const src=k=>k==='current'?'/favicon.svg':'/design/logo/'+k+'.svg';
+let h='';for(const dark of [false,true])for(const [k,t,d] of opts){h+=`<div class="card ${dark?'dark':''}"><h2>${t}</h2><p>${d}</p><div class="row">${[128,64,32,16].map(s=>`<img src="${src(k)}" width="${s}" height="${s}">`).join('')}</div><div class="lock"><img src="${src(k)}" width="36">TMail</div><div class="tab" style="margin-top:14px"><img src="${src(k)}" width="16">Inbox (3) – TMail</div></div>`}
+document.getElementById('sheet').innerHTML=h;</script>

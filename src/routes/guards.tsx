@@ -19,7 +19,7 @@ export function RequireAuth() {
   return <Outlet />
 }
 
-/** Signed-out only (login/signup): bounce signed-in users to their inbox. */
+/** Signed-out only (login, password recovery): bounce signed-in users to their inbox. */
 export function RedirectIfAuthed() {
   const status = useAppSelector((s) => s.auth.status)
   if (status === 'unknown') return <Splash />

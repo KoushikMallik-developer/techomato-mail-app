@@ -1,5 +1,6 @@
 import { combineReducers, configureStore, createListenerMiddleware, isAnyOf } from '@reduxjs/toolkit'
 import { useDispatch, useSelector } from 'react-redux'
+import { RECENT_SEARCHES_KEY } from '@/components/layout/SearchBox'
 import auth, { logout, sessionExpired } from '@/features/auth/authSlice'
 import compose from '@/features/compose/composeSlice'
 import { mailApi } from '@/features/mail/mailApi'
@@ -8,12 +9,17 @@ import toasts from '@/features/ui/toastSlice'
 const rootReducer = combineReducers({ auth, toasts, compose, [mailApi.reducerPath]: mailApi.reducer })
 
 export const makeStore = (preloadedState?: Partial<RootState>) => {
-  // Cached mail must never outlive the session that fetched it (shared computers, account switches).
+  // Cached mail and recent searches must never outlive the session (shared computers, account switches).
   const signOut = createListenerMiddleware()
   signOut.startListening({
     matcher: isAnyOf(logout.fulfilled, logout.rejected, sessionExpired),
     effect: (_, { dispatch }) => {
       dispatch(mailApi.util.resetApiState())
+      try {
+        localStorage.removeItem(RECENT_SEARCHES_KEY)
+      } catch {
+        // blocked storage: nothing was saved either
+      }
     },
   })
   return configureStore({

@@ -1,0 +1,23 @@
+<!doctype html>
+<!-- Source for public/email/header.png (1120x280, shown at 560x140 in system emails). Re-export by screenshotting #banner. -->
+<html><head><meta charset="utf-8"><style>
+  body { margin: 0; }
+  #banner { position: relative; width: 1120px; height: 280px; overflow: hidden; background: #1c2229;
+    font-family: 'Segoe UI', system-ui, sans-serif; color: #f4f5f6; }
+  #banner > img.art { position: absolute; right: -10px; top: -60px; height: 400px; }
+  .fade { position: absolute; inset: 0; background: linear-gradient(90deg, #1c2229 42%, rgba(28,34,41,0) 58%); }
+  .copy { position: absolute; left: 64px; top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: center; }
+  .brand { display: flex; align-items: center; gap: 22px; font-size: 64px; font-weight: 600; letter-spacing: -0.01em; }
+  .brand img { width: 92px; height: 92px; }
+  /* 38px here is ~12px on a 375px phone, where the 1120px image shows about 350px wide. */
+  p { margin: 14px 0 0 4px; font-size: 38px; color: #c3cad2; }
+</style></head><body>
+<div id="banner">
+  <img class="art" src="/brand/banner.svg" alt="">
+  <div class="fade"></div>
+  <div class="copy">
+    <div class="brand"><img src="/favicon.svg" alt="">TMail</div>
+    <p>Secure email by Techomato</p>
+  </div>
+</div>
+</body></html>

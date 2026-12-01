@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { LogoMark } from '@/components/ui/Logo'
+import { Logo } from '@/components/ui/Logo'
 
 interface Props {
   title: ReactNode
@@ -9,40 +9,60 @@ interface Props {
   children: ReactNode
 }
 
-/** Two-column Material 3 sign-in card (stacks on mobile), as on Google account pages. */
+const DOMAIN = import.meta.env.VITE_MAIL_DOMAIN || 'techomato.com'
+
+/**
+ * Sign-in surface: a split card on the ink shell. Brand panel on the left from 768px,
+ * one centred column (logo, heading, form) on the right; full-bleed single column on phones.
+ */
 export function AuthCard({ title, subtitle, loading, children }: Props) {
   return (
-    <div className="flex min-h-full flex-col items-center bg-auth-bg sm:justify-center sm:p-6">
-      <main className="relative w-full max-w-[1040px] overflow-hidden bg-surface px-6 pb-8 pt-10 sm:rounded-[28px] sm:p-9">
-        <div className="absolute inset-x-0 top-0 h-1 overflow-hidden" aria-hidden={!loading}>
+    <div className="flex min-h-full flex-col bg-surface sm:items-center sm:justify-center sm:bg-shell sm:bg-[radial-gradient(ellipse_70%_55%_at_50%_0%,rgb(201_61_36/.22),transparent)] sm:px-6 sm:py-10">
+      <main
+        className="relative grid w-full flex-1 bg-surface sm:max-w-[480px] sm:flex-none sm:overflow-hidden sm:rounded-[28px]
+          sm:shadow-[0_32px_80px_-24px_rgba(0,0,0,.55)] md:min-h-[580px] md:max-w-[1000px] md:grid-cols-2 dark:sm:border dark:sm:border-divider"
+      >
+        <div className="absolute inset-x-0 top-0 z-10 h-1 overflow-hidden" aria-hidden={!loading}>
           {loading && (
             <div role="progressbar" aria-label="Loading" className="h-full w-full origin-left animate-[tmail-indeterminate_1.2s_ease-in-out_infinite] bg-primary" />
           )}
         </div>
-        <div className={`grid gap-8 md:grid-cols-2 md:gap-12 ${loading ? 'pointer-events-none opacity-60' : ''}`}>
-          <div>
-            <Link to="/" aria-label="TMail home">
-              <LogoMark className="size-12" />
-            </Link>
-            <h1 className="mt-6 text-[32px] leading-10 font-normal text-fg sm:text-4xl sm:leading-[44px]">{title}</h1>
-            {subtitle && <div className="mt-4 text-base text-fg">{subtitle}</div>}
+
+        {/* Brand panel; the banner art has its own ink background, so it stays ink in both themes. */}
+        <aside className="relative hidden overflow-hidden bg-[#1c2229] bg-[radial-gradient(rgb(255_255_255/.07)_1px,transparent_1px)] bg-[size:16px_16px] md:block">
+          <img src="/brand/banner.svg" alt="" className="absolute inset-x-0 top-0 w-full" />
+          <div className="absolute inset-x-10 bottom-12">
+            <p className="text-balance text-[26px] font-semibold leading-tight tracking-[-0.01em] text-[#f4f5f6]">
+              Your <span className="text-[#ff9f87]">@{DOMAIN}</span> inbox, built for the workday
+            </p>
+            <p className="mt-2 text-sm text-[#b3bcc6]">Secure email by Techomato.</p>
           </div>
-          <div className="md:pt-[72px]">{children}</div>
+        </aside>
+
+        <div
+          className={`flex min-w-0 flex-col px-6 md:justify-center pb-10 pt-8 sm:px-12 sm:py-12 ${loading ? 'pointer-events-none opacity-60' : ''}`}
+        >
+          <Link to="/" aria-label="TMail home" className="inline-block w-fit">
+            <Logo />
+          </Link>
+          <h1 className="mt-8 text-balance text-[32px] font-semibold leading-[1.15] tracking-[-0.02em] text-fg">{title}</h1>
+          {subtitle && <div className="mt-2 text-base text-fg-muted">{subtitle}</div>}
+          <div className="mt-8">{children}</div>
         </div>
       </main>
-      <footer className="flex w-full max-w-[1040px] items-center justify-between px-6 py-4 text-xs text-fg-muted">
-        <span>English (United States)</span>
-        <nav className="flex gap-6">
-          <a className="hover:underline" href="https://techomato.com" target="_blank" rel="noreferrer">Help</a>
-          <Link className="hover:underline" to="/privacy">Privacy</Link>
-          <Link className="hover:underline" to="/terms">Terms</Link>
+      <footer className="flex w-full items-center justify-between gap-4 px-6 py-5 text-xs text-fg-muted sm:max-w-[480px] sm:px-2 sm:text-on-shell-muted md:max-w-[1000px]">
+        <span>© {new Date().getFullYear()} Techomato</span>
+        <nav className="flex gap-1">
+          <a className="rounded-md px-2 py-1 hover:underline" href="https://techomato.com" target="_blank" rel="noreferrer">Help</a>
+          <Link className="rounded-md px-2 py-1 hover:underline" to="/privacy">Privacy</Link>
+          <Link className="rounded-md px-2 py-1 hover:underline" to="/terms">Terms</Link>
         </nav>
       </footer>
     </div>
   )
 }
 
-/** Bottom action row: secondary on the left, primary on the right (Google layout). */
+/** Bottom action row: secondary on the left, primary on the right. 40px targets. */
 export function AuthActions({ children }: { children: ReactNode }) {
-  return <div className="mt-10 flex flex-wrap items-center justify-end gap-2">{children}</div>
+  return <div className="mt-8 flex flex-wrap items-center justify-end gap-2 [&>*]:h-10 [&>*]:px-5">{children}</div>
 }

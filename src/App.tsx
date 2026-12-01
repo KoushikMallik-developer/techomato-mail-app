@@ -9,13 +9,11 @@ import LandingPage from '@/pages/LandingPage'
 import LoginPage from '@/pages/auth/LoginPage'
 
 // Code-split everything past the first screen.
-const RegisterPage = lazy(() => import('@/pages/auth/RegisterPage'))
 const ForgotPasswordPage = lazy(() => import('@/pages/auth/ForgotPasswordPage'))
 const ResetPasswordPage = lazy(() => import('@/pages/auth/ResetPasswordPage'))
-const VerifyEmailPage = lazy(() => import('@/pages/auth/VerifyEmailPage'))
 const LegalPage = lazy(() => import('@/pages/LegalPage'))
 const MailLayout = lazy(() => import('@/components/layout/MailLayout'))
-const MailboxPage = lazy(() => import('@/pages/mail/MailboxPage'))
+const MailView = lazy(() => import('@/pages/mail/MailView'))
 const MessagePage = lazy(() => import('@/pages/mail/MessagePage'))
 const SearchPage = lazy(() => import('@/pages/mail/SearchPage'))
 const SettingsPage = lazy(() => import('@/pages/settings/SettingsPage'))
@@ -35,21 +33,22 @@ export default function App() {
           <Route path="/" element={<LandingPage />} />
           <Route path="/terms" element={<LegalPage doc="terms" />} />
           <Route path="/privacy" element={<LegalPage doc="privacy" />} />
-          <Route path="/verify-email" element={<VerifyEmailPage />} />
           <Route path="/reset-password" element={<ResetPasswordPage />} />
+          <Route path="/activate" element={<ResetPasswordPage setup />} />
           <Route element={<RedirectIfAuthed />}>
             <Route path="/login" element={<LoginPage />} />
-            <Route path="/signup" element={<RegisterPage />} />
             <Route path="/forgot-password" element={<ForgotPasswordPage />} />
           </Route>
           <Route element={<RequireAuth />}>
             <Route element={<MailLayout />}>
               <Route path="/mail" element={<Navigate to="/mail/inbox" replace />} />
               <Route path="/mail/search/:q" element={<SearchPage />} />
-              <Route path="/mail/:folder" element={<MailboxPage />} />
-              <Route path="/mail/:folder/:uid" element={<MessagePage />} />
-              <Route path="/mail/label/:label" element={<MailboxPage />} />
-              <Route path="/mail/label/:label/:uid" element={<MessagePage />} />
+              <Route path="/mail/:folder" element={<MailView />}>
+                <Route path=":uid" element={<MessagePage />} />
+              </Route>
+              <Route path="/mail/label/:label" element={<MailView />}>
+                <Route path=":uid" element={<MessagePage />} />
+              </Route>
               <Route path="/settings" element={<Navigate to="/settings/general" replace />} />
               <Route path="/settings/:tab" element={<SettingsPage />} />
             </Route>

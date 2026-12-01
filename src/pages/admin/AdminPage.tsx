@@ -1,124 +1,168 @@
-import { ArrowLeft, ChevronLeft, ChevronRight, Copy, ShieldCheck } from 'lucide-react'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { AlertTriangle, ArrowLeft, ChevronLeft, ChevronRight, LayoutDashboard, type LucideIcon, Mail, MailCheck, Megaphone, MonitorSmartphone, ScrollText, Send, ShieldAlert, ShieldCheck, UserPlus, Users2 } from 'lucide-react'
 import { useState } from 'react'
+import { useForm } from 'react-hook-form'
 import { Link, NavLink, Navigate, useNavigate, useParams } from 'react-router-dom'
 import { useAppDispatch, useAppSelector } from '@/app/store'
 import { AccountMenu } from '@/components/layout/AccountMenu'
 import { Avatar } from '@/components/ui/Avatar'
 import { Button, IconButton } from '@/components/ui/Button'
+import { Dialog } from '@/components/ui/Dialog'
 import { Logo } from '@/components/ui/Logo'
+import { parseAddresses } from '@/components/compose/RecipientInput'
+import { MessageFrame } from '@/components/mail/MessageFrame'
+import { TextField } from '@/components/ui/TextField'
 import {
   type AdminUserUpdate,
   useAdminAbuseQuery,
   useAdminAuditQuery,
-  useAdminCreateInviteMutation,
-  useAdminInvitesQuery,
+  useAdminCreateUserMutation,
+  useAdminResendSetupMutation,
+  useAdminLaunchPreviewQuery,
+  useAdminSendLaunchMutation,
   useAdminRetryProvisioningMutation,
-  useAdminRevokeInviteMutation,
-  useAdminSetRegistrationMutation,
   useAdminRevokeSessionsMutation,
   useAdminStatsQuery,
   useAdminUpdateUserMutation,
   useAdminUserQuery,
   useAdminUsersQuery,
 } from '@/features/admin/adminApi'
+import { newUserSchema } from '@/features/auth/schemas'
 import { showToast } from '@/features/ui/toastSlice'
 import { useApplyTheme } from '@/hooks/useApplyTheme'
 
-const TABS = [
-  { id: 'overview', label: 'Overview' },
-  { id: 'users', label: 'Users' },
-  { id: 'invites', label: 'Invites' },
-  { id: 'audit', label: 'Audit log' },
-  { id: 'abuse', label: 'Sending & abuse' },
+const TABS: { id: string; label: string; hint: string; icon: LucideIcon }[] = [
+  { id: 'overview', label: 'Overview', hint: 'Accounts, sessions and mail flow at a glance.', icon: LayoutDashboard },
+  { id: 'users', label: 'Users', hint: 'Create accounts for employees, or find one to suspend, limit or inspect.', icon: Users2 },
+  { id: 'announce', label: 'Launch email', hint: 'Send the TMail launch announcement, signed by you, to chosen addresses.', icon: Megaphone },
+  { id: 'audit', label: 'Audit log', hint: 'Every sign-in, admin action and account change.', icon: ScrollText },
+  { id: 'abuse', label: 'Sending & abuse', hint: 'Top senders, failed sends and failed sign-ins.', icon: ShieldAlert },
 ]
 
 const when = (iso: string | null) => (iso ? new Date(iso).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : '—')
-const th = 'px-4 py-2.5 text-left text-xs font-medium text-fg-muted'
+const th = 'bg-surface-3 px-4 py-2.5 text-left text-xs font-semibold text-fg-muted'
 const td = 'px-4 py-2.5 text-sm text-fg'
 const Muted = ({ children }: { children: React.ReactNode }) => <p className="px-6 py-8 text-sm text-fg-muted">{children}</p>
 
 const STATUS_TONE: Record<string, string> = {
   active: 'bg-success/15 text-success',
-  used: 'bg-primary-container text-fg',
-  revoked: 'bg-error/15 text-error',
+  pending_verification: 'bg-star/20 text-fg',
   ready: 'bg-success/15 text-success',
   suspended: 'bg-error/15 text-error',
   failed: 'bg-error/15 text-error',
   disabled: 'bg-error/15 text-error',
 }
 const Pill = ({ value }: { value: string }) => (
-  <span className={`inline-block rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_TONE[value] ?? 'bg-surface-2 text-fg-muted'}`}>{value.replace(/_/g, ' ')}</span>
+  <span className={`inline-block rounded-md px-2 py-0.5 text-xs font-semibold ${STATUS_TONE[value] ?? 'bg-surface-2 text-fg-muted'}`}>{value.replace(/_/g, ' ')}</span>
 )
 
-/** Admin console: separate shell from the mail UI, like Google's Admin console. The API enforces every rule. */
+/** Admin console: its own shell beside the mail UI. The API enforces every rule. */
 export default function AdminPage() {
   const { tab = 'overview', id } = useParams()
   const theme = useAppSelector((s) => s.auth.user?.profile.theme ?? 'system')
   useApplyTheme(theme)
   if (!TABS.some((t) => t.id === tab)) return <Navigate to="/admin/overview" replace />
+  const current = TABS.find((t) => t.id === tab)!
   return (
     <div className="flex h-full flex-col bg-bg">
-      <header className="flex h-16 shrink-0 items-center gap-3 px-4">
+      <header className="flex h-14 shrink-0 items-center gap-3 bg-shell px-4 text-on-shell dark:border-b dark:border-divider">
         <Link to="/mail/inbox" aria-label="Back to TMail" className="flex items-center gap-2">
-          <Logo />
+          <Logo tone="shell" />
         </Link>
-        <span className="flex items-center gap-1.5 rounded-full bg-primary-container px-3 py-1 text-sm font-medium text-fg">
+        <span className="flex items-center gap-1.5 rounded-md bg-shell-field px-2.5 py-1 text-sm font-semibold text-on-shell">
           <ShieldCheck className="size-4" aria-hidden /> Admin console
         </span>
-        <div className="ml-auto">
+        <Link to="/mail/inbox" className="ml-auto hidden h-9 items-center gap-2 rounded-lg px-3 text-sm text-on-shell-muted hover:bg-shell-field-hover hover:text-on-shell sm:inline-flex">
+          <Mail className="size-4" aria-hidden /> Back to mail
+        </Link>
+        <div className="max-sm:ml-auto">
           <AccountMenu />
         </div>
       </header>
-      <nav aria-label="Admin sections" className="flex shrink-0 gap-1 overflow-x-auto px-4">
-        {TABS.map((t) => (
-          <NavLink
-            key={t.id}
-            to={`/admin/${t.id}`}
-            className={({ isActive }) =>
-              `whitespace-nowrap rounded-full px-4 py-2 text-sm font-medium ${isActive ? 'bg-primary-container text-fg' : 'text-fg-muted hover:bg-hover'}`
-            }
-          >
-            {t.label}
-          </NavLink>
-        ))}
-      </nav>
-      <main className="m-4 mt-3 min-h-0 flex-1 overflow-y-auto rounded-2xl bg-surface">
-        {tab === 'overview' && <Overview />}
-        {tab === 'users' && (id ? <UserDetail id={id} /> : <Users />)}
-        {tab === 'invites' && <Invites />}
-        {tab === 'audit' && <Audit />}
-        {tab === 'abuse' && <Abuse />}
-      </main>
+      <div className="flex min-h-0 flex-1 flex-col md:flex-row">
+        <nav aria-label="Admin sections" className="flex shrink-0 gap-1 overflow-x-auto px-3 py-2 md:w-60 md:flex-col md:py-4">
+          {TABS.map(({ id, label, icon: Icon }) => (
+            <NavLink
+              key={id}
+              to={`/admin/${id}`}
+              className={({ isActive }) =>
+                `flex shrink-0 items-center gap-3 whitespace-nowrap rounded-lg px-3 py-2 text-sm transition-colors ${
+                  isActive ? 'bg-primary-container font-semibold text-fg' : 'text-fg hover:bg-hover'
+                }`
+              }
+            >
+              {({ isActive }) => (
+                <>
+                  <Icon className={`size-[18px] ${isActive ? 'text-primary' : 'text-fg-muted'}`} aria-hidden />
+                  {label}
+                </>
+              )}
+            </NavLink>
+          ))}
+        </nav>
+        <main className="mb-2 mr-2 min-h-0 flex-1 overflow-y-auto rounded-xl border border-divider bg-surface max-md:mx-2 md:mt-2">
+          {!id && (
+            <div className="border-b border-divider px-6 pb-4 pt-5">
+              <h1 className="text-xl font-semibold text-fg">{current.label}</h1>
+              <p className="mt-1 text-sm text-fg-muted">{current.hint}</p>
+            </div>
+          )}
+          {tab === 'overview' && <Overview />}
+          {tab === 'users' && (id ? <UserDetail id={id} /> : <Users />)}
+          {tab === 'announce' && <Announce />}
+          {tab === 'audit' && <Audit />}
+          {tab === 'abuse' && <Abuse />}
+        </main>
+      </div>
     </div>
   )
 }
 
-function Stat({ label, value, hint }: { label: string; value: number | string; hint?: string }) {
+function Stat({ label, value, hint, icon: Icon, tone = 'neutral' }: { label: string; value: number | string; hint?: string; icon: LucideIcon; tone?: 'neutral' | 'primary' | 'error' | 'success' }) {
+  const tones = { neutral: 'bg-surface-2 text-fg-muted', primary: 'bg-primary-container text-primary', error: 'bg-error/12 text-error', success: 'bg-success/12 text-success' }
   return (
-    <div className="rounded-2xl border border-divider p-5">
-      <p className="text-sm text-fg-muted">{label}</p>
-      <p className="mt-1 text-3xl tabular-nums text-fg">{typeof value === 'number' ? value.toLocaleString() : value}</p>
-      {hint && <p className="mt-1 text-xs text-fg-muted">{hint}</p>}
+    <div className="flex gap-4 rounded-xl border border-divider bg-surface p-5">
+      <span className={`flex size-10 shrink-0 items-center justify-center rounded-lg ${tones[tone]}`}>
+        <Icon className="size-5" aria-hidden />
+      </span>
+      <div className="min-w-0">
+        <p className="text-sm text-fg-muted">{label}</p>
+        <p className="mt-0.5 text-2xl font-semibold tabular-nums text-fg">{typeof value === 'number' ? value.toLocaleString() : value}</p>
+        {hint && <p className="mt-0.5 text-xs text-fg-muted">{hint}</p>}
+      </div>
     </div>
   )
 }
 
+const BAR_TONE: Record<string, string> = { active: 'bg-success', ready: 'bg-success', suspended: 'bg-error', failed: 'bg-error', disabled: 'bg-error', pending: 'bg-star', pending_verification: 'bg-star' }
+
+/** Status counts as one proportional bar plus a legend. */
 function Breakdown({ title, data }: { title: string; data: Record<string, number> }) {
   const entries = Object.entries(data).sort((a, b) => b[1] - a[1])
+  const total = entries.reduce((n, [, v]) => n + v, 0)
   return (
-    <section className="rounded-2xl border border-divider p-5">
-      <h2 className="mb-3 text-sm font-medium text-fg">{title}</h2>
+    <section className="rounded-xl border border-divider bg-surface p-5">
+      <h2 className="mb-3 text-sm font-semibold text-fg">{title}</h2>
       {entries.length === 0 ? (
         <p className="text-sm text-fg-muted">None</p>
       ) : (
-        <ul className="space-y-2">
-          {entries.map(([k, v]) => (
-            <li key={k} className="flex items-center justify-between text-sm">
-              <Pill value={k} />
-              <span className="tabular-nums text-fg">{v.toLocaleString()}</span>
-            </li>
-          ))}
-        </ul>
+        <>
+          <div className="mb-4 flex h-2.5 overflow-hidden rounded-full bg-surface-2" aria-hidden>
+            {entries.map(([k, v]) => (
+              <span key={k} className={`h-full ${BAR_TONE[k] ?? 'bg-fg-subtle'} border-r-2 border-surface last:border-r-0`} style={{ width: `${(v / total) * 100}%` }} />
+            ))}
+          </div>
+          <ul className="space-y-2">
+            {entries.map(([k, v]) => (
+              <li key={k} className="flex items-center gap-3 text-sm">
+                <span className={`size-2.5 rounded-full ${BAR_TONE[k] ?? 'bg-fg-subtle'}`} aria-hidden />
+                <span className="flex-1 text-fg">{k.replace(/_/g, ' ')}</span>
+                <span className="tabular-nums text-fg-muted">{Math.round((v / total) * 100)}%</span>
+                <span className="w-12 text-right font-semibold tabular-nums text-fg">{v.toLocaleString()}</span>
+              </li>
+            ))}
+          </ul>
+        </>
       )}
     </section>
   )
@@ -131,10 +175,10 @@ function Overview() {
   const users = Object.values(data.users_by_status).reduce((a, b) => a + b, 0)
   return (
     <div className="grid gap-4 p-6 sm:grid-cols-2 lg:grid-cols-4">
-      <Stat label="Accounts" value={users} hint={`${data.signups_7d} new this week`} />
-      <Stat label="Signed-in sessions" value={data.active_sessions} />
-      <Stat label="Messages sent (24 h)" value={data.sends_24h.accepted ?? 0} hint={`${data.recipients_24h.toLocaleString()} recipients`} />
-      <Stat label="Failed sends (24 h)" value={data.sends_24h.failed ?? 0} />
+      <Stat icon={Users2} tone="primary" label="Accounts" value={users} hint={`${data.signups_7d} new this week`} />
+      <Stat icon={MonitorSmartphone} label="Signed-in sessions" value={data.active_sessions} />
+      <Stat icon={Send} tone="success" label="Messages sent (24 h)" value={data.sends_24h.accepted ?? 0} hint={`${data.recipients_24h.toLocaleString()} recipients`} />
+      <Stat icon={AlertTriangle} tone={data.sends_24h.failed ? 'error' : 'neutral'} label="Failed sends (24 h)" value={data.sends_24h.failed ?? 0} />
       <div className="sm:col-span-2">
         <Breakdown title="Accounts by status" data={data.users_by_status} />
       </div>
@@ -151,10 +195,15 @@ function Users() {
   const navigate = useNavigate()
   const [q, setQ] = useState('')
   const [offset, setOffset] = useState(0)
+  const [creating, setCreating] = useState(false)
   const { data, isFetching } = useAdminUsersQuery({ q: q || undefined, limit: PAGE, offset })
   return (
     <div>
-      <div className="flex items-center gap-2 border-b border-divider px-4 py-3">
+      <NewUserDialog open={creating} onClose={() => setCreating(false)} />
+      <div className="flex flex-wrap items-center gap-2 border-b border-divider px-4 py-3">
+        <Button onClick={() => setCreating(true)}>
+          <UserPlus className="size-4" aria-hidden /> New user
+        </Button>
         <input
           type="search"
           aria-label="Search users"
@@ -164,7 +213,7 @@ function Users() {
             setQ(e.target.value)
             setOffset(0)
           }}
-          className="h-10 w-full max-w-sm rounded-full bg-surface-2 px-4 text-sm text-fg outline-none focus:ring-2 focus:ring-primary"
+          className="h-9 w-full max-w-sm rounded-lg border border-divider bg-surface px-3 text-sm text-fg outline-none focus:ring-2 focus:ring-primary"
         />
         {data && (
           <div className="ml-auto flex items-center text-xs text-fg-muted">
@@ -180,7 +229,7 @@ function Users() {
           </div>
         )}
       </div>
-      <div className="overflow-x-auto">
+      <div className="m-4 overflow-x-auto rounded-xl border border-divider">
         <table className={`w-full ${isFetching ? 'opacity-60' : ''}`}>
           <thead>
             <tr className="border-b border-divider">
@@ -221,6 +270,75 @@ function Users() {
   )
 }
 
+const DOMAIN = import.meta.env.VITE_MAIL_DOMAIN || 'techomato.com'
+
+/** Accounts exist only by an admin's hand; the employee sets their own password from the emailed link. */
+function NewUserDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const dispatch = useAppDispatch()
+  const navigate = useNavigate()
+  const [create] = useAdminCreateUserMutation()
+  const { register, handleSubmit, setError, reset, formState } = useForm({ resolver: zodResolver(newUserSchema) })
+  const { errors, isSubmitting } = formState
+  const close = () => {
+    reset()
+    onClose()
+  }
+  const submit = handleSubmit(async (v) => {
+    const r = await create(v)
+    if ('error' in r) {
+      const { code = '', message } = r.error as { code?: string; message: string }
+      if (code.startsWith('username_')) setError('username', { message })
+      else if (code.startsWith('recovery_email')) setError('recovery_email', { message })
+      else dispatch(showToast(message, 'error'))
+      return
+    }
+    dispatch(showToast(`Account created. Setup email sent to ${v.recovery_email}.`))
+    close()
+    navigate(`/admin/users/${r.data.id}`)
+  })
+  return (
+    <Dialog
+      open={open}
+      title="New user"
+      onClose={close}
+      actions={
+        <>
+          <Button variant="text" onClick={close}>
+            Cancel
+          </Button>
+          <Button type="submit" form="new-user" disabled={isSubmitting}>
+            Create user
+          </Button>
+        </>
+      }
+    >
+      <p className="mb-5">
+        We'll email the recovery address that their TMail account is ready, with a link to verify it and create a password.
+      </p>
+      <form id="new-user" noValidate onSubmit={submit} className="flex flex-col gap-4">
+        <TextField label="Full name" autoComplete="off" autoFocus error={errors.full_name?.message} {...register('full_name')} />
+        <TextField
+          label="Techomato email"
+          autoComplete="off"
+          autoCapitalize="none"
+          spellCheck={false}
+          suffix={`@${DOMAIN}`}
+          error={errors.username?.message}
+          {...register('username')}
+        />
+        <TextField
+          label="Recovery email"
+          type="email"
+          autoComplete="off"
+          hint="Their personal email. The setup link is sent here."
+          error={errors.recovery_email?.message}
+          {...register('recovery_email')}
+        />
+      </form>
+    </Dialog>
+  )
+}
+
 function UserDetail({ id }: { id: string }) {
   const dispatch = useAppDispatch()
   const me = useAppSelector((s) => s.auth.user)
@@ -228,6 +346,7 @@ function UserDetail({ id }: { id: string }) {
   const [update, { isLoading: saving }] = useAdminUpdateUserMutation()
   const [retry] = useAdminRetryProvisioningMutation()
   const [revoke] = useAdminRevokeSessionsMutation()
+  const [resend, { isLoading: resending }] = useAdminResendSetupMutation()
   const [reason, setReason] = useState('')
   const [quota, setQuota] = useState<string | null>(null)
   const [limit, setLimit] = useState<string | null>(null)
@@ -255,7 +374,7 @@ function UserDetail({ id }: { id: string }) {
       <div className="flex flex-wrap items-center gap-4">
         <Avatar name={u.full_name} className="size-14 text-2xl" />
         <div className="min-w-0">
-          <h1 className="text-[22px] text-fg">{u.full_name}</h1>
+          <h1 className="text-lg font-semibold text-fg">{u.full_name}</h1>
           <p className="text-sm text-fg-muted">
             {u.email} · recovery {u.recovery_email || 'not set'}
           </p>
@@ -265,6 +384,26 @@ function UserDetail({ id }: { id: string }) {
           <Pill value={u.mailbox_status} />
         </div>
       </div>
+
+      {u.status === 'pending_verification' && (
+        <div className="mt-6 flex flex-wrap items-center gap-4 rounded-xl border border-star/40 bg-star/10 p-4">
+          <MailCheck className="size-5 shrink-0 text-fg-muted" aria-hidden />
+          <p className="min-w-0 flex-1 text-sm text-fg">
+            Waiting for {u.full_name} to set a password. The setup link was sent to <b className="font-semibold">{u.recovery_email}</b>
+            {' '}and expires after 24 hours. The mailbox is created once they finish.
+          </p>
+          <Button
+            variant="outlined"
+            disabled={resending}
+            onClick={async () => {
+              const r = await resend(u.id)
+              dispatch(showToast('error' in r ? (r.error as { message: string }).message : `New setup link sent to ${u.recovery_email}.`, 'error' in r ? 'error' : 'default'))
+            }}
+          >
+            Resend setup email
+          </Button>
+        </div>
+      )}
 
       <dl className="mt-6 grid gap-x-8 gap-y-3 text-sm sm:grid-cols-2 lg:grid-cols-3">
         {[
@@ -282,11 +421,11 @@ function UserDetail({ id }: { id: string }) {
         ))}
       </dl>
 
-      <section className="mt-8 rounded-2xl border border-divider p-5">
-        <h2 className="text-base font-medium text-fg">Actions</h2>
+      <section className="mt-8 rounded-xl border border-divider bg-surface-3/50 p-5">
+        <h2 className="text-base font-semibold text-fg">Actions</h2>
         <label className="mt-3 block text-sm text-fg-muted">
           Reason (recorded in the audit log)
-          <input value={reason} maxLength={255} onChange={(e) => setReason(e.target.value)} className="mt-1 block h-10 w-full max-w-lg rounded border border-outline bg-surface px-3 text-fg" />
+          <input value={reason} maxLength={255} onChange={(e) => setReason(e.target.value)} className="mt-1 block h-10 w-full max-w-lg rounded-lg border border-divider bg-surface px-3 text-fg" />
         </label>
         <div className="mt-4 flex flex-wrap gap-2">
           {u.status === 'active' && !self && (
@@ -333,7 +472,7 @@ function UserDetail({ id }: { id: string }) {
               placeholder="default"
               value={limit ?? u.daily_send_limit ?? ''}
               onChange={(e) => setLimit(e.target.value)}
-              className="mt-1 block h-10 w-36 rounded border border-outline bg-surface px-3 text-fg"
+              className="mt-1 block h-10 w-36 rounded-lg border border-divider bg-surface px-3 text-fg"
             />
           </label>
           <label className="text-sm text-fg-muted">
@@ -344,7 +483,7 @@ function UserDetail({ id }: { id: string }) {
               placeholder="none"
               value={quota ?? u.mailbox_quota_mb ?? ''}
               onChange={(e) => setQuota(e.target.value)}
-              className="mt-1 block h-10 w-36 rounded border border-outline bg-surface px-3 text-fg"
+              className="mt-1 block h-10 w-36 rounded-lg border border-divider bg-surface px-3 text-fg"
             />
           </label>
           {isSuper && !self && (
@@ -353,7 +492,7 @@ function UserDetail({ id }: { id: string }) {
               <select
                 value={u.role}
                 onChange={(e) => apply({ role: e.target.value as AdminUserUpdate['role'] }, 'Role changed.')}
-                className="mt-1 block h-10 rounded border border-outline bg-surface px-3 text-fg"
+                className="mt-1 block h-10 rounded-lg border border-outline bg-surface px-3 text-fg"
               >
                 <option value="user">user</option>
                 <option value="admin">admin</option>
@@ -380,11 +519,11 @@ function UserDetail({ id }: { id: string }) {
       </section>
 
       <section className="mt-6">
-        <h2 className="mb-2 text-base font-medium text-fg">Signed-in devices</h2>
+        <h2 className="mb-2 text-base font-semibold text-fg">Signed-in devices</h2>
         {u.sessions.length === 0 ? (
           <p className="text-sm text-fg-muted">None.</p>
         ) : (
-          <ul className="divide-y divide-divider rounded-2xl border border-divider">
+          <ul className="divide-y divide-divider rounded-xl border border-divider">
             {u.sessions.map((s) => (
               <li key={s.id} className="px-4 py-3 text-sm">
                 <p className="truncate text-fg">{s.user_agent ?? 'Unknown device'}</p>
@@ -398,7 +537,7 @@ function UserDetail({ id }: { id: string }) {
       </section>
 
       <section className="mt-6">
-        <h2 className="mb-2 text-base font-medium text-fg">Recent activity</h2>
+        <h2 className="mb-2 text-base font-semibold text-fg">Recent activity</h2>
         <AuditTable userId={u.id} />
       </section>
     </div>
@@ -411,7 +550,7 @@ function AuditTable({ userId, action }: { userId?: string; action?: string }) {
   if (isLoading) return <Muted>Loading…</Muted>
   if (!data?.items.length) return <Muted>No events.</Muted>
   return (
-    <div className="overflow-x-auto">
+    <div className="m-4 overflow-x-auto rounded-xl border border-divider">
       <table className="w-full">
         <thead>
           <tr className="border-b border-divider">
@@ -452,12 +591,100 @@ function AuditTable({ userId, action }: { userId?: string; action?: string }) {
   )
 }
 
+const MAX_RECIPIENTS = 100
+
+/** The launch letter: paste addresses, check the real rendered email, send one message per person. */
+function Announce() {
+  const dispatch = useAppDispatch()
+  const { data: preview } = useAdminLaunchPreviewQuery()
+  const [send, { isLoading }] = useAdminSendLaunchMutation()
+  const [text, setText] = useState('')
+  const [confirm, setConfirm] = useState(false)
+  const { parsed, rest } = parseAddresses(text)
+  const recipients = [...new Set(parsed.map((a) => a.email.toLowerCase()))]
+  const tooMany = recipients.length > MAX_RECIPIENTS
+  const ready = recipients.length > 0 && !rest && !tooMany
+
+  const submit = async () => {
+    setConfirm(false)
+    const r = await send(recipients)
+    if ('error' in r) return dispatch(showToast((r.error as { message: string }).message, 'error'))
+    dispatch(showToast(`Launch email queued for ${r.data.sent} ${r.data.sent === 1 ? 'person' : 'people'}.`))
+    setText('')
+  }
+
+  return (
+    <div className="grid gap-6 p-4 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)]">
+      <section className="flex flex-col gap-3">
+        <label htmlFor="launch-to" className="text-sm font-semibold text-fg">
+          Recipients
+        </label>
+        <textarea
+          id="launch-to"
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          rows={8}
+          spellCheck={false}
+          placeholder={'ana@example.org\nben@example.org, team@partner.com'}
+          aria-describedby="launch-to-hint"
+          className="w-full resize-y rounded-lg border border-outline bg-surface p-3 font-mono text-sm text-fg focus:border-2 focus:border-primary focus:outline-none"
+        />
+        <p id="launch-to-hint" role="status" className={`text-sm ${rest || tooMany ? 'text-error' : 'text-fg-muted'}`}>
+          {rest
+            ? `Not an email address: ${rest}`
+            : tooMany
+              ? `Up to ${MAX_RECIPIENTS} addresses per send (${recipients.length} entered).`
+              : `${recipients.length} ${recipients.length === 1 ? 'address' : 'addresses'}. Separate with commas or new lines; duplicates are skipped.`}
+        </p>
+        <div className="rounded-xl border border-divider bg-surface-3 p-4 text-sm text-fg-muted">
+          Each person gets their own copy, sent from the system address as an update, not a newsletter. Replies go to you.
+        </div>
+        <div>
+          <Button disabled={!ready || isLoading} onClick={() => setConfirm(true)}>
+            <Send className="size-4" aria-hidden /> Send launch email
+          </Button>
+        </div>
+      </section>
+
+      <section aria-label="Email preview" className="min-w-0 overflow-hidden rounded-xl border border-divider bg-surface">
+        <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 border-b border-divider px-4 py-3 text-sm">
+          <dt className="text-fg-muted">From</dt>
+          <dd className="truncate text-fg">{preview?.from ?? '…'}</dd>
+          <dt className="text-fg-muted">Reply-To</dt>
+          <dd className="truncate text-fg">{preview?.reply_to ?? '…'}</dd>
+          <dt className="text-fg-muted">Subject</dt>
+          <dd className="truncate font-semibold text-fg">{preview?.subject ?? '…'}</dd>
+        </dl>
+        <div className="p-4">{preview && <MessageFrame html={preview.html} showImages />}</div>
+      </section>
+
+      <Dialog
+        open={confirm}
+        title="Send launch email?"
+        onClose={() => setConfirm(false)}
+        actions={
+          <>
+            <Button variant="text" onClick={() => setConfirm(false)}>
+              Cancel
+            </Button>
+            <Button onClick={submit}>Send to {recipients.length}</Button>
+          </>
+        }
+      >
+        <p>
+          "{preview?.subject}" goes to {recipients.length} {recipients.length === 1 ? 'person' : 'people'}, signed by you. This can't be undone.
+        </p>
+      </Dialog>
+    </div>
+  )
+}
+
 function Audit() {
   const [action, setAction] = useState('')
   return (
     <div>
       <div className="border-b border-divider px-4 py-3">
-        <select aria-label="Filter events" value={action} onChange={(e) => setAction(e.target.value)} className="h-10 rounded-full bg-surface-2 px-4 text-sm text-fg">
+        <select aria-label="Filter events" value={action} onChange={(e) => setAction(e.target.value)} className="h-9 rounded-lg border border-outline bg-surface px-4 text-sm text-fg">
           <option value="">All events</option>
           <option value="login.">Sign-ins</option>
           <option value="admin.">Admin actions</option>
@@ -479,7 +706,7 @@ function Abuse() {
   return (
     <div className="p-6">
       <div className="flex flex-wrap items-center gap-4">
-        <select aria-label="Time window" value={hours} onChange={(e) => setHours(Number(e.target.value))} className="h-10 rounded-full bg-surface-2 px-4 text-sm text-fg">
+        <select aria-label="Time window" value={hours} onChange={(e) => setHours(Number(e.target.value))} className="h-9 rounded-lg border border-outline bg-surface px-4 text-sm text-fg">
           <option value={1}>Last hour</option>
           <option value={24}>Last 24 hours</option>
           <option value={168}>Last 7 days</option>
@@ -488,11 +715,11 @@ function Abuse() {
           Failed sign-ins (24 h): <b className="text-fg">{data.failed_logins_24h.toLocaleString()}</b>
         </span>
       </div>
-      <h2 className="mb-2 mt-6 text-base font-medium text-fg">Top senders</h2>
+      <h2 className="mb-2 mt-6 text-base font-semibold text-fg">Top senders</h2>
       {data.top_senders.length === 0 ? (
         <p className="text-sm text-fg-muted">No mail sent in this window.</p>
       ) : (
-        <table className="w-full rounded-2xl border border-divider">
+        <div className="overflow-x-auto rounded-xl border border-divider"><table className="w-full">
           <thead>
             <tr className="border-b border-divider">
               <th className={th}>Sender</th>
@@ -516,13 +743,13 @@ function Abuse() {
               </tr>
             ))}
           </tbody>
-        </table>
+        </table></div>
       )}
-      <h2 className="mb-2 mt-6 text-base font-medium text-fg">Recent failures</h2>
+      <h2 className="mb-2 mt-6 text-base font-semibold text-fg">Recent failures</h2>
       {data.recent_failures.length === 0 ? (
         <p className="text-sm text-fg-muted">None.</p>
       ) : (
-        <ul className="divide-y divide-divider rounded-2xl border border-divider">
+        <ul className="divide-y divide-divider rounded-xl border border-divider">
           {data.recent_failures.map((f, i) => (
             <li key={i} className="px-4 py-3 text-sm">
               <span className="text-fg">{f.sender}</span> <span className="text-fg-muted">→ {f.recipients} recipient(s) · {when(f.at)}</span>
@@ -530,151 +757,6 @@ function Abuse() {
             </li>
           ))}
         </ul>
-      )}
-    </div>
-  )
-}
-
-const MODE_TEXT = {
-  open: 'Sign-up is open: anyone can create an account. Invites still work.',
-  invite: 'Sign-up is invite-only: people need one of these links to create an account.',
-  closed: 'Sign-up is closed: nobody can create an account, even with an invite.',
-}
-
-function Invites() {
-  const dispatch = useAppDispatch()
-  const { data, isLoading } = useAdminInvitesQuery()
-  const [create, { isLoading: creating }] = useAdminCreateInviteMutation()
-  const [revoke] = useAdminRevokeInviteMutation()
-  const [setRegistration, { isLoading: switching }] = useAdminSetRegistrationMutation()
-  const isSuper = useAppSelector((s) => s.auth.user?.role === 'super_admin')
-  const [note, setNote] = useState('')
-  const [days, setDays] = useState(7)
-  const [link, setLink] = useState<string | null>(null)
-
-  const copy = async (text: string) => {
-    try {
-      await navigator.clipboard.writeText(text)
-      dispatch(showToast('Invite link copied.'))
-    } catch {
-      dispatch(showToast("Couldn't copy. Select the link and copy it yourself.", 'error'))
-    }
-  }
-
-  if (isLoading || !data) return <Muted>Loading…</Muted>
-  return (
-    <div className="p-6">
-      <label className="flex items-center gap-3 text-sm font-medium text-fg">
-        <input
-          type="checkbox"
-          role="switch"
-          className="size-5 accent-primary"
-          checked={data.mode !== 'open'}
-          disabled={!isSuper || switching}
-          onChange={async (e) => {
-            const mode = e.target.checked ? 'invite' : 'open'
-            if (mode === 'open' && !window.confirm('Open sign-up to anyone? There is no CAPTCHA, so sign-ups are capped per hour.')) return
-            const r = await setRegistration(mode)
-            if ('error' in r) dispatch(showToast((r.error as { message: string }).message, 'error'))
-          }}
-        />
-        Invite-only sign-up
-      </label>
-      <p className="mt-2 text-sm text-fg-muted">
-        {MODE_TEXT[data.mode]}
-        {!isSuper && ' Only a super admin can change this.'}
-      </p>
-
-      <form
-        className="mt-6 flex flex-wrap items-end gap-3 rounded-2xl border border-divider p-5"
-        onSubmit={async (e) => {
-          e.preventDefault()
-          const r = await create({ note: note.trim(), expires_days: days })
-          if ('error' in r) return void dispatch(showToast((r.error as { message: string }).message, 'error'))
-          setLink(r.data.link)
-          setNote('')
-        }}
-      >
-        <label className="text-sm text-fg-muted">
-          Who is it for? (only admins see this)
-          <input value={note} maxLength={120} onChange={(e) => setNote(e.target.value)} className="mt-1 block h-10 w-72 max-w-full rounded border border-outline bg-surface px-3 text-fg" />
-        </label>
-        <label className="text-sm text-fg-muted">
-          Expires after
-          <select value={days} onChange={(e) => setDays(Number(e.target.value))} className="mt-1 block h-10 rounded border border-outline bg-surface px-3 text-fg">
-            {[1, 3, 7, 14, 30].map((d) => (
-              <option key={d} value={d}>
-                {d} day{d > 1 ? 's' : ''}
-              </option>
-            ))}
-          </select>
-        </label>
-        <Button type="submit" disabled={creating}>
-          Create invite link
-        </Button>
-      </form>
-
-      {link && (
-        <div role="status" className="mt-4 rounded-2xl bg-primary-container p-4 text-sm text-fg">
-          <p className="font-medium">Send this link to the person you're inviting. It works once, and it won't be shown again.</p>
-          <div className="mt-2 flex items-center gap-2">
-            <input readOnly value={link} aria-label="Invite link" onFocus={(e) => e.target.select()} className="h-10 min-w-0 flex-1 rounded border border-outline bg-surface px-3 font-mono text-xs text-fg" />
-            <IconButton label="Copy invite link" onClick={() => copy(link)}>
-              <Copy className="size-5" />
-            </IconButton>
-          </div>
-        </div>
-      )}
-
-      <h2 className="mb-2 mt-8 text-base font-medium text-fg">Invites</h2>
-      {data.items.length === 0 ? (
-        <p className="text-sm text-fg-muted">No invites yet.</p>
-      ) : (
-        <div className="overflow-x-auto rounded-2xl border border-divider">
-          <table className="w-full">
-            <thead>
-              <tr className="border-b border-divider">
-                <th className={th}>For</th>
-                <th className={th}>Status</th>
-                <th className={th}>Created</th>
-                <th className={th}>Expires</th>
-                <th className={th}>Used by</th>
-                <th className={th}>
-                  <span className="sr-only">Actions</span>
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              {data.items.map((i) => (
-                <tr key={i.id} className="border-b border-divider">
-                  <td className={td}>{i.note || '—'}</td>
-                  <td className={td}>
-                    <Pill value={i.state} />
-                  </td>
-                  <td className={`${td} whitespace-nowrap text-fg-muted`}>
-                    {when(i.created_at)}
-                    {i.created_by_email && <span className="block text-xs">by {i.created_by_email}</span>}
-                  </td>
-                  <td className={`${td} whitespace-nowrap text-fg-muted`}>{when(i.expires_at)}</td>
-                  <td className={td}>{i.used_by_email ?? '—'}</td>
-                  <td className={`${td} text-right`}>
-                    {i.state === 'active' && (
-                      <Button
-                        variant="text"
-                        onClick={async () => {
-                          const r = await revoke(i.id)
-                          dispatch(showToast('error' in r ? (r.error as { message: string }).message : 'Invite revoked.', 'error' in r ? 'error' : 'default'))
-                        }}
-                      >
-                        Revoke
-                      </Button>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
       )}
     </div>
   )

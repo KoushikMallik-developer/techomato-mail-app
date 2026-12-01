@@ -7,6 +7,7 @@ import { mailApi, type MessageDetail, type MessageSummary } from '@/features/mai
 import { api } from '@/lib/api'
 import { renderAt, testUser } from '@/test/render'
 import MailboxPage from './MailboxPage'
+import MailView from './MailView'
 import MessagePage from './MessagePage'
 
 const folders = [
@@ -41,6 +42,7 @@ beforeEach(() => {
       return { data: { messages: uids.map((u) => msg(u, { seen: u !== 61, flagged: starred.has(u) })), total: 61, offset: before ? 50 : 0, next_cursor: before ? null : 12 } }
     }
     if (cfg.url === '/mail/messages/61') return { data: detail }
+    if (cfg.url === '/mail/search') return { data: { messages: [{ ...msg(61, { seen: false, subject: 'Unread hit' }), folder: 'INBOX' }], total: 1 } }
     if (cfg.url === '/mail/messages/flags' && cfg.data?.flagged !== undefined) {
       ;(cfg.data.uids as number[]).forEach((u) => (cfg.data!.flagged ? starred.add(u) : starred.delete(u)))
     }
@@ -64,6 +66,7 @@ describe('mailbox list', () => {
   it('shows conversations newest first with unread styling and paging', async () => {
     renderMail('/mail/inbox')
     const list = await screen.findByRole('list', { name: 'Inbox conversations' })
+    expect(document.title).toBe('Inbox (2) – TMail')
     const rows = within(list).getAllByRole('listitem')
     expect(rows).toHaveLength(2)
     expect(rows[0]).toHaveAccessibleName(/^Unread, Sender 61, Subject 61/)
@@ -93,6 +96,15 @@ describe('mailbox list', () => {
     expect(request()).toHaveBeenCalledWith(expect.objectContaining({ url: '/mail/messages/flags', data: { folder: 'INBOX', uids: [60], flagged: true } }))
     expect(within(row).getAllByRole('button', { name: 'Starred' })[0]).toHaveAttribute('aria-pressed', 'true')
     expect(screen.queryByRole('article')).not.toBeInTheDocument()
+  })
+
+  it('filters the folder through a scoped search', async () => {
+    renderMail('/mail/inbox')
+    await screen.findByText('Subject 61')
+    await userEvent.click(screen.getByRole('radio', { name: 'Unread' }))
+    expect(await screen.findByText('Unread hit')).toBeInTheDocument()
+    expect(request()).toHaveBeenCalledWith(expect.objectContaining({ url: '/mail/search', params: { q: 'in:inbox is:unread' } }))
+    expect(screen.getByRole('heading', { name: 'Inbox' })).toBeInTheDocument()
   })
 
   it('opens a conversation from the list', async () => {
@@ -132,4 +144,19 @@ it('forgets all cached mail when the session ends', async () => {
   expect(Object.keys(store.getState()[mailApi.reducerPath].queries).length).toBeGreaterThan(0)
   store.dispatch(sessionExpired())
   await waitFor(() => expect(Object.keys(store.getState()[mailApi.reducerPath].queries)).toHaveLength(0))
+})
+
+it('keeps the list beside the open message in the split view', async () => {
+  renderAt(
+    <Routes>
+      <Route path=":folder" element={<MailView />}>
+        <Route path=":uid" element={<MessagePage />} />
+      </Route>
+    </Routes>,
+    { path: '/mail/inbox/61', route: '/mail/*', state: { auth: { status: 'authenticated', user: readyUser } } },
+  )
+  expect(await screen.findByRole('heading', { name: /Rich mail/ })).toBeInTheDocument()
+  const rows = within(await screen.findByRole('list', { name: 'Inbox conversations' })).getAllByRole('listitem')
+  expect(rows[0]).toHaveAttribute('aria-current', 'true')
+  expect(rows[1]).not.toHaveAttribute('aria-current')
 })

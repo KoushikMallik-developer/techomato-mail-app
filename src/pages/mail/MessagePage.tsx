@@ -1,10 +1,11 @@
-import { Archive, ArrowLeft, Download, FileText, Forward, ImageOff, Inbox, Mail, Paperclip, Reply, ReplyAll, ShieldAlert, Star, Trash2 } from 'lucide-react'
+import { Archive, ArrowLeft, Download, File, FileArchive, FileImage, FileSpreadsheet, FileText, FileVideo, Forward, ImageOff, Inbox, type LucideIcon, Mail, Paperclip, Reply, ReplyAll, ShieldAlert, Star, Trash2, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { useAppDispatch, useAppSelector } from '@/app/store'
 import { MessageFrame } from '@/components/mail/MessageFrame'
 import { Avatar } from '@/components/ui/Avatar'
-import { Button, IconButton } from '@/components/ui/Button'
+import { Button, IconButton, ToolButton } from '@/components/ui/Button'
+import { MoveMenu } from '@/components/mail/MoveMenu'
 import { openCompose } from '@/features/compose/composeSlice'
 import { draftInit, replyInit, type ReplyMode } from '@/features/compose/quote'
 import type { CurrentFolder } from '@/features/mail/folders'
@@ -52,40 +53,36 @@ function Reader({ folder, folders, uid }: { folder: CurrentFolder; folders: Fold
     if (await action([uid])) back()
   }
 
+  const me = user?.email.toLowerCase() ?? ''
+  const respond = (mode: ReplyMode) => m && user && dispatch(openCompose(replyInit(m, mode, me, user.profile.timezone, user.profile.signature_html)))
+  const manyRecipients = !!m && [...m.to, ...m.cc].filter((a) => a.email.toLowerCase() !== me).length > 1
+
   const toolbar = (
-    <div className="flex h-12 shrink-0 items-center gap-1 px-2 sm:px-4" role="toolbar" aria-label="Message actions">
+    <div className="@container flex h-12 shrink-0 items-center gap-0.5 overflow-x-auto border-b border-divider px-2 sm:px-3" role="toolbar" aria-label="Message actions">
       <IconButton label={`Back to ${folder.label}`} onClick={back}>
-        <ArrowLeft className="size-5" />
+        <ArrowLeft className="size-[18px] xl:hidden" />
+        <X className="size-[18px] max-xl:hidden" />
       </IconButton>
       {m && (
         <>
-          {actions.canArchive && (
-            <IconButton label="Archive" onClick={then(actions.archive)}>
-              <Archive className="size-[18px]" />
-            </IconButton>
-          )}
-          {actions.canSpam && (
-            <IconButton label="Report spam" onClick={then(actions.spam)}>
-              <ShieldAlert className="size-[18px]" />
-            </IconButton>
-          )}
-          {actions.canMoveToInbox && (
-            <IconButton label={folder.role === 'junk' ? 'Not spam' : 'Move to Inbox'} onClick={then(actions.moveToInbox)}>
-              <Inbox className="size-[18px]" />
-            </IconButton>
-          )}
-          <IconButton label={actions.deleteForever ? 'Delete forever' : 'Delete'} onClick={then(actions.remove)}>
-            <Trash2 className="size-[18px]" />
-          </IconButton>
-          <IconButton
+          <span className="mx-1 h-5 w-px shrink-0 bg-divider" aria-hidden />
+          <ToolButton label="Reply" icon={Reply} onClick={() => respond('reply')} className="max-sm:hidden" />
+          {manyRecipients && <ToolButton label="Reply all" icon={ReplyAll} onClick={() => respond('replyAll')} className="max-sm:hidden" />}
+          <ToolButton label="Forward" icon={Forward} onClick={() => respond('forward')} className="max-sm:hidden" />
+          <span className="mx-1 h-5 w-px shrink-0 bg-divider max-sm:hidden" aria-hidden />
+          {actions.canArchive && <ToolButton label="Archive" icon={Archive} onClick={then(actions.archive)} />}
+          <ToolButton label={actions.deleteForever ? 'Delete forever' : 'Delete'} icon={Trash2} onClick={then(actions.remove)} />
+          {actions.canSpam && <ToolButton label="Report spam" icon={ShieldAlert} onClick={then(actions.spam)} />}
+          {actions.canMoveToInbox && <ToolButton label={folder.role === 'junk' ? 'Not spam' : 'Move to Inbox'} icon={Inbox} onClick={then(actions.moveToInbox)} />}
+          <ToolButton
             label="Mark as unread"
+            icon={Mail}
             onClick={async () => {
               await actions.setSeen([uid], false)
               back()
             }}
-          >
-            <Mail className="size-[18px]" />
-          </IconButton>
+          />
+          <MoveMenu folders={folders} current={folder.name} onMove={(to, label) => void then((uids) => actions.moveToFolder(uids, to, label))()} />
         </>
       )}
     </div>
@@ -104,95 +101,122 @@ function Reader({ folder, folders, uid }: { folder: CurrentFolder; folders: Fold
 
   if (!user) return null // signed out while mounted; the route guard takes over
   const sender = m.from[0]
-  const me = user.email.toLowerCase()
-  const respond = (mode: ReplyMode) => dispatch(openCompose(replyInit(m, mode, me, user.profile.timezone, user.profile.signature_html)))
-  const manyRecipients = [...m.to, ...m.cc].filter((a) => a.email.toLowerCase() !== me).length > 1
+  const date = fullDate(m.date, user.profile.timezone)
   return (
     <>
       {toolbar}
-      <article className="min-h-0 flex-1 overflow-y-auto pb-10" aria-labelledby="message-subject">
-        <div className="flex items-start gap-3 py-3 pl-4 pr-3 sm:pl-[72px] sm:pr-6">
-          <h1 id="message-subject" className="flex-1 break-words text-[22px] leading-7 text-fg">
+      <article className="min-h-0 flex-1 overflow-y-auto pb-24 md:pb-12" aria-labelledby="message-subject">
+        <div className="mx-auto max-w-[920px] px-4 sm:px-6">
+          <h1 id="message-subject" className="break-words pb-4 pt-5 text-xl font-semibold leading-7 text-fg sm:text-[22px]">
             {m.subject || '(no subject)'}
-            <span className="ml-2 inline-block translate-y-[-3px] rounded bg-surface-2 px-1.5 py-px align-middle text-xs text-fg-muted">{folder.label}</span>
+            <span className="ml-2 inline-block translate-y-[-3px] rounded-md bg-surface-2 px-2 py-0.5 align-middle text-xs font-medium text-fg-muted">{folder.label}</span>
           </h1>
-        </div>
 
-        <div className="flex items-start gap-3 px-4 sm:px-6">
-          <Avatar name={displayName(sender)} className="size-10 text-lg" />
-          <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-baseline gap-x-1">
-              <span className="text-sm font-bold text-fg">{displayName(sender)}</span>
-              {sender?.name && sender.email && <span className="truncate text-xs text-fg-muted">&lt;{sender.email}&gt;</span>}
+          <div className="flex items-start gap-3 border-y border-divider py-3">
+            <Avatar name={displayName(sender)} className="size-10 text-base" />
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-baseline gap-x-1.5">
+                <span className="text-sm font-bold text-fg">{displayName(sender)}</span>
+                {sender?.name && sender.email && <span className="truncate text-xs text-fg-muted">&lt;{sender.email}&gt;</span>}
+              </div>
+              <p className="truncate text-xs text-fg-muted">
+                to {recipients(m.to, me) || 'undisclosed recipients'}
+                {m.cc.length > 0 && <>, cc {recipients(m.cc, me)}</>}
+              </p>
+              <p className="mt-0.5 text-xs tabular-nums text-fg-subtle sm:hidden">{date}</p>
             </div>
-            <p className="truncate text-xs text-fg-muted">
-              to {recipients(m.to, me) || 'undisclosed recipients'}
-              {m.cc.length > 0 && <>, cc {recipients(m.cc, me)}</>}
-            </p>
+            <span className="hidden shrink-0 pt-0.5 text-xs tabular-nums text-fg-muted sm:inline">{date}</span>
+            <div className="-mt-1 flex shrink-0 items-center">
+              <IconButton label={m.flagged ? 'Starred' : 'Not starred'} aria-pressed={m.flagged} onClick={() => actions.setFlagged([uid], !m.flagged)}>
+                <Star className={`size-[18px] ${m.flagged ? 'fill-star text-star' : ''}`} />
+              </IconButton>
+              <IconButton label="Reply" onClick={() => respond('reply')} className="sm:hidden">
+                <Reply className="size-[18px]" />
+              </IconButton>
+            </div>
           </div>
-          <span className="hidden shrink-0 pt-0.5 text-xs text-fg-muted sm:inline">{fullDate(m.date, user.profile.timezone)}</span>
-          <IconButton label={m.flagged ? 'Starred' : 'Not starred'} aria-pressed={m.flagged} onClick={() => actions.setFlagged([uid], !m.flagged)} className="-mt-2">
-            <Star className={`size-5 ${m.flagged ? 'fill-[#f4b400] text-[#f4b400]' : ''}`} />
-          </IconButton>
-          <IconButton label="Reply" onClick={() => respond('reply')} className="-mt-2">
-            <Reply className="size-5" />
-          </IconButton>
-        </div>
 
-        <div className="mt-4 px-4 sm:pl-[72px] sm:pr-6">
-          {m.has_remote_content && !images && (
-            <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg bg-surface-2 px-4 py-2.5 text-sm text-fg">
-              <ImageOff className="size-4 shrink-0 text-fg-muted" aria-hidden />
-              <span>Images in this message are hidden to protect your privacy.</span>
-              <button type="button" className="font-medium text-primary hover:underline" onClick={() => setImages(true)}>
-                Display images below
-              </button>
-            </div>
-          )}
-          <MessageFrame html={m.html} showImages={images} />
-
-          {m.attachments.length > 0 && (
-            <section className="mt-6 border-t border-divider pt-4" aria-label="Attachments">
-              <h2 className="mb-3 flex items-center gap-2 text-sm font-medium text-fg">
-                <Paperclip className="size-4" aria-hidden />
-                {m.attachments.length === 1 ? 'One attachment' : `${m.attachments.length} attachments`}
-              </h2>
-              <ul className="flex flex-wrap gap-3">
-                {m.attachments.map((a) => (
-                  <li key={a.index}>
-                    <a
-                      href={attachmentUrl(folder.name, uid, a.index)}
-                      download={a.filename}
-                      className="group flex w-[200px] items-center gap-3 rounded-lg border border-divider px-3 py-2.5 hover:bg-hover"
-                    >
-                      <FileText className="size-6 shrink-0 text-error" aria-hidden />
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate text-sm text-fg">{a.filename}</span>
-                        <span className="block text-xs text-fg-muted">{fileSize(a.size)}</span>
-                      </span>
-                      <Download className="size-4 shrink-0 text-fg-muted group-hover:text-fg" aria-label="Download" />
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
-
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Button variant="outlined" className="text-fg" onClick={() => respond('reply')}>
-              <Reply className="size-4" aria-hidden /> Reply
-            </Button>
-            {manyRecipients && (
-              <Button variant="outlined" className="text-fg" onClick={() => respond('replyAll')}>
-                <ReplyAll className="size-4" aria-hidden /> Reply all
-              </Button>
+          <div className="pt-4 sm:pl-[52px]">
+            {m.has_remote_content && !images && (
+              <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-divider bg-surface-3 px-3.5 py-2.5 text-sm text-fg">
+                <ImageOff className="size-4 shrink-0 text-fg-muted" aria-hidden />
+                <span className="flex-1">Images in this message are hidden to protect your privacy.</span>
+                <button type="button" className="rounded-md px-2 py-1 font-semibold text-primary hover:bg-hover" onClick={() => setImages(true)}>
+                  Display images below
+                </button>
+              </div>
             )}
-            <Button variant="outlined" className="text-fg" onClick={() => respond('forward')}>
-              <Forward className="size-4" aria-hidden /> Forward
-            </Button>
+            <MessageFrame html={m.html} showImages={images} />
+
+            {m.attachments.length > 0 && (
+              <section className="mt-6 border-t border-divider pt-4" aria-label="Attachments">
+                <h2 className="mb-3 flex items-center gap-2 text-xs font-semibold text-fg-muted">
+                  <Paperclip className="size-3.5" aria-hidden />
+                  {m.attachments.length === 1 ? 'One attachment' : `${m.attachments.length} attachments`}
+                </h2>
+                <ul className="grid grid-cols-[repeat(auto-fill,minmax(210px,1fr))] gap-2">
+                  {m.attachments.map((a) => {
+                    const { icon: Icon, tint } = fileKind(a.filename, a.content_type)
+                    return (
+                      <li key={a.index}>
+                        <a
+                          href={attachmentUrl(folder.name, uid, a.index)}
+                          download={a.filename}
+                          className="group flex items-center gap-3 rounded-lg border border-divider bg-surface px-3 py-2.5 transition-colors hover:border-outline hover:bg-surface-3"
+                        >
+                          <span className="flex size-9 shrink-0 items-center justify-center rounded-md" style={{ backgroundColor: `${tint}1f`, color: tint }}>
+                            <Icon className="size-5" aria-hidden />
+                          </span>
+                          <span className="min-w-0 flex-1">
+                            <span className="block truncate text-sm font-medium text-fg">{a.filename}</span>
+                            <span className="block text-xs text-fg-muted">{fileSize(a.size)}</span>
+                          </span>
+                          <Download className="size-4 shrink-0 text-fg-subtle group-hover:text-fg" aria-label="Download" />
+                        </a>
+                      </li>
+                    )
+                  })}
+                </ul>
+              </section>
+            )}
+
+            <section aria-label="Quick reply" className="mt-8 rounded-xl border border-divider bg-surface-3 p-3 sm:-ml-[52px]">
+              <button
+                type="button"
+                onClick={() => respond('reply')}
+                className="flex w-full items-center gap-3 rounded-lg border border-divider bg-surface px-3 py-2.5 text-left text-sm text-fg-subtle transition-colors hover:border-outline"
+              >
+                <Avatar name={user.profile.display_name || user.full_name} className="size-7 text-xs" />
+                Reply to {displayName(sender)}…
+              </button>
+              <div className="mt-2 flex flex-wrap gap-2">
+                <Button variant="outlined" onClick={() => respond('reply')}>
+                  <Reply className="size-4" aria-hidden /> Reply
+                </Button>
+                {manyRecipients && (
+                  <Button variant="outlined" onClick={() => respond('replyAll')}>
+                    <ReplyAll className="size-4" aria-hidden /> Reply all
+                  </Button>
+                )}
+                <Button variant="outlined" onClick={() => respond('forward')}>
+                  <Forward className="size-4" aria-hidden /> Forward
+                </Button>
+              </div>
+            </section>
           </div>
         </div>
       </article>
     </>
   )
+}
+
+/** Icon and tint for an attachment card, from its type. */
+function fileKind(name: string, type: string): { icon: LucideIcon; tint: string } {
+  const ext = name.split('.').pop()?.toLowerCase() ?? ''
+  if (type.startsWith('image/')) return { icon: FileImage, tint: '#2e7d6b' }
+  if (type === 'application/pdf' || ext === 'pdf') return { icon: FileText, tint: '#c93d24' }
+  if (/^(xlsx?|csv|ods)$/.test(ext)) return { icon: FileSpreadsheet, tint: '#2f7d32' }
+  if (/^(zip|rar|7z|gz|tar)$/.test(ext)) return { icon: FileArchive, tint: '#a35d0b' }
+  if (type.startsWith('audio/') || type.startsWith('video/')) return { icon: FileVideo, tint: '#8a4f9e' }
+  return { icon: File, tint: '#4a5bb0' }
 }

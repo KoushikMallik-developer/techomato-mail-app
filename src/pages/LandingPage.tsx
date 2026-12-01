@@ -1,106 +1,260 @@
-import { Lock, Mail, ShieldCheck, Zap } from 'lucide-react'
+import { ArrowRight, Check, KeyRound, Lock, MailCheck, Paperclip, Radio, Search, ServerCog, ShieldCheck, Undo2, UserPlus, X } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { ProductPreview } from '@/components/marketing/ProductPreview'
 import { Logo } from '@/components/ui/Logo'
 
-const FEATURES = [
-  { icon: ShieldCheck, title: 'Private by design', body: 'Your mail stays on Techomato servers. No ads, no message scanning for marketing.' },
-  { icon: Lock, title: 'Secure sign-in', body: 'Modern password hashing, device management and alerts when your password changes.' },
-  { icon: Zap, title: 'Fast everywhere', body: 'A clean, responsive inbox that works the same on your phone and your desktop.' },
-]
+const DOMAIN = import.meta.env.VITE_MAIL_DOMAIN || 'techomato.com'
+const primaryCta = 'inline-flex h-11 items-center gap-2 rounded-lg bg-primary px-5 text-[15px] font-semibold text-on-primary shadow-[0_6px_20px_-6px_rgba(201,61,36,.7)] hover:bg-primary-hover'
 
-/** A static, illustrative inbox — not real data. */
-function InboxPreview() {
-  const rows = [
-    { from: 'Techomato Team', subject: 'Welcome to TMail', snippet: 'Your new address is ready to use…', unread: true },
-    { from: 'Priya Sharma', subject: 'Project kickoff notes', snippet: 'Sharing the agenda for Monday…', unread: true },
-    { from: 'Billing', subject: 'Your invoice for November', snippet: 'Thanks for your payment…', unread: false },
-    { from: 'Arjun Das', subject: 'Re: Weekend plans', snippet: 'Sounds great, see you there!', unread: false },
-  ]
+/** Small working-looking demos beside each feature: the product shown doing the job. */
+function SearchDemo() {
   return (
-    <div aria-hidden className="overflow-hidden rounded-3xl border border-divider bg-surface shadow-[0_24px_64px_-24px_rgba(11,87,208,0.35)]">
-      <div className="flex items-center gap-3 bg-bg px-4 py-3">
-        <Logo />
-        <div className="ml-4 h-9 flex-1 rounded-full bg-surface-2" />
+    <div aria-hidden className="rounded-xl border border-divider bg-surface p-4 shadow-[0_16px_40px_-20px_rgba(0,0,0,.35)]">
+      <div className="flex h-10 items-center gap-2 rounded-lg border border-divider px-3 text-sm">
+        <Search className="size-4 text-fg-muted" />
+        <span className="rounded bg-primary-container px-1.5 font-medium">from:priya</span>
+        <span className="rounded bg-primary-container px-1.5 font-medium">has:attachment</span>
+        <span className="rounded bg-primary-container px-1.5 font-medium">after:2026/11/01</span>
       </div>
-      <div className="flex bg-bg">
-        <div className="hidden w-40 space-y-1 py-2 pr-2 sm:block">
-          <div className="ml-2 mb-3 h-12 w-28 rounded-2xl bg-compose" />
-          {['Inbox', 'Starred', 'Sent', 'Drafts'].map((f, i) => (
-            <div key={f} className={`rounded-r-full py-1.5 pl-6 text-xs ${i === 0 ? 'bg-primary-container font-bold' : 'text-fg-muted'}`}>
-              {f}
-            </div>
-          ))}
-        </div>
-        <div className="mb-3 mr-3 flex-1 overflow-hidden rounded-2xl bg-surface max-sm:ml-3">
-          {rows.map((r) => (
-            <div key={r.subject} className={`flex items-center gap-3 border-b border-divider px-4 py-2.5 text-xs ${r.unread ? 'font-bold text-fg' : 'bg-surface-3 text-fg-muted'}`}>
-              <span className="w-28 shrink-0 truncate">{r.from}</span>
-              <span className="min-w-0 truncate">
-                {r.subject} <span className="font-normal text-fg-subtle">— {r.snippet}</span>
-              </span>
-            </div>
-          ))}
-        </div>
+      <div className="mt-3 space-y-2 text-sm">
+        {['Project kickoff notes', 'Timeline v2', 'Venue options'].map((s, i) => (
+          <div key={s} className="flex items-center gap-3 rounded-lg px-2 py-1.5 odd:bg-surface-3">
+            <Paperclip className="size-3.5 text-fg-subtle" />
+            <span className="flex-1 font-medium">{s}</span>
+            <span className="text-xs text-fg-muted">Nov {18 - i * 4}</span>
+          </div>
+        ))}
       </div>
     </div>
   )
 }
 
+function UndoDemo() {
+  return (
+    <div aria-hidden className="relative rounded-xl border border-divider bg-surface-3 p-6">
+      <div className="rounded-lg border border-divider bg-surface p-4 text-sm shadow-[0_8px_24px_-12px_rgba(0,0,0,.3)]">
+        <p className="text-fg-muted">
+          To: <span className="text-fg">arjun@{DOMAIN}</span>
+        </p>
+        <p className="mt-1 font-semibold">Re: Sprint review</p>
+        <p className="mt-2 text-fg-muted">Notes attached, see you at 4.</p>
+      </div>
+      <div className="mt-4 flex items-center gap-3 rounded-lg bg-snackbar py-2 pl-4 pr-2 text-sm text-surface shadow-lg">
+        <span className="flex-1">Message sent.</span>
+        <span className="rounded-md px-2 py-1 font-semibold text-primary-inverse">Undo</span>
+        <X className="size-4 opacity-70" />
+      </div>
+    </div>
+  )
+}
+
+function LiveDemo() {
+  return (
+    <div aria-hidden className="rounded-xl border border-divider bg-surface p-2 shadow-[0_16px_40px_-20px_rgba(0,0,0,.35)]">
+      {[
+        { from: 'Rahul Verma', s: 'Lunch Thursday?', t: 'now', fresh: true },
+        { from: 'Ananya Rao', s: 'Quarterly numbers', t: '9:12 AM' },
+        { from: 'Kabir Singh', s: 'Re: Contract renewal', t: '8:40 AM' },
+      ].map((r) => (
+        <div key={r.s} className={`relative flex items-center gap-3 rounded-lg py-2.5 pl-5 pr-3 text-sm ${r.fresh ? 'bg-primary-container' : ''}`}>
+          {r.fresh && <span className="absolute left-2 size-1.5 rounded-full bg-primary" />}
+          <span className={`w-28 truncate ${r.fresh ? 'font-bold' : ''}`}>{r.from}</span>
+          <span className={`flex-1 truncate ${r.fresh ? 'font-bold' : 'text-fg-muted'}`}>{r.s}</span>
+          <span className={`text-xs ${r.fresh ? 'font-bold text-primary' : 'text-fg-muted'}`}>{r.t}</span>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+const STORIES = [
+  {
+    icon: Search,
+    title: 'Find any thread in seconds',
+    body: 'Search every folder with the operators you already know: from:, to:, subject:, has:attachment, is:unread, in:sent, before: and after:. Or fill in the advanced search form.',
+    demo: <SearchDemo />,
+  },
+  {
+    icon: Undo2,
+    title: 'Sent it too soon? Undo it.',
+    body: 'Every message waits a few seconds before it leaves, so a missing attachment or the wrong recipient is one click to fix. Drafts save themselves while you write.',
+    demo: <UndoDemo />,
+  },
+  {
+    icon: Radio,
+    title: 'New mail appears as it arrives',
+    body: 'TMail keeps a live connection to your mailbox, so new mail shows up without refreshing, even when the same mailbox is open in Thunderbird or on your phone.',
+    demo: <LiveDemo />,
+  },
+]
+
+const STEPS = [
+  { icon: UserPlus, title: 'Your admin creates your account', body: `With your name, your @${DOMAIN} address and your personal email.` },
+  { icon: MailCheck, title: 'Check your personal email', body: '"Your TMail account is ready" arrives with a setup link. It works once, for 24 hours.' },
+  { icon: Lock, title: 'Verify and choose a password', body: 'Pick a strong password. Your mailbox is created, and you sign in to TMail.' },
+]
+
+const MORE = [
+  'Reading pane beside your list on wide screens',
+  'Labels, stars and a "Move to" menu',
+  'Attachments up to 25 MB, with drag and drop',
+  'Signatures, rich text and Cc/Bcc',
+  'Light and dark themes, three list densities',
+  'Contacts remembered from the mail you send',
+  'Sign-in activity and device sign-out',
+  'Works with Thunderbird and phone mail apps too',
+]
+
 export default function LandingPage() {
   return (
     <div className="min-h-full bg-surface">
-      <header className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
-        <Logo />
-        <nav className="flex items-center gap-2">
-          <Link to="/login" className="inline-flex h-10 items-center rounded-full px-4 text-sm font-medium text-primary hover:bg-primary/10">
-            Sign in
-          </Link>
-          <Link to="/signup" className="inline-flex h-10 items-center rounded-full bg-primary px-5 text-sm font-medium text-on-primary hover:bg-primary-hover">
-            Create an account
-          </Link>
-        </nav>
-      </header>
+      <div className="bg-shell text-on-shell">
+        <header className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
+          <Logo tone="shell" />
+          <nav className="flex items-center gap-1 sm:gap-2">
+            <a href="#access" className="hidden h-9 items-center rounded-lg px-3 text-sm text-on-shell-muted hover:text-on-shell sm:inline-flex">
+              Getting access
+            </a>
+            <Link to="/login" className="inline-flex h-9 items-center rounded-lg bg-primary px-4 text-sm font-semibold text-on-primary hover:bg-primary-hover">
+              Sign in
+            </Link>
+          </nav>
+        </header>
 
-      <main>
-        <section className="mx-auto grid max-w-6xl items-center gap-12 px-4 pb-16 pt-10 sm:px-6 lg:grid-cols-[1fr_1.1fr] lg:pt-20">
-          <div>
-            <h1 className="text-4xl leading-tight font-normal tracking-tight text-fg sm:text-[56px] sm:leading-[64px]">
-              Email that's yours, <span className="text-primary">from Techomato.</span>
-            </h1>
-            <p className="mt-6 max-w-lg text-lg text-fg-muted">
-              Get a free <b className="font-medium text-fg">@techomato.com</b> address with a clean, familiar inbox — hosted on our own mail servers.
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link to="/signup" className="inline-flex h-12 items-center rounded-full bg-primary px-7 text-base font-medium text-on-primary hover:bg-primary-hover">
-                Create an account
-              </Link>
-              <Link to="/login" className="inline-flex h-12 items-center gap-2 rounded-full border border-outline px-7 text-base font-medium text-primary hover:bg-primary/10">
-                <Mail className="size-5" aria-hidden /> Sign in
-              </Link>
+        <section className="mx-auto max-w-6xl px-4 pb-0 pt-12 text-center sm:px-6 sm:pt-20">
+          <p className="mx-auto inline-flex items-center gap-2 rounded-full border border-on-shell/15 px-3 py-1 text-sm text-on-shell-muted">
+            <ShieldCheck className="size-4 text-primary-inverse" aria-hidden /> For Techomato employees only
+          </p>
+          <h1 className="mx-auto mt-6 max-w-3xl text-balance text-[40px] font-semibold leading-[1.08] tracking-[-0.03em] sm:text-[60px]">
+            Your <span className="text-primary-inverse">@{DOMAIN}</span> inbox, built for the workday
+          </h1>
+          <p className="mx-auto mt-6 max-w-xl text-lg text-on-shell-muted">
+            TMail is Techomato's own webmail: a reading pane, real search, labels and undo send, running on Techomato's mail servers.
+            Accounts are created by your admin.
+          </p>
+          <div className="mt-8 flex flex-wrap justify-center gap-3">
+            <Link to="/login" className={primaryCta}>
+              Sign in to TMail <ArrowRight className="size-4" aria-hidden />
+            </Link>
+            <a href="#access" className="inline-flex h-11 items-center gap-2 rounded-lg bg-shell-field px-5 text-[15px] font-semibold text-on-shell hover:bg-shell-field-hover">
+              How do I get an account?
+            </a>
+          </div>
+          <div className="relative mx-auto mt-14 max-w-5xl px-1 sm:px-6">
+            <div className="-mb-24 sm:-mb-40">
+              <ProductPreview />
             </div>
           </div>
-          <InboxPreview />
+        </section>
+      </div>
+
+      <main className="pt-36 sm:pt-52">
+        <section id="access" className="mx-auto max-w-6xl scroll-mt-8 px-4 pb-20 sm:px-6">
+          <div className="max-w-2xl">
+            <h2 className="text-balance text-[28px] font-semibold leading-tight tracking-[-0.02em] text-fg sm:text-[32px]">Getting access</h2>
+            <p className="mt-3 text-fg-muted">There's no public sign-up. Every account is set up for a Techomato employee by an admin.</p>
+          </div>
+          <ol className="mt-10 grid gap-4 md:grid-cols-3">
+            {STEPS.map(({ icon: Icon, title, body }, i) => (
+              <li key={title} className="relative rounded-2xl border border-divider bg-surface p-6">
+                <div className="flex items-center justify-between">
+                  <span className="flex size-11 items-center justify-center rounded-xl bg-primary-container text-primary">
+                    <Icon className="size-5" aria-hidden />
+                  </span>
+                  <span className="text-sm font-semibold tabular-nums text-fg-subtle" aria-hidden>
+                    0{i + 1}
+                  </span>
+                </div>
+                <h3 className="mt-5 text-lg font-semibold text-fg">{title}</h3>
+                <p className="mt-2 text-[15px] leading-relaxed text-fg-muted">{body}</p>
+              </li>
+            ))}
+          </ol>
+          <div className="mt-4 grid gap-4 md:grid-cols-2">
+            <div className="flex gap-4 rounded-2xl bg-surface-3 p-6">
+              <KeyRound className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
+              <div>
+                <h3 className="font-semibold text-fg">Already have a Techomato mailbox?</h3>
+                <p className="mt-1 text-[15px] text-fg-muted">
+                  Sign in with your @{DOMAIN} address and its current mailbox password. Your folders and mail are already there.
+                </p>
+                <Link to="/login" className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline">
+                  Sign in <ArrowRight className="size-4" aria-hidden />
+                </Link>
+              </div>
+            </div>
+            <div className="flex gap-4 rounded-2xl bg-surface-3 p-6">
+              <ServerCog className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden />
+              <div>
+                <h3 className="font-semibold text-fg">Joining the team?</h3>
+                <p className="mt-1 text-[15px] text-fg-muted">
+                  Ask your manager or IT admin to create your account. Your setup link goes to the personal email you give them.
+                </p>
+              </div>
+            </div>
+          </div>
         </section>
 
-        <section className="bg-bg">
-          <div className="mx-auto grid max-w-6xl gap-8 px-4 py-16 sm:px-6 md:grid-cols-3">
-            {FEATURES.map(({ icon: Icon, title, body }) => (
-              <div key={title}>
-                <Icon className="size-8 text-primary" aria-hidden />
-                <h2 className="mt-4 text-xl text-fg">{title}</h2>
-                <p className="mt-2 text-fg-muted">{body}</p>
+        <section className="border-t border-divider">
+          <div className="mx-auto max-w-6xl space-y-20 px-4 py-20 sm:space-y-28 sm:px-6">
+            {STORIES.map(({ icon: Icon, title, body, demo }, i) => (
+              <div key={title} className="grid items-center gap-10 md:grid-cols-2 md:gap-16">
+                <div className={i % 2 ? 'md:order-2' : ''}>
+                  <span className="flex size-11 items-center justify-center rounded-xl bg-primary-container text-primary">
+                    <Icon className="size-5" aria-hidden />
+                  </span>
+                  <h2 className="mt-5 text-balance text-[28px] font-semibold leading-tight tracking-[-0.02em] text-fg sm:text-[32px]">{title}</h2>
+                  <p className="mt-4 max-w-md text-base leading-relaxed text-fg-muted">{body}</p>
+                </div>
+                <div>{demo}</div>
               </div>
             ))}
           </div>
         </section>
+
+        <section className="bg-bg">
+          <div className="mx-auto grid max-w-6xl gap-10 px-4 py-20 sm:px-6 md:grid-cols-[1fr_1.3fr] md:gap-16">
+            <div>
+              <h2 className="text-balance text-[28px] font-semibold leading-tight tracking-[-0.02em] text-fg">Everything you expect from work mail</h2>
+              <p className="mt-4 max-w-sm text-fg-muted">If you've used Gmail or Outlook on the web, you already know your way around.</p>
+            </div>
+            <ul className="grid gap-x-8 gap-y-3 sm:grid-cols-2">
+              {MORE.map((m) => (
+                <li key={m} className="flex items-start gap-3 text-[15px] text-fg">
+                  <Check className="mt-0.5 size-[18px] shrink-0 text-primary" aria-hidden />
+                  {m}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        <section className="bg-shell text-on-shell">
+          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-6 px-4 py-14 sm:px-6">
+            <div>
+              <h2 className="text-2xl font-semibold tracking-[-0.01em]">Ready to read your mail?</h2>
+              <p className="mt-2 text-on-shell-muted">Sign in with your @{DOMAIN} address.</p>
+            </div>
+            <Link to="/login" className={primaryCta}>
+              Sign in to TMail <ArrowRight className="size-4" aria-hidden />
+            </Link>
+          </div>
+        </section>
       </main>
 
-      <footer className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-8 text-sm text-fg-muted sm:px-6">
-        <span>© {new Date().getFullYear()} Techomato</span>
-        <nav className="flex gap-6">
-          <Link to="/privacy" className="hover:underline">Privacy</Link>
-          <Link to="/terms" className="hover:underline">Terms</Link>
-        </nav>
+      <footer className="border-t border-divider">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-8 text-sm text-fg-muted sm:px-6">
+          <div className="flex items-center gap-3">
+            <Logo />
+            <span className="hidden sm:inline">Secure email by Techomato</span>
+          </div>
+          <nav className="flex gap-6">
+            <Link to="/privacy" className="hover:text-fg hover:underline">Privacy</Link>
+            <Link to="/terms" className="hover:text-fg hover:underline">Terms</Link>
+            <a href="https://techomato.com" target="_blank" rel="noreferrer" className="hover:text-fg hover:underline">Techomato</a>
+          </nav>
+          <span>© {new Date().getFullYear()} Techomato</span>
+        </div>
       </footer>
     </div>
   )

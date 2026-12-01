@@ -2,59 +2,79 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Gmail-style Material 3 tokens. Components only use these names, so both themes stay in sync. */
+/* TMail "Tomato & Ink": ink shell, white work panes, one tomato accent for actions, selection and unread.
+   Components only use these names, so both themes stay in sync. */
 :root {
-  --bg: #f6f8fc;
-  --auth-bg: #f0f4f9;
+  color-scheme: light;
+  --bg: #eceff2; /* ground behind the panes */
+  --auth-bg: #eceff2;
+  --shell: #1c2229; /* top bar */
+  --on-shell: #f4f5f6;
+  --on-shell-muted: #b3bcc6;
+  --shell-field: rgba(255, 255, 255, 0.1);
+  --shell-field-hover: rgba(255, 255, 255, 0.16);
   --surface: #ffffff;
-  --surface-2: #eaf1fb; /* search field, hovered chips */
-  --surface-3: #f2f6fc; /* read rows, subtle fills */
-  --fg: #1f1f1f;
-  --fg-muted: #444746;
-  --fg-subtle: #5f6368;
-  --outline: #747775;
-  --divider: #e0e3e7;
-  --hover: rgba(68, 71, 70, 0.08);
-  --primary: #0b57d0;
+  --surface-2: #f1f3f5; /* fields, chips, toolbars */
+  --surface-3: #f7f8f9; /* read rows, subtle fills */
+  --fg: #1c2229;
+  --fg-muted: #4b5561;
+  --fg-subtle: #69737e;
+  --outline: #848d97;
+  --divider: #e2e5e9;
+  --hover: rgba(28, 34, 41, 0.06);
+  --primary: #c93d24;
   --on-primary: #ffffff;
-  --primary-hover: #0a4cba;
-  --primary-container: #d3e3fd; /* active nav item */
-  --compose: #c2e7ff;
-  --compose-hover: #b3dcf7;
-  --error: #b3261e;
-  --success: #146c2e;
-  --snackbar: #303030;
-  --primary-inverse: #a8c7fa; /* action text on the snackbar */
+  --primary-hover: #af321b;
+  --primary-container: #fbe3dc; /* active folder, selected rows */
+  --compose: #c93d24;
+  --compose-hover: #af321b;
+  --star: #e0a100;
+  --error: #b42318;
+  --success: #1d7a46;
+  --snackbar: #1c2229;
+  --primary-inverse: #ff9f87; /* action text on the snackbar */
 }
 
 .dark {
-  --bg: #111214;
-  --auth-bg: #111214;
-  --surface: #1e1f22;
-  --surface-2: #2a2b2f;
-  --surface-3: #26272a;
-  --fg: #e3e3e3;
-  --fg-muted: #c4c7c5;
-  --fg-subtle: #9aa0a6;
-  --outline: #8e918f;
-  --divider: #3c4043;
-  --hover: rgba(227, 227, 227, 0.08);
-  --primary: #a8c7fa;
-  --on-primary: #062e6f;
-  --primary-hover: #c2d7fb;
-  --primary-container: #004a77;
-  --compose: #004a77;
-  --compose-hover: #0b5a8f;
-  --error: #f2b8b5;
-  --success: #6dd58c;
-  --snackbar: #e3e3e3;
-  --primary-inverse: #0b57d0;
+  color-scheme: dark;
+  --bg: #0f1317;
+  --auth-bg: #0f1317;
+  --shell: #0f1317;
+  --on-shell: #e8eaed;
+  --on-shell-muted: #9aa3ad;
+  --shell-field: rgba(255, 255, 255, 0.07);
+  --shell-field-hover: rgba(255, 255, 255, 0.12);
+  --surface: #181d23;
+  --surface-2: #222930;
+  --surface-3: #1c2228;
+  --fg: #e8eaed;
+  --fg-muted: #b6bec7;
+  --fg-subtle: #8f99a3;
+  --outline: #6f7882;
+  --divider: #2b333b;
+  --hover: rgba(232, 234, 237, 0.07);
+  --primary: #ff8a70;
+  --on-primary: #3a0d03;
+  --primary-hover: #ffa48f;
+  --primary-container: #4a2119;
+  --compose: #ff8a70;
+  --compose-hover: #ffa48f;
+  --star: #f5c04a;
+  --error: #ff8f86;
+  --success: #6fd49a;
+  --snackbar: #e8eaed;
+  --primary-inverse: #af321b; /* 4.5:1+ on the light snackbar */
 }
 
 @theme inline {
-  --font-sans: 'Roboto', 'Helvetica Neue', Arial, sans-serif;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --color-bg: var(--bg);
   --color-auth-bg: var(--auth-bg);
+  --color-shell: var(--shell);
+  --color-on-shell: var(--on-shell);
+  --color-on-shell-muted: var(--on-shell-muted);
+  --color-shell-field: var(--shell-field);
+  --color-shell-field-hover: var(--shell-field-hover);
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
   --color-surface-3: var(--surface-3);
@@ -70,6 +90,7 @@
   --color-primary-container: var(--primary-container);
   --color-compose: var(--compose);
   --color-compose-hover: var(--compose-hover);
+  --color-star: var(--star);
   --color-error: var(--error);
   --color-success: var(--success);
   --color-snackbar: var(--snackbar);
@@ -89,6 +110,19 @@
     outline: 2px solid var(--primary);
     outline-offset: 2px;
   }
+  ::selection {
+    background: var(--primary-container);
+    color: var(--fg);
+  }
+  input,
+  textarea,
+  [contenteditable] {
+    caret-color: var(--primary);
+  }
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--fg-subtle) 45%, transparent) transparent;
+  }
 }
 
 @keyframes tmail-indeterminate {
@@ -99,6 +133,14 @@
 @keyframes tmail-slide-up {
   from { transform: translateY(16px); opacity: 0; }
   to { transform: translateY(0); opacity: 1; }
+}
+@keyframes tmail-drawer {
+  from { transform: translateX(-24px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+@keyframes tmail-pop {
+  from { transform: translateY(-4px) scale(0.98); opacity: 0; }
+  to { transform: none; opacity: 1; }
 }
 @keyframes tmail-pulse {
   50% { opacity: 0.5; }

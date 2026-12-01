@@ -1,7 +1,8 @@
-import { ChevronDown, ChevronUp, type LucideIcon, Pencil, Plus, Tag } from 'lucide-react'
-import { useState } from 'react'
+import { type LucideIcon, Pencil, Plus, Tag } from 'lucide-react'
+import type { ReactNode } from 'react'
 import { NavLink } from 'react-router-dom'
 import { useAppSelector } from '@/app/store'
+import { colorFor } from '@/components/ui/Avatar'
 import { byRole, customFolders, FOLDERS, labelName, labelPath, MORE_FOLDERS, type FolderView } from '@/features/mail/folders'
 import { fileSize } from '@/features/mail/format'
 import { type Folder, useFoldersQuery } from '@/features/mail/mailApi'
@@ -18,99 +19,131 @@ interface LinkProps {
   label: string
   icon: LucideIcon
   count?: number
+  /** Unread counts are the call to action (tomato); totals such as Drafts are quiet. */
+  quiet?: boolean
+  dot?: string
   expanded: boolean
   onNavigate?: () => void
 }
 
-function FolderLink({ to, label, icon: Icon, count, expanded, onNavigate }: LinkProps) {
+function FolderLink({ to, label, icon: Icon, count, quiet, dot, expanded, onNavigate }: LinkProps) {
   return (
     <NavLink
       to={to}
       onClick={onNavigate}
       title={expanded ? undefined : label}
       className={({ isActive }) =>
-        `flex h-8 items-center gap-4 text-sm transition-colors ${expanded ? 'mr-4 rounded-r-full pl-[26px] pr-3' : 'mx-auto w-14 justify-center rounded-full'}
-        ${isActive ? 'bg-primary-container font-bold text-fg' : 'text-fg hover:bg-hover'}`
+        `relative flex h-9 items-center gap-3 rounded-lg text-sm transition-colors ${expanded ? 'mx-2 pl-3 pr-2.5' : 'mx-auto w-12 justify-center'}
+        ${isActive ? 'bg-primary-container font-semibold text-fg' : 'text-fg hover:bg-hover'}`
       }
     >
       {({ isActive }) => (
         <>
-          <Icon className="size-5 shrink-0" strokeWidth={isActive ? 2.4 : 1.8} aria-hidden />
-          {expanded && <span className={`flex-1 truncate ${count ? 'font-bold' : ''}`}>{label}</span>}
+          {dot ? (
+            <span className="flex size-[18px] shrink-0 items-center justify-center" aria-hidden>
+              <span className="size-2.5 rounded-full dark:brightness-150" style={{ backgroundColor: dot }} />
+            </span>
+          ) : (
+            <Icon className={`size-[18px] shrink-0 ${isActive ? 'text-primary' : 'text-fg-muted'}`} strokeWidth={isActive ? 2.3 : 1.9} aria-hidden />
+          )}
+          {expanded && <span className={`flex-1 truncate ${count && !quiet ? 'font-semibold' : ''}`}>{label}</span>}
           {expanded && !!count && (
-            <span className="text-xs font-bold tabular-nums">
+            <span className={`text-xs tabular-nums ${quiet ? 'text-fg-muted' : 'font-bold text-primary'}`}>
               {count.toLocaleString()}
-              <span className="sr-only"> unread</span>
+              <span className="sr-only"> {quiet ? 'total' : 'unread'}</span>
             </span>
           )}
+          {!expanded && !!count && !quiet && <span className="absolute right-2.5 top-1.5 size-2 rounded-full bg-primary ring-2 ring-bg" aria-hidden />}
         </>
       )}
     </NavLink>
   )
 }
 
+
 const badge = (view: FolderView, folder: Folder | undefined) =>
   !folder || !view.badge ? undefined : view.badge === 'total' ? folder.total : folder.unread
 
+function GroupHeading({ children, action }: { children: string; action?: ReactNode }) {
+  return (
+    <div className="mx-2 mb-1 mt-5 flex h-8 items-center justify-between pl-3 pr-1">
+      <h2 className="text-xs font-semibold text-fg-muted">{children}</h2>
+      {action}
+    </div>
+  )
+}
+
 export function Sidebar({ expanded, onCompose, onCreateLabel, onNavigate }: Props) {
-  const [more, setMore] = useState(false)
   const ready = useAppSelector((s) => s.auth.user?.mailbox_status === 'ready')
   const quotaMb = useAppSelector((s) => s.auth.user?.mailbox_quota_mb)
   const { data: folders } = useFoldersQuery(undefined, { skip: !ready, pollingInterval: 60_000 })
   const link = (v: FolderView) => (
-    <FolderLink key={v.key} to={`/mail/${v.key}`} label={v.label} icon={v.icon} count={v.flagged ? undefined : badge(v, byRole(folders, v.role))} expanded={expanded} onNavigate={onNavigate} />
+    <FolderLink
+      key={v.key}
+      to={`/mail/${v.key}`}
+      label={v.label}
+      icon={v.icon}
+      count={v.flagged ? undefined : badge(v, byRole(folders, v.role))}
+      quiet={v.badge === 'total'}
+      expanded={expanded}
+      onNavigate={onNavigate}
+    />
   )
+  const labels = customFolders(folders)
   return (
-    <nav aria-label="Mailbox" className={`flex h-full shrink-0 flex-col overflow-y-auto pb-4 transition-[width] duration-200 ${expanded ? 'w-[256px]' : 'w-[72px]'}`}>
-      <div className={`pb-4 pt-2 ${expanded ? 'pl-2' : 'flex justify-center'}`}>
+    <nav aria-label="Mailbox" className={`flex h-full shrink-0 flex-col gap-0.5 overflow-y-auto pb-4 transition-[width] duration-200 ${expanded ? 'w-[256px]' : 'w-[68px]'}`}>
+      <div className={`pb-3 pt-3 ${expanded ? 'px-2' : 'flex justify-center'}`}>
         <button
           type="button"
           onClick={onCompose}
           aria-label="Compose"
-          className={`flex h-14 items-center gap-3 rounded-2xl bg-compose text-sm font-medium text-fg transition-[box-shadow,background-color]
-            hover:bg-compose-hover hover:shadow-md ${expanded ? 'min-w-[138px] pl-4 pr-6' : 'w-14 justify-center'}`}
+          title={expanded ? undefined : 'Compose'}
+          className={`flex h-11 items-center gap-2.5 rounded-lg bg-compose text-sm font-semibold text-on-primary shadow-[0_1px_2px_rgba(0,0,0,.2),0_4px_12px_-4px_rgba(201,61,36,.5)]
+            transition-[background-color,box-shadow] hover:bg-compose-hover active:shadow-none ${expanded ? 'w-full justify-center' : 'w-11 justify-center'}`}
         >
-          <Pencil className="size-6" aria-hidden />
+          <Pencil className="size-[18px]" aria-hidden />
           {expanded && 'Compose'}
         </button>
       </div>
 
+      {expanded && <GroupHeading>Folders</GroupHeading>}
       {FOLDERS.map(link)}
-      {more && MORE_FOLDERS.map(link)}
-      <button
-        type="button"
-        onClick={() => setMore((m) => !m)}
-        aria-expanded={more}
-        className={`flex h-8 items-center gap-4 text-sm text-fg hover:bg-hover ${expanded ? 'mr-4 rounded-r-full pl-[26px]' : 'mx-auto w-14 justify-center rounded-full'}`}
-      >
-        {more ? <ChevronUp className="size-5" aria-hidden /> : <ChevronDown className="size-5" aria-hidden />}
-        {expanded ? (more ? 'Less' : 'More') : <span className="sr-only">{more ? 'Less' : 'More'}</span>}
-      </button>
+      {MORE_FOLDERS.map(link)}
 
-      {expanded && (
-        <div className="mr-4 mt-4 flex h-10 items-center justify-between pl-[26px] pr-1">
-          <h2 className="text-base font-medium text-fg">Labels</h2>
-          <button type="button" aria-label="Create new label" className="inline-flex size-8 items-center justify-center rounded-full text-fg-muted hover:bg-hover" onClick={onCreateLabel}>
-            <Plus className="size-5" />
-          </button>
-        </div>
+      {expanded ? (
+        <GroupHeading
+          action={
+            <button type="button" aria-label="Create new label" title="Create new label" className="inline-flex size-7 items-center justify-center rounded-md text-fg-muted hover:bg-hover hover:text-fg pointer-coarse:size-10" onClick={onCreateLabel}>
+              <Plus className="size-4" />
+            </button>
+          }
+        >
+          Labels
+        </GroupHeading>
+      ) : (
+        labels.length > 0 && <hr className="mx-4 my-2 border-divider" />
       )}
-      {customFolders(folders).map((f) => (
-        <FolderLink key={f.name} to={labelPath(f.name)} label={labelName(f)} icon={Tag} count={f.unread} expanded={expanded} onNavigate={onNavigate} />
+      {labels.map((f) => (
+        <FolderLink key={f.name} to={labelPath(f.name)} label={labelName(f)} icon={Tag} dot={colorFor(f.name)} count={f.unread} expanded={expanded} onNavigate={onNavigate} />
       ))}
+      {expanded && folders && labels.length === 0 && (
+        <button type="button" onClick={onCreateLabel} className="mx-2 rounded-lg px-3 py-1.5 text-left text-xs text-fg-subtle hover:bg-hover hover:text-fg">
+          Group mail by project or person. Create a label
+        </button>
+      )}
       {expanded && folders && <Storage folders={folders} quotaMb={quotaMb} />}
     </nav>
   )
 }
 
-/** Gmail's storage meter at the bottom of the rail. */
+/** Storage meter at the bottom of the rail. */
 function Storage({ folders, quotaMb }: { folders: Folder[]; quotaMb?: number | null }) {
   const used = folders.reduce((n, f) => n + (f.size ?? 0), 0)
   if (!used && !quotaMb) return null // server doesn't report sizes
   const quota = quotaMb ? quotaMb * 1024 * 1024 : 0
   const pct = quota ? Math.min(100, Math.round((used / quota) * 100)) : 0
   return (
-    <div className="mt-auto pl-[26px] pr-6 pt-6 text-xs text-fg-muted">
+    <div className="mx-2 mt-auto px-3 pt-6 text-xs text-fg-muted">
       {quota > 0 && (
         <div className="mb-1.5 h-1 overflow-hidden rounded-full bg-divider" role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label="Storage used">
           <div className={`h-full rounded-full ${pct >= 90 ? 'bg-error' : 'bg-primary'}`} style={{ width: `${pct}%` }} />

@@ -53,18 +53,13 @@ export interface AbuseReport {
   recent_failures: { at: string; sender: string; error: string | null; recipients: number }[]
 }
 
-export interface Invite {
-  id: string
-  note: string
-  state: 'active' | 'used' | 'expired' | 'revoked'
-  created_at: string
-  expires_at: string
-  created_by_email: string | null
-  used_by_email: string | null
-  used_at: string | null
+export interface NewUser {
+  full_name: string
+  username: string
+  recovery_email: string
 }
 
-const adminApi = mailApi.enhanceEndpoints({ addTagTypes: ['AdminUsers', 'AdminUser', 'Audit', 'Invites'] }).injectEndpoints({
+const adminApi = mailApi.enhanceEndpoints({ addTagTypes: ['AdminUsers', 'AdminUser', 'Audit'] }).injectEndpoints({
   endpoints: (b) => ({
     adminStats: b.query<AdminStats, void>({ query: () => ({ url: '/admin/stats' }), providesTags: ['AdminUsers'] }),
     adminUsers: b.query<{ items: User[]; total: number }, { q?: string; limit: number; offset: number }>({
@@ -75,6 +70,23 @@ const adminApi = mailApi.enhanceEndpoints({ addTagTypes: ['AdminUsers', 'AdminUs
     adminUpdateUser: b.mutation<AdminUser, { id: string } & AdminUserUpdate>({
       query: ({ id, ...data }) => ({ url: `/admin/users/${id}`, method: 'patch', data }),
       invalidatesTags: ['AdminUsers', 'AdminUser', 'Audit'],
+    }),
+    // Creates a pending account and emails the setup link to the recovery address.
+    adminCreateUser: b.mutation<AdminUser, NewUser>({
+      query: (data) => ({ url: '/admin/users', method: 'post', data }),
+      invalidatesTags: ['AdminUsers', 'Audit'],
+    }),
+    adminResendSetup: b.mutation<void, string>({
+      query: (id) => ({ url: `/admin/users/${id}/resend-setup`, method: 'post' }),
+      invalidatesTags: ['Audit'],
+    }),
+    // The launch letter exactly as the server renders it (signed by the signed-in admin).
+    adminLaunchPreview: b.query<{ subject: string; html: string; from: string; reply_to: string }, void>({
+      query: () => ({ url: '/admin/announcements/launch/preview' }),
+    }),
+    adminSendLaunch: b.mutation<{ sent: number }, string[]>({
+      query: (recipients) => ({ url: '/admin/announcements/launch', method: 'post', data: { recipients } }),
+      invalidatesTags: ['Audit'],
     }),
     adminRetryProvisioning: b.mutation<void, string>({
       query: (id) => ({ url: `/admin/users/${id}/retry-provisioning`, method: 'post' }),
@@ -89,23 +101,6 @@ const adminApi = mailApi.enhanceEndpoints({ addTagTypes: ['AdminUsers', 'AdminUs
       providesTags: ['Audit'],
     }),
     adminAbuse: b.query<AbuseReport, number>({ query: (hours) => ({ url: '/admin/abuse', params: { hours } }) }),
-    adminInvites: b.query<{ mode: 'open' | 'invite' | 'closed'; items: Invite[] }, void>({
-      query: () => ({ url: '/admin/invites' }),
-      providesTags: ['Invites'],
-    }),
-    // The link carries the only copy of the token: the API stores a hash and never returns it again.
-    adminCreateInvite: b.mutation<Invite & { link: string }, { note: string; expires_days?: number }>({
-      query: (data) => ({ url: '/admin/invites', method: 'post', data }),
-      invalidatesTags: ['Invites', 'Audit'],
-    }),
-    adminSetRegistration: b.mutation<{ mode: 'open' | 'invite' }, 'open' | 'invite'>({
-      query: (mode) => ({ url: '/admin/registration', method: 'put', data: { mode } }),
-      invalidatesTags: ['Invites', 'Audit'],
-    }),
-    adminRevokeInvite: b.mutation<void, string>({
-      query: (id) => ({ url: `/admin/invites/${id}`, method: 'delete' }),
-      invalidatesTags: ['Invites', 'Audit'],
-    }),
   }),
 })
 
@@ -118,8 +113,8 @@ export const {
   useAdminRevokeSessionsMutation,
   useAdminAuditQuery,
   useAdminAbuseQuery,
-  useAdminInvitesQuery,
-  useAdminCreateInviteMutation,
-  useAdminRevokeInviteMutation,
-  useAdminSetRegistrationMutation,
+  useAdminCreateUserMutation,
+  useAdminResendSetupMutation,
+  useAdminLaunchPreviewQuery,
+  useAdminSendLaunchMutation,
 } = adminApi

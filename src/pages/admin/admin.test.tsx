@@ -7,26 +7,27 @@ import { RequireAdmin } from '@/routes/guards'
 import { renderAt, testUser } from '@/test/render'
 import AdminPage from './AdminPage'
 
-const invite = {
-  id: 'i1', note: 'for Bo', state: 'active', created_at: '2026-12-01T10:00:00Z', expires_at: '2026-12-08T10:00:00Z',
-  created_by_email: 'me@techomato.com', used_by_email: null, used_at: null,
-}
 const target = { ...testUser, id: 'u2', full_name: 'Sam Spam', email: 'sam@techomato.com', mailbox_status: 'ready' as const }
+const detail = { mailbox_error: null, last_login_at: null, sessions: [], sent_today: 0, daily_send_limit: null, sending_disabled: false }
+const ana = {
+  ...testUser, ...detail, id: 'u3', full_name: 'Ana Gomez', email: 'ana.gomez@techomato.com', recovery_email: 'ana@example.org',
+  status: 'pending_verification', mailbox_status: 'not_provisioned',
+}
 
 beforeEach(() => {
   vi.spyOn(api, 'request').mockImplementation((async (cfg: { url: string; method?: string }) => {
+    if (cfg.url === '/admin/users' && cfg.method === 'post') return { data: ana }
     if (cfg.url === '/admin/users') return { data: { items: [target], total: 1 } }
+    if (cfg.url === '/admin/users/u3') return { data: ana }
+    if (cfg.url === '/admin/users/u3/resend-setup') return { data: null }
+    if (cfg.url === '/admin/announcements/launch/preview')
+      return { data: { subject: 'Techomato Mail is live', html: '<p>Hello</p>', from: 'Techomato Mail <no-reply@techomato.com>', reply_to: 'boss@techomato.com' } }
+    if (cfg.url === '/admin/announcements/launch') return { data: { sent: ((cfg as { data?: unknown }).data as { recipients: string[] }).recipients.length } }
     if (cfg.url === '/admin/users/u2' && cfg.method === 'patch') return { data: {} }
     if (cfg.url === '/admin/users/u2') {
-      return { data: { ...target, mailbox_error: null, last_login_at: null, sessions: [], sent_today: 120, daily_send_limit: null, sending_disabled: false } }
+      return { data: { ...target, ...detail, sent_today: 120 } }
     }
     if (cfg.url === '/admin/audit') return { data: { items: [], total: 0 } }
-    if (cfg.url === '/admin/invites' && cfg.method === 'post') {
-      return { data: { ...invite, id: 'i2', note: 'Ana', link: 'http://app.test/signup?invite=secret-token' } }
-    }
-    if (cfg.url === '/admin/invites') return { data: { mode: 'invite', items: [invite] } }
-    if (cfg.url === '/admin/invites/i1') return { data: null }
-    if (cfg.url === '/admin/registration') return { data: { mode: 'open' } }
     throw new Error(`unexpected ${cfg.url}`)
   }) as never)
 })
@@ -59,31 +60,44 @@ describe('admin console', () => {
     )
   })
 
-  it('lets a super admin turn invite-only sign-up off, after confirming', async () => {
-    vi.spyOn(window, 'confirm').mockReturnValue(true)
-    renderAdmin('/admin/invites', 'super_admin')
-    const toggle = await screen.findByRole('switch', { name: 'Invite-only sign-up' })
-    expect(toggle).toBeChecked()
-    await userEvent.click(toggle)
-    expect(window.confirm).toHaveBeenCalled()
-    expect(api.request).toHaveBeenCalledWith(expect.objectContaining({ url: '/admin/registration', method: 'put', data: { mode: 'open' } }))
+  it('creates a user, which emails the setup link, and opens the pending account', async () => {
+    renderAdmin('/admin/users', 'admin')
+    await userEvent.click(await screen.findByRole('button', { name: 'New user' }))
+    await userEvent.type(screen.getByLabelText('Full name'), 'Ana Gomez')
+    await userEvent.type(screen.getByLabelText('Techomato email'), 'Ana.Gomez@techomato.com')
+    await userEvent.type(screen.getByLabelText('Recovery email'), 'ana@example.org')
+    // jsdom can't open a native <dialog>, so its contents count as hidden there
+    await userEvent.click(screen.getByRole('button', { name: 'Create user', hidden: true }))
+    expect(api.request).toHaveBeenCalledWith(
+      expect.objectContaining({ url: '/admin/users', method: 'post', data: { full_name: 'Ana Gomez', username: 'ana.gomez', recovery_email: 'ana@example.org' } }),
+    )
+    expect(await screen.findByText(/Waiting for Ana Gomez to set a password/)).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: 'Resend setup email' }))
+    expect(api.request).toHaveBeenCalledWith(expect.objectContaining({ url: '/admin/users/u3/resend-setup', method: 'post' }))
   })
 
-  it('shows the sign-up switch to plain admins, but locked', async () => {
-    renderAdmin('/admin/invites', 'admin')
-    expect(await screen.findByRole('switch', { name: 'Invite-only sign-up' })).toBeDisabled()
-    expect(screen.getByText(/Only a super admin can change this/)).toBeInTheDocument()
+  it('has no sign-up or invite controls any more', async () => {
+    renderAdmin('/admin/users', 'super_admin')
+    await screen.findByText('Sam Spam')
+    expect(screen.queryByRole('link', { name: 'Invites' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('switch')).not.toBeInTheDocument()
   })
 
-  it('creates an invite, shows its link once, and revokes another', async () => {
-    renderAdmin('/admin/invites', 'admin')
-    expect(await screen.findByText(/Sign-up is invite-only/)).toBeInTheDocument()
-    await userEvent.type(screen.getByLabelText(/Who is it for/), 'Ana')
-    await userEvent.click(screen.getByRole('button', { name: 'Create invite link' }))
-    expect(await screen.findByLabelText('Invite link')).toHaveValue('http://app.test/signup?invite=secret-token')
-    expect(api.request).toHaveBeenCalledWith(expect.objectContaining({ url: '/admin/invites', method: 'post', data: { note: 'Ana', expires_days: 7 } }))
-
-    await userEvent.click(screen.getByRole('button', { name: 'Revoke' }))
-    expect(api.request).toHaveBeenCalledWith(expect.objectContaining({ url: '/admin/invites/i1', method: 'delete' }))
+  it('sends the launch email to valid, de-duplicated addresses after confirming', async () => {
+    renderAdmin('/admin/announce', 'admin')
+    expect(await screen.findByText('Techomato Mail <no-reply@techomato.com>')).toBeInTheDocument()
+    const box = screen.getByLabelText('Recipients')
+    const send = screen.getByRole('button', { name: 'Send launch email' })
+    await userEvent.type(box, 'ana@example.org, nope')
+    expect(screen.getByText(/Not an email address: nope/)).toBeInTheDocument()
+    expect(send).toBeDisabled()
+    await userEvent.clear(box)
+    await userEvent.type(box, 'ana@example.org{enter}Ana@Example.org, ben@example.org')
+    expect(screen.getByText(/^2 addresses/)).toBeInTheDocument()
+    await userEvent.click(send)
+    await userEvent.click(screen.getByRole('button', { name: 'Send to 2', hidden: true }))
+    expect(api.request).toHaveBeenCalledWith(
+      expect.objectContaining({ url: '/admin/announcements/launch', method: 'post', data: { recipients: ['ana@example.org', 'ben@example.org'] } }),
+    )
   })
 })

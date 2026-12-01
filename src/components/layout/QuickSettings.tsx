@@ -19,7 +19,7 @@ const THEMES: { value: Theme; label: string }[] = [
   { value: 'dark', label: 'Dark' },
 ]
 
-/** Gmail-style quick settings drawer: saves immediately. */
+/** Quick settings panel: saves immediately. */
 export function QuickSettings({ open, onClose }: { open: boolean; onClose: () => void }) {
   const profile = useAppSelector((s) => s.auth.user!.profile)
   const dispatch = useAppDispatch()
@@ -34,14 +34,14 @@ export function QuickSettings({ open, onClose }: { open: boolean; onClose: () =>
 
   if (!open) return null
   return (
-    <aside aria-label="Quick settings" className="flex w-[300px] shrink-0 flex-col overflow-y-auto rounded-2xl bg-surface p-4 max-lg:fixed max-lg:inset-y-2 max-lg:right-2 max-lg:z-40 max-lg:shadow-xl lg:mb-4 lg:mr-4">
+    <aside aria-label="Quick settings" className="flex w-[300px] shrink-0 flex-col overflow-y-auto rounded-xl border border-divider bg-surface p-4 max-lg:fixed max-lg:inset-y-2 max-lg:right-2 max-lg:z-40 max-lg:shadow-[0_12px_32px_-8px_rgba(0,0,0,.3)] lg:my-2 lg:mr-2">
       <div className="flex items-center justify-between">
-        <h2 className="text-base font-medium">Quick settings</h2>
+        <h2 className="text-base font-semibold">Quick settings</h2>
         <IconButton label="Close" onClick={onClose}>
           <X className="size-5" />
         </IconButton>
       </div>
-      <Link to="/settings/general" onClick={onClose} className="mt-2 inline-flex h-10 items-center justify-center rounded-full border border-outline text-sm font-medium text-primary hover:bg-primary/10">
+      <Link to="/settings/general" onClick={onClose} className="mt-2 inline-flex h-9 items-center justify-center rounded-lg border border-divider text-sm font-semibold text-fg hover:border-outline hover:bg-hover">
         See all settings
       </Link>
       {[
@@ -50,9 +50,9 @@ export function QuickSettings({ open, onClose }: { open: boolean; onClose: () =>
       ].map((group) => (
         <fieldset key={group.name} className="mt-6 border-t border-divider pt-4">
           <legend className="sr-only">{group.title}</legend>
-          <p className="mb-2 text-xs font-medium uppercase tracking-wide text-fg-muted">{group.title}</p>
+          <p className="mb-1 text-xs font-semibold text-fg-muted">{group.title}</p>
           {group.options.map((o) => (
-            <label key={o.value} className="flex cursor-pointer items-center gap-3 rounded-lg py-2 text-sm">
+            <label key={o.value} className="-mx-2 flex cursor-pointer items-center gap-3 rounded-lg px-2 py-2 text-sm hover:bg-hover">
               <input
                 type="radio"
                 name={group.name}

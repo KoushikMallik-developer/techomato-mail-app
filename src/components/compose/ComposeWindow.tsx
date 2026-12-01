@@ -162,10 +162,10 @@ export function ComposeWindow({ w }: { w: ComposeState }) {
   const title = w.subject.trim() || 'New Message'
   const header = (
     <div
-      className="flex h-10 shrink-0 cursor-pointer items-center gap-1 rounded-t-lg bg-surface-2 pl-4 pr-1"
+      className="flex h-10 shrink-0 cursor-pointer items-center gap-1 bg-shell pl-4 pr-1 text-on-shell [&_button]:text-on-shell-muted [&_button:hover]:bg-shell-field-hover [&_button:hover]:text-on-shell"
       onClick={() => ui({ minimized: !w.minimized, maximized: false })}
     >
-      <h2 className="flex-1 truncate text-sm font-medium text-fg">{title}</h2>
+      <h2 className="flex-1 truncate text-sm font-semibold">{title}</h2>
       <div className="flex" onClick={(e) => e.stopPropagation()}>
         <IconButton label={w.minimized ? 'Expand' : 'Minimize'} className="size-8" onClick={() => ui({ minimized: !w.minimized, maximized: false })}>
           <Minus className="size-4" />
@@ -182,21 +182,21 @@ export function ComposeWindow({ w }: { w: ComposeState }) {
 
   if (w.minimized) {
     return (
-      <section aria-label={title} className="w-[280px] self-end overflow-hidden rounded-t-lg bg-surface shadow-2xl ring-1 ring-divider">
+      <section aria-label={title} className="w-[280px] self-end overflow-hidden rounded-t-xl bg-surface shadow-[0_8px_28px_-6px_rgba(0,0,0,.35)]">
         {header}
       </section>
     )
   }
 
   const frame = w.maximized
-    ? 'fixed inset-0 z-50 m-auto h-[90vh] w-[min(1100px,92vw)] rounded-lg'
-    : 'fixed inset-0 z-50 sm:static sm:h-[min(620px,calc(100vh-88px))] sm:w-[540px] sm:rounded-t-lg'
+    ? 'fixed inset-0 z-50 m-auto h-[90vh] w-[min(1100px,92vw)] rounded-xl'
+    : 'fixed inset-0 z-50 sm:static sm:h-[min(620px,calc(100vh-88px))] sm:w-[560px] sm:rounded-t-xl'
   return (
     <>
       {w.maximized && <div className="fixed inset-0 z-40 bg-black/40" onClick={() => ui({ maximized: false })} />}
       <section
         aria-label={title}
-        className={`flex flex-col overflow-hidden bg-surface shadow-2xl ring-1 ring-divider ${frame}`}
+        className={`flex flex-col overflow-hidden bg-surface shadow-[0_16px_48px_-12px_rgba(0,0,0,.4)] ring-1 ring-black/5 ${frame}`}
         onKeyDown={(e) => {
           if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) {
             e.preventDefault()
@@ -247,11 +247,11 @@ export function ComposeWindow({ w }: { w: ComposeState }) {
         {w.attachments.length > 0 && (
           <ul aria-label="Attachments" className="mx-4 mb-2 flex max-h-28 shrink-0 flex-col gap-1 overflow-y-auto">
             {w.attachments.map((a) => (
-              <li key={a.key} className="flex h-8 items-center gap-2 rounded bg-surface-3 pl-3 pr-1 text-sm">
+              <li key={a.key} className="flex h-9 items-center gap-2 rounded-lg border border-divider bg-surface-3 pl-3 pr-1 text-sm">
                 {a.status === 'uploading' && <Loader2 className="size-4 animate-spin text-primary" aria-label="Uploading" />}
                 <span className="truncate font-medium text-primary">{a.filename}</span>
                 <span className="text-xs text-fg-muted">({fileSize(a.size)})</span>
-                <IconButton label={`Remove ${a.filename}`} className="ml-auto size-7" onClick={() => edit({ attachments: w.attachments.filter((x) => x.key !== a.key) })}>
+                <IconButton label={`Remove ${a.filename}`} className="ml-auto size-7 pointer-coarse:size-10" onClick={() => edit({ attachments: w.attachments.filter((x) => x.key !== a.key) })}>
                   <X className="size-4" />
                 </IconButton>
               </li>
@@ -259,8 +259,8 @@ export function ComposeWindow({ w }: { w: ComposeState }) {
           </ul>
         )}
 
-        <div className="flex h-14 shrink-0 items-center gap-1 px-4">
-          <Button onClick={() => void send()} disabled={sending} className="px-6">
+        <div className="flex h-14 shrink-0 items-center gap-1 border-t border-divider px-3">
+          <Button onClick={() => void send()} disabled={sending} className="px-5">
             Send
           </Button>
           <IconButton label="Attach files" onClick={() => fileInput.current?.click()}>

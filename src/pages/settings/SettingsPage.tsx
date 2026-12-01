@@ -1,3 +1,4 @@
+import { Contact, type LucideIcon, Shield, SlidersHorizontal, Tag, UserRound } from 'lucide-react'
 import { NavLink, Navigate, useParams } from 'react-router-dom'
 import { AccountTab } from './AccountTab'
 import { ContactsTab } from './ContactsTab'
@@ -5,47 +6,66 @@ import { GeneralTab } from './GeneralTab'
 import { LabelsTab } from './LabelsTab'
 import { SecurityTab } from './SecurityTab'
 
-const TABS = [
-  { id: 'general', label: 'General', Component: GeneralTab },
-  { id: 'labels', label: 'Labels', Component: LabelsTab },
-  { id: 'contacts', label: 'Contacts', Component: ContactsTab },
-  { id: 'account', label: 'Account', Component: AccountTab },
-  { id: 'security', label: 'Security', Component: SecurityTab },
+const TABS: { id: string; label: string; hint: string; icon: LucideIcon; Component: () => JSX.Element }[] = [
+  { id: 'general', label: 'General', hint: 'Theme, density, time zone, signature', icon: SlidersHorizontal, Component: GeneralTab },
+  { id: 'labels', label: 'Labels', hint: 'Create, rename and remove labels', icon: Tag, Component: LabelsTab },
+  { id: 'contacts', label: 'Contacts', hint: 'People you email', icon: Contact, Component: ContactsTab },
+  { id: 'account', label: 'Account', hint: 'Name, recovery email, delete account', icon: UserRound, Component: AccountTab },
+  { id: 'security', label: 'Security', hint: 'Password, devices, sign-in activity', icon: Shield, Component: SecurityTab },
 ]
 
+/** Settings, Outlook-style: section list on the left, the section's cards on the right. */
 export default function SettingsPage() {
   const { tab } = useParams()
   const current = TABS.find((t) => t.id === tab)
   if (!current) return <Navigate to="/settings/general" replace />
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
-      <h1 className="px-6 pt-5 text-[22px] text-fg">Settings</h1>
-      <nav aria-label="Settings sections" className="flex shrink-0 gap-1 overflow-x-auto border-b border-divider px-4">
-        {TABS.map((t) => (
-          <NavLink
-            key={t.id}
-            to={`/settings/${t.id}`}
-            className={({ isActive }) =>
-              `relative whitespace-nowrap px-4 py-3 text-sm font-medium ${isActive ? 'text-primary after:absolute after:inset-x-2 after:bottom-0 after:h-[3px] after:rounded-t-full after:bg-primary' : 'text-fg-muted hover:bg-hover'}`
-            }
-          >
-            {t.label}
-          </NavLink>
-        ))}
-      </nav>
-      <div className="min-h-0 flex-1 overflow-y-auto">
-        <current.Component />
+    <div className="flex min-h-0 flex-1 flex-col md:flex-row">
+      <aside className="shrink-0 border-divider md:w-64 md:border-r md:bg-surface-3/60">
+        <h1 className="px-5 pb-2 pt-4 text-lg font-semibold text-fg">Settings</h1>
+        <nav aria-label="Settings sections" className="flex gap-1 overflow-x-auto px-3 pb-2 md:flex-col md:overflow-visible">
+          {TABS.map(({ id, label, hint, icon: Icon }) => (
+            <NavLink
+              key={id}
+              to={`/settings/${id}`}
+              className={({ isActive }) =>
+                `flex shrink-0 items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors md:py-2.5 ${
+                  isActive ? 'bg-primary-container font-semibold text-fg' : 'text-fg hover:bg-hover'
+                }`
+              }
+            >
+              {({ isActive }) => (
+                <>
+                  <Icon className={`size-[18px] shrink-0 ${isActive ? 'text-primary' : 'text-fg-muted'}`} aria-hidden />
+                  <span className="min-w-0">
+                    <span className="block">{label}</span>
+                    <span className="hidden truncate text-xs font-normal text-fg-muted md:block">{hint}</span>
+                  </span>
+                </>
+              )}
+            </NavLink>
+          ))}
+        </nav>
+      </aside>
+      <div className="min-h-0 flex-1 overflow-y-auto bg-surface-3/40">
+        <div className="mx-auto max-w-3xl px-4 pb-24 pt-5 sm:px-6">
+          <h2 className="text-xl font-semibold text-fg">{current.label}</h2>
+          <p className="mb-5 mt-1 text-sm text-fg-muted">{current.hint}</p>
+          <div className="flex flex-col gap-3">
+            <current.Component />
+          </div>
+        </div>
       </div>
     </div>
   )
 }
 
-/** Label-left / control-right row used by every settings tab (Gmail settings layout). */
+/** One setting as a card: title on the left (top on phones), control on the right. */
 export function SettingRow({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div className="grid gap-2 border-b border-divider px-6 py-5 md:grid-cols-[220px_1fr] md:gap-6">
-      <div className="text-sm font-medium text-fg">{label}</div>
+    <section className="grid gap-3 rounded-xl border border-divider bg-surface p-5 md:grid-cols-[180px_1fr] md:gap-6">
+      <h3 className="text-sm font-semibold text-fg">{label}</h3>
       <div className="min-w-0 text-sm text-fg">{children}</div>
-    </div>
+    </section>
   )
 }

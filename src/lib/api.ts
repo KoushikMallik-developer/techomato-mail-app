@@ -29,7 +29,7 @@ export const setSessionExpiredHandler = (fn: () => void) => {
   onSessionExpired = fn
 }
 
-const NO_REFRESH = ['/auth/login', '/auth/refresh', '/auth/register', '/auth/logout']
+const NO_REFRESH = ['/auth/login', '/auth/refresh', '/auth/logout']
 
 api.interceptors.request.use((config) => {
   if (csrfToken && config.method && !['get', 'head', 'options'].includes(config.method)) {

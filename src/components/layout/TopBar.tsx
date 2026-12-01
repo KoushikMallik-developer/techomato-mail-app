@@ -1,8 +1,8 @@
-import { CircleHelp, Menu, Search, Settings } from 'lucide-react'
+import { CircleHelp, Menu, Settings } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { IconButton } from '@/components/ui/Button'
 import { Logo } from '@/components/ui/Logo'
 import { AccountMenu } from './AccountMenu'
+import { SearchBox } from './SearchBox'
 
 interface Props {
   menuExpanded: boolean
@@ -11,39 +11,31 @@ interface Props {
   onSearch: (q: string) => void
 }
 
+const shellButton =
+  'inline-flex size-10 shrink-0 items-center justify-center rounded-lg text-on-shell-muted transition-colors hover:bg-shell-field-hover hover:text-on-shell'
+
+/** Ink app bar: menu and brand, a wide search field, then help, settings and the account. */
 export function TopBar({ menuExpanded, onMenu, onQuickSettings, onSearch }: Props) {
   return (
-    <header className="flex h-16 shrink-0 items-center gap-2 px-2 sm:px-4">
-      <div className="flex shrink-0 items-center gap-1 md:w-[232px]">
-        <IconButton label="Main menu" aria-expanded={menuExpanded} onClick={onMenu} className="size-12">
-          <Menu className="size-6" />
-        </IconButton>
-        <Link to="/mail/inbox" aria-label="TMail inbox" className="hidden px-1 sm:block">
-          <Logo />
+    <header className="flex h-14 shrink-0 items-center gap-2 bg-shell px-2 text-on-shell sm:px-3 dark:border-b dark:border-divider">
+      <div className="flex shrink-0 items-center gap-1 md:w-[244px]">
+        <button type="button" aria-label="Main menu" title="Main menu" aria-expanded={menuExpanded} onClick={onMenu} className={shellButton}>
+          <Menu className="size-5" />
+        </button>
+        <Link to="/mail/inbox" aria-label="TMail inbox" className="hidden rounded-lg px-1.5 py-1 sm:block">
+          <Logo tone="shell" />
         </Link>
       </div>
 
-      <form
-        role="search"
-        className="flex h-12 min-w-0 max-w-[720px] flex-1 items-center rounded-full bg-surface-2 px-1 focus-within:bg-surface focus-within:shadow-md"
-        onSubmit={(e) => {
-          e.preventDefault()
-          onSearch(String(new FormData(e.currentTarget).get('q') ?? ''))
-        }}
-      >
-        <IconButton label="Search" type="submit">
-          <Search className="size-5" />
-        </IconButton>
-        <input type="search" name="q" aria-label="Search mail" placeholder="Search mail" className="h-full min-w-0 flex-1 bg-transparent px-2 pr-4 text-base text-fg outline-none placeholder:text-fg-muted" />
-      </form>
+      <SearchBox onSearch={onSearch} />
 
-      <div className="ml-auto flex shrink-0 items-center">
-        <a href="https://techomato.com" target="_blank" rel="noreferrer" aria-label="Support" className="hidden size-10 items-center justify-center rounded-full text-fg-muted hover:bg-hover md:inline-flex">
+      <div className="ml-auto flex shrink-0 items-center gap-0.5">
+        <a href="https://techomato.com" target="_blank" rel="noreferrer" aria-label="Support" title="Support" className={`${shellButton} max-md:hidden`}>
           <CircleHelp className="size-5" />
         </a>
-        <IconButton label="Settings" onClick={onQuickSettings} className="hidden sm:inline-flex">
+        <button type="button" aria-label="Settings" title="Settings" onClick={onQuickSettings} className={`${shellButton} max-sm:hidden`}>
           <Settings className="size-5" />
-        </IconButton>
+        </button>
         <AccountMenu />
       </div>
     </header>

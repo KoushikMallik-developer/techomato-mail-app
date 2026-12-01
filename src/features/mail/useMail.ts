@@ -21,13 +21,16 @@ export function useMessageActions(folder: CurrentFolder, folders: Folder[]) {
   const [flags] = useSetFlagsMutation()
   const target = (role: FolderRole) => byRole(folders, role)?.name
 
-  const moveTo = async (uids: number[], role: FolderRole, what: string) => {
-    const to = target(role)
-    if (!to || !uids.length) return false
+  const moveToFolder = async (uids: number[], to: string, what: string) => {
+    if (!uids.length || to === folder.name) return false
     const r = await move({ folder: folder.name, uids, to })
     if ('error' in r) return false
     dispatch(showToast(done(uids.length, what)))
     return true
+  }
+  const moveTo = (uids: number[], role: FolderRole, what: string) => {
+    const to = target(role)
+    return to ? moveToFolder(uids, to, what) : Promise.resolve(false)
   }
 
   return {
@@ -38,6 +41,8 @@ export function useMessageActions(folder: CurrentFolder, folders: Folder[]) {
     archive: (uids: number[]) => moveTo(uids, 'archive', 'archived'),
     spam: (uids: number[]) => moveTo(uids, 'junk', 'marked as spam'),
     moveToInbox: (uids: number[]) => moveTo(uids, 'inbox', 'moved to Inbox'),
+    /** Any folder or label, for the "Move to" menu. */
+    moveToFolder: (uids: number[], to: string, label: string) => moveToFolder(uids, to, `moved to ${label}`),
     remove: async (uids: number[]) => {
       if (!uids.length) return false
       const r = await del({ folder: folder.name, uids })
