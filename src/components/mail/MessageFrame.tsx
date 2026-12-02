@@ -5,8 +5,9 @@ import { useAppSelector } from '@/app/store'
 // Quoted history as Gmail, Outlook, Yahoo, Thunderbird and TMail itself mark it.
 const QUOTES = '.gmail_quote, .tmail-quote, .yahoo_quoted, .moz-cite-prefix, .moz-cite-prefix ~ blockquote, #appendonsend ~ *, #divRplyFwdMsg, #divRplyFwdMsg ~ *'
 const MIN_ZOOM = 0.5 // below this, wide mail scrolls sideways instead of shrinking further
-// Mail that sets any colour of its own is designed for white paper; anything else may follow the app's theme.
-const COLOURED = /(color|background|bgcolor)\s*[:=]/i
+// Mail with a background of its own (not white) is designed for white paper; anything else follows the app's theme.
+const BACKGROUND = /(background[\w-]*|bgcolor)\s*[:=]/i
+const WHITE_BACKGROUND = /(background[\w-]*|bgcolor)\s*[:=]\s*["']?\s*(#fff(?:fff)?|white|transparent|none|rgba?\(\s*255\s*,\s*255\s*,\s*255\s*(?:,\s*1\s*)?\))/gi
 
 /**
  * Renders message HTML (already sanitised by the API) in a sandboxed iframe:
@@ -14,7 +15,8 @@ const COLOURED = /(color|background|bgcolor)\s*[:=]/i
  * - allow-same-origin only so this component can measure, fit and trim it (safe without scripts);
  * - its own CSP blocks every network request, and remote images until the user opts in.
  * Like Gmail and Outlook, mail wider than the pane is shrunk to fit, and quoted history is folded behind "•••".
- * In dark mode, plain mail takes the app's colours; designed mail keeps its white paper, padded as a card.
+ * In dark mode, mail without a background of its own takes the app's colours (its text colours are overridden);
+ * designed mail keeps its white paper, padded as a card.
  */
 export function MessageFrame({ html, showImages }: { html: string; showImages: boolean }) {
   const ref = useRef<HTMLIFrameElement>(null)
@@ -23,7 +25,7 @@ export function MessageFrame({ html, showImages }: { html: string; showImages: b
   const [showQuoted, setShowQuoted] = useState(false)
   const theme = useAppSelector((s) => s.auth.user?.profile.theme)
   const dark = theme === 'dark' || (theme === 'system' && !!window.matchMedia?.('(prefers-color-scheme: dark)').matches)
-  const themed = dark && !COLOURED.test(html) // dark text-on-surface instead of white paper
+  const themed = dark && !BACKGROUND.test(html.replace(WHITE_BACKGROUND, '')) // the app's surface instead of white paper
   const srcDoc = useMemo(
     () =>
       `<!doctype html><html><head><meta charset="utf-8">` +
@@ -32,7 +34,7 @@ export function MessageFrame({ html, showImages }: { html: string; showImages: b
       `body{font:14px/1.5 Roboto,Arial,sans-serif;overflow-wrap:anywhere;padding:${dark && !themed ? '16px' : '1px 0'}}img{max-width:100%}` +
       `pre{white-space:pre-wrap}blockquote{margin:0 0 0 .8ex;border-left:1px solid #ccc;padding-left:1ex}` +
       // Themed: colours are copied from the app's tokens on load; color-scheme keeps the frame transparent.
-      (themed ? `html{color-scheme:dark}html,body{background:transparent;color:var(--fg)}a{color:var(--primary)}blockquote{border-color:var(--divider)}` : '') +
+      (themed ? `html{color-scheme:dark}html,body{background:transparent;color:var(--fg)}body *{color:inherit!important;background-color:transparent!important}a{color:var(--primary)!important}blockquote{border-color:var(--divider)!important}` : '') +
       `html:not(.show-quoted) [data-tmail-quote]{display:none!important}</style>` +
       `</head><body>${html}</body></html>`,
     [html, showImages, dark, themed],
