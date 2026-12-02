@@ -16,7 +16,8 @@ const WHITE_BACKGROUND = /(background[\w-]*|bgcolor)\s*[:=]\s*["']?\s*(#fff(?:ff
  * - its own CSP blocks every network request, and remote images until the user opts in.
  * Like Gmail and Outlook, mail wider than the pane is shrunk to fit, and quoted history is folded behind "•••".
  * In dark mode, mail without a background of its own takes the app's colours (its text colours are overridden);
- * designed mail keeps its white paper, padded as a card.
+ * designed mail keeps its own look. shortcut: a message's own `prefers-color-scheme` styles follow the computer's
+ * theme, not the app's (browsers give an iframe no way to override that); revisit if users report mismatches.
  */
 export function MessageFrame({ html, showImages }: { html: string; showImages: boolean }) {
   const ref = useRef<HTMLIFrameElement>(null)
@@ -31,7 +32,7 @@ export function MessageFrame({ html, showImages }: { html: string; showImages: b
       `<!doctype html><html><head><meta charset="utf-8">` +
       `<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; font-src data:; img-src data:${showImages ? ' https: http:' : ''}">` +
       `<base target="_blank"><style>html,body{margin:0;background:#fff;color:#222}html{overflow-x:auto;overflow-y:hidden}` +
-      `body{font:14px/1.5 Roboto,Arial,sans-serif;overflow-wrap:anywhere;padding:${dark && !themed ? '16px' : '1px 0'}}img{max-width:100%}` +
+      `body{font:14px/1.5 Roboto,Arial,sans-serif;overflow-wrap:anywhere;display:flow-root}img{max-width:100%}` +
       `pre{white-space:pre-wrap}blockquote{margin:0 0 0 .8ex;border-left:1px solid #ccc;padding-left:1ex}` +
       // Themed: colours are copied from the app's tokens on load; color-scheme keeps the frame transparent.
       (themed ? `html{color-scheme:dark}html,body{background:transparent;color:var(--fg)}body *{color:inherit!important;background-color:transparent!important}a{color:var(--primary)!important}blockquote{border-color:var(--divider)!important}` : '') +
