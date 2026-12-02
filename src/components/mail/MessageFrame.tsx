@@ -7,7 +7,9 @@ const QUOTES = '.gmail_quote, .tmail-quote, .yahoo_quoted, .moz-cite-prefix, .mo
 const MIN_ZOOM = 0.5 // below this, wide mail scrolls sideways instead of shrinking further
 // Mail with a background of its own (not white) is designed for white paper; anything else follows the app's theme.
 const BACKGROUND = /(background[\w-]*|bgcolor)\s*[:=]/i
-const WHITE_BACKGROUND = /(background[\w-]*|bgcolor)\s*[:=]\s*["']?\s*(#fff(?:fff)?|white|transparent|none|rgba?\(\s*255\s*,\s*255\s*,\s*255\s*(?:,\s*1\s*)?\))/gi
+// A near-black canvas (a mail that is dark by design) is recoloured to the app's surface in dark mode.
+const DARK_CANVAS = 0.12
+const WHITE_BACKGROUND = /(background[\w-]*|bgcolor)\s*[:=]\s*["']?\s*(#fff(?:fff)?\b|white\b|transparent\b|none\b|rgba?\(\s*255\s*,\s*255\s*,\s*255\s*(?:,\s*1\s*)?\))/gi
 
 /**
  * Renders message HTML (already sanitised by the API) in a sandboxed iframe:
@@ -19,11 +21,21 @@ const WHITE_BACKGROUND = /(background[\w-]*|bgcolor)\s*[:=]\s*["']?\s*(#fff(?:ff
  * designed mail keeps its own look. shortcut: a message's own `prefers-color-scheme` styles follow the computer's
  * theme, not the app's (browsers give an iframe no way to override that); revisit if users report mismatches.
  */
+/** The colour the mail paints at its top-left corner, as [r, g, b], or null when it paints none. */
+function canvasColour(doc: Document): number[] | null {
+  for (let el = doc.elementFromPoint(2, 2); el; el = el.parentElement) {
+    const c = getComputedStyle(el).backgroundColor.match(/[\d.]+/g)?.map(Number)
+    if (c && (c.length < 4 || c[3] > 0)) return c
+  }
+  return null
+}
+
 export function MessageFrame({ html, showImages }: { html: string; showImages: boolean }) {
   const ref = useRef<HTMLIFrameElement>(null)
   const [height, setHeight] = useState(160)
   const [trimmed, setTrimmed] = useState(false) // there is quoted history to show
   const [showQuoted, setShowQuoted] = useState(false)
+  const [blended, setBlended] = useState(false) // a dark-by-design mail recoloured to the app's surface
   const theme = useAppSelector((s) => s.auth.user?.profile.theme)
   const dark = theme === 'dark' || (theme === 'system' && !!window.matchMedia?.('(prefers-color-scheme: dark)').matches)
   const themed = dark && !BACKGROUND.test(html.replace(WHITE_BACKGROUND, '')) // the app's surface instead of white paper
@@ -47,6 +59,16 @@ export function MessageFrame({ html, showImages }: { html: string; showImages: b
     if (!doc) return
     const app = getComputedStyle(document.documentElement)
     for (const k of ['fg', 'primary', 'divider']) doc.documentElement.style.setProperty(`--${k}`, app.getPropertyValue(`--color-${k}`))
+    // Dark mail in the dark app: swap its near-black canvas for the app's surface so it doesn't read as a black slab.
+    setBlended(false)
+    const canvas = dark && !themed ? canvasColour(doc) : null
+    if (canvas && (0.2126 * canvas[0] + 0.7152 * canvas[1] + 0.0722 * canvas[2]) / 255 < DARK_CANVAS) {
+      const surface = app.getPropertyValue('--color-surface')
+      const same = (el: Element) => getComputedStyle(el).backgroundColor.replace(/\s/g, '') === `rgb(${canvas.slice(0, 3).join(',')})`
+      doc.querySelectorAll<HTMLElement>('body *').forEach((el) => same(el) && el.style.setProperty('background-color', surface, 'important'))
+      doc.documentElement.style.background = doc.body.style.background = surface
+      setBlended(true)
+    }
     // Fold quoted history, but never a forward (that is the message) or the whole body.
     const quotes = [...doc.querySelectorAll<HTMLElement>(QUOTES)].filter((q) => !/Forwarded message|Original Message/i.test(q.textContent ?? ''))
     quotes.forEach((q) => q.setAttribute('data-tmail-quote', ''))
@@ -71,7 +93,7 @@ export function MessageFrame({ html, showImages }: { html: string; showImages: b
       observer.current.observe(doc.body)
       if (ref.current) observer.current.observe(ref.current)
     }
-  }, [])
+  }, [dark, themed])
   useEffect(() => () => observer.current?.disconnect(), [])
 
   const toggleQuoted = () => {
@@ -90,7 +112,7 @@ export function MessageFrame({ html, showImages }: { html: string; showImages: b
         srcDoc={srcDoc}
         onLoad={onLoad}
         style={{ height }}
-        className={`block w-full rounded-lg border-0 ${themed ? 'bg-transparent' : 'bg-white'}`}
+        className={`block w-full rounded-lg border-0 ${themed || blended ? 'bg-transparent' : 'bg-white'}`}
       />
       {trimmed && (
         <button
