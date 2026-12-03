@@ -14,7 +14,8 @@ import { SettingRow } from './SettingsPage'
 const TIMEZONES: string[] = (Intl as { supportedValuesOf?: (k: string) => string[] }).supportedValuesOf?.('timeZone') ?? ['UTC']
 // shortcut: English only until the UI is translated; add entries here when a locale ships.
 const LANGUAGES = [{ value: 'en', label: 'English' }]
-
+// Signatures travel inside sent mail, so their logos load from the public address, not whichever one this tab is open on.
+const LOGO_ORIGIN = 'https://email.techomato.com'
 
 /** A miniature of the app in a theme, for the theme picker. */
 function ThemeSwatch({ theme }: { theme: 'system' | 'light' | 'dark' }) {
@@ -80,7 +81,7 @@ function SignatureTemplate({ onUse }: { onUse: (html: string) => void }) {
         {field('company', 'Company')}
         {field('location', 'Location')}
       </div>
-      <Button variant="tonal" className="mt-4" disabled={!f.name.trim()} onClick={() => onUse(buildSignature(style, f, window.location.origin))}>
+      <Button variant="tonal" className="mt-4" disabled={!f.name.trim()} onClick={() => onUse(buildSignature(style, f, LOGO_ORIGIN))}>
         Use this signature
       </Button>
     </details>
