@@ -11,6 +11,9 @@ const BACKGROUND = /(background[\w-]*|bgcolor)\s*[:=]/i
 const DARK_CANVAS = 0.12
 const WHITE_BACKGROUND = /(background[\w-]*|bgcolor)\s*[:=]\s*["']?\s*(#fff(?:fff)?\b|white\b|transparent\b|none\b|rgba?\(\s*255\s*,\s*255\s*,\s*255\s*(?:,\s*1\s*)?\))/gi
 
+// Mail already in mailboxes may load our signature logo from a retired address of ours; mail is never rewritten, only its display.
+const OUR_LOGO = /https:\/\/[\w-]+\.techomato\.com(?=\/email\/techomato-logo\.png)/g
+
 /**
  * Renders message HTML (already sanitised by the API) in a sandboxed iframe:
  * - no allow-scripts → nothing in the message can run, even if sanitising missed something;
@@ -49,7 +52,7 @@ export function MessageFrame({ html, showImages }: { html: string; showImages: b
       // Themed: colours are copied from the app's tokens on load; color-scheme keeps the frame transparent.
       (themed ? `html{color-scheme:dark}html,body{background:transparent;color:var(--fg)}body *{color:inherit!important;background-color:transparent!important}a{color:var(--primary)!important}blockquote{border-color:var(--divider)!important}` : '') +
       `html:not(.show-quoted) [data-email-quote]{display:none!important}</style>` +
-      `</head><body>${html}</body></html>`,
+      `</head><body>${html.replace(OUR_LOGO, 'https://email.techomato.com')}</body></html>`,
     [html, showImages, dark, themed],
   )
 
