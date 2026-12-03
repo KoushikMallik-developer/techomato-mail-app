@@ -17,7 +17,7 @@ People read and write mail on phones and desktops equally; both must feel first-
 
 ## Product Purpose
 
-TMail ("Techomato Mail") is the webmail client for Techomato's own self-hosted mail server. It lets people read, search, organise and send mail at `tmail.techomato.com` without installing anything, and lets admins create accounts and run abuse controls from the same app. It is for Techomato employees only. Success: people choose TMail over Thunderbird/phone mail apps for their `@techomato.com` mailbox.
+Techomato Email is the webmail client for Techomato's own self-hosted mail server. It lets people read, search, organise and send mail at `email.techomato.com` without installing anything, and lets admins create accounts and run abuse controls from the same app. It is for Techomato employees only. Success: people choose Techomato Email over Thunderbird/phone mail apps for their `@techomato.com` mailbox.
 
 ## Positioning
 
@@ -25,7 +25,7 @@ A full webmail client on Techomato's own infrastructure: mail stays on Techomato
 
 ## Operating Context
 
-- Mail lives in the server's IMAP folders (Inbox, Drafts, Sent, Junk, Trash, Archive, user labels); TMail reads it live and updates via IMAP IDLE over a WebSocket.
+- Mail lives in the server's IMAP folders (Inbox, Drafts, Sent, Junk, Trash, Archive, user labels); Techomato Email reads it live and updates via IMAP IDLE over a WebSocket.
 - Sending goes through the existing Postfix 587 with an undo-send window; outgoing mail is per-user rate limited (50 recipients/day by default).
 - The same mailbox is often open in Thunderbird or a phone app at the same time.
 - Admins (admin / super admin roles) use the Admin console to create and manage users, and for the audit log and abuse view.
@@ -39,7 +39,7 @@ A full webmail client on Techomato's own infrastructure: mail stays on Techomato
 
 ## Brand Commitments
 
-None fixed: the name "TMail" / "Techomato Mail" stays; logo and visual identity may be redesigned.
+None fixed: the name "Techomato Email" stays; logo and visual identity may be redesigned.
 
 ## Evidence on Hand
 

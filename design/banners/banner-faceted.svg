@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300" fill="none">
-  <!-- TMail brand motif: an ink panel, a tomato glow, and a stack of envelopes arriving along a dashed route. -->
+  <!-- Techomato Email brand motif: an ink panel, a tomato glow, and a stack of envelopes arriving along a dashed route. -->
   <defs>
     <radialGradient id="glow" cx="78%" cy="18%" r="70%">
       <stop offset="0" stop-color="#c93d24" stop-opacity=".55" />

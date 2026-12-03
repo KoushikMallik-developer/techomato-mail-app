@@ -16,7 +16,7 @@ const DOCS = {
     title: 'Privacy Policy',
     sections: [
       ['What we store', 'Your profile, recovery email, sign-in history (IP address and device) and the email in your mailbox.'],
-      ['How we use it', 'To run TMail, keep your account secure and prevent abuse. We do not sell your data or read your mail for advertising.'],
+      ['How we use it', 'To run Techomato Email, keep your account secure and prevent abuse. We do not sell your data or read your mail for advertising.'],
       ['Retention', 'Deleted accounts are disabled immediately; mailbox data is removed after the retention period.'],
       ['Contact', 'Questions about your data: privacy@techomato.com.'],
     ],
@@ -29,7 +29,7 @@ export default function LegalPage({ doc }: { doc: keyof typeof DOCS }) {
     <div className="min-h-full bg-bg">
       <header className="bg-shell">
         <div className="mx-auto flex h-14 max-w-3xl items-center justify-between px-4 sm:px-6">
-          <Link to="/" aria-label="TMail home">
+          <Link to="/" aria-label="Techomato Email home">
             <Logo tone="shell" />
           </Link>
           <nav className="flex gap-1 text-sm">

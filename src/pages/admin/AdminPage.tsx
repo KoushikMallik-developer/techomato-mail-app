@@ -35,7 +35,7 @@ import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 const TABS: { id: string; label: string; hint: string; icon: LucideIcon }[] = [
   { id: 'overview', label: 'Overview', hint: 'Accounts, sessions and mail flow at a glance.', icon: LayoutDashboard },
   { id: 'users', label: 'Users', hint: 'Create accounts for employees, or find one to suspend, limit or inspect.', icon: Users2 },
-  { id: 'announce', label: 'Launch email', hint: 'Send the TMail launch announcement, signed by you, to chosen addresses.', icon: Megaphone },
+  { id: 'announce', label: 'Launch email', hint: 'Send the Techomato Email launch announcement, signed by you, to chosen addresses.', icon: Megaphone },
   { id: 'audit', label: 'Audit log', hint: 'Every sign-in, admin action and account change.', icon: ScrollText },
   { id: 'abuse', label: 'Sending & abuse', hint: 'Top senders, failed sends and failed sign-ins.', icon: ShieldAlert },
 ]
@@ -68,7 +68,7 @@ export default function AdminPage() {
   return (
     <div className="flex h-full flex-col bg-bg">
       <header className="flex h-14 shrink-0 items-center gap-3 bg-shell px-4 text-on-shell dark:border-b dark:border-divider">
-        <Link to="/mail/inbox" aria-label="Back to TMail" className="flex items-center gap-2">
+        <Link to="/mail/inbox" aria-label="Back to Techomato Email" className="flex items-center gap-2">
           <Logo tone="shell" />
         </Link>
         <span className="flex items-center gap-1.5 rounded-md bg-shell-field px-2.5 py-1 text-sm font-semibold text-on-shell">
@@ -315,7 +315,7 @@ function NewUserDialog({ open, onClose }: { open: boolean; onClose: () => void }
       }
     >
       <p className="mb-5">
-        We'll email the recovery address that their TMail account is ready, with a link to verify it and create a password.
+        We'll email the recovery address that their Techomato Email account is ready, with a link to verify it and create a password.
       </p>
       <form id="new-user" noValidate onSubmit={submit} className="flex flex-col gap-4">
         <TextField label="Full name" autoComplete="off" autoFocus error={errors.full_name?.message} {...register('full_name')} />

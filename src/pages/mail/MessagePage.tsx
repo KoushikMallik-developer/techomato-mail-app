@@ -1,4 +1,4 @@
-import { Archive, ArrowLeft, Download, File, FileArchive, FileImage, FileSpreadsheet, FileText, FileVideo, Forward, ImageOff, Inbox, type LucideIcon, Mail, Paperclip, Reply, ReplyAll, ShieldAlert, Star, Trash2, X } from 'lucide-react'
+import { Archive, ArrowLeft, Download, File, FileArchive, FileCode, FileImage, FileSpreadsheet, FileText, FileVideo, Forward, ImageOff, Inbox, type LucideIcon, Mail, Paperclip, Reply, ReplyAll, ShieldAlert, Star, Trash2, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { useAppDispatch, useAppSelector } from '@/app/store'
@@ -10,7 +10,7 @@ import { openCompose } from '@/features/compose/composeSlice'
 import { draftInit, replyInit, type ReplyMode } from '@/features/compose/quote'
 import type { CurrentFolder } from '@/features/mail/folders'
 import { displayName, fileSize, fullDate } from '@/features/mail/format'
-import { type Address, attachmentUrl, type Folder, useMessageQuery } from '@/features/mail/mailApi'
+import { type Address, attachmentUrl, type Folder, sourceUrl, useMessageQuery } from '@/features/mail/mailApi'
 import { useCurrentFolder, useMessageActions } from '@/features/mail/useMail'
 import { CenteredMessage, Spinner } from './MailboxPage'
 import { useDocumentTitle } from '@/hooks/useDocumentTitle'
@@ -57,6 +57,9 @@ function Reader({ folder, folders, uid }: { folder: CurrentFolder; folders: Fold
 
   const me = user?.email.toLowerCase() ?? ''
   const respond = (mode: ReplyMode) => m && user && dispatch(openCompose(replyInit(m, mode, me, user.profile.timezone, user.profile.signature_html)))
+  // Mail from our own domain shows its images at once. shortcut: trusts the From header, so never in Spam, where forged senders land.
+  const domain = (e?: string) => e?.split('@')[1]?.toLowerCase()
+  const showImages = images || (folder.role !== 'junk' && !!me && domain(m?.from[0]?.email) === domain(me))
   const manyRecipients = !!m && [...m.to, ...m.cc].filter((a) => a.email.toLowerCase() !== me).length > 1
 
   const toolbar = (
@@ -84,6 +87,7 @@ function Reader({ folder, folders, uid }: { folder: CurrentFolder; folders: Fold
               back()
             }}
           />
+          <ToolButton label="Show original" icon={FileCode} onClick={() => window.open(sourceUrl(folder.name, uid), '_blank', 'noopener')} />
           <MoveMenu folders={folders} current={folder.name} onMove={(to, label) => void then((uids) => actions.moveToFolder(uids, to, label))()} />
         </>
       )}
@@ -140,7 +144,7 @@ function Reader({ folder, folders, uid }: { folder: CurrentFolder; folders: Fold
           </div>
 
           <div className="pt-4 sm:pl-[52px] xl:pl-0">
-            {m.has_remote_content && !images && (
+            {m.has_remote_content && !showImages && (
               <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border border-divider bg-surface-3 px-3.5 py-2.5 text-sm text-fg">
                 <ImageOff className="size-4 shrink-0 text-fg-muted" aria-hidden />
                 <span className="flex-1">Images in this message are hidden to protect your privacy.</span>
@@ -149,7 +153,7 @@ function Reader({ folder, folders, uid }: { folder: CurrentFolder; folders: Fold
                 </button>
               </div>
             )}
-            <MessageFrame html={m.html} showImages={images} />
+            <MessageFrame html={m.html} showImages={showImages} />
 
             {m.attachments.length > 0 && (
               <section className="mt-6 border-t border-divider pt-4" aria-label="Attachments">

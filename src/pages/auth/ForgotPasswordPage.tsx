@@ -31,7 +31,7 @@ export default function ForgotPasswordPage() {
   return (
     <AuthCard
       title="Account recovery"
-      subtitle={sent ? 'Check your recovery email' : 'Enter your TMail address or username to get a reset link'}
+      subtitle={sent ? 'Check your recovery email' : 'Enter your Techomato Email address or username to get a reset link'}
       loading={formState.isSubmitting}
     >
       {sent ? (

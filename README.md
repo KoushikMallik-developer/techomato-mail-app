@@ -1,4 +1,4 @@
-# TMail — web app
+# Techomato Email — web app
 
 Gmail-style webmail UI for Techomato. React 18 + TypeScript + Vite + Tailwind 4 + Redux Toolkit.
 Backend: [`techomato-mail-api`](../techomato-mail-api) — architecture and roadmap live in its `docs/`.
@@ -21,9 +21,9 @@ npm run dev          # http://localhost:5173 — /api is proxied to the API, so 
 ## Deploy (Vercel)
 
 1. Import this repo in Vercel (framework: Vite — `vercel.json` sets build, SPA rewrites and security headers).
-2. Environment variables (Production): `VITE_API_BASE_URL=https://api.tmail.techomato.com/api/v1`,
+2. Environment variables (Production): `VITE_API_BASE_URL=https://api.email.techomato.com/api/v1`,
    `VITE_MAIL_DOMAIN=techomato.com`.
-3. Domain: `tmail.techomato.com`. It must share the `techomato.com` site with the API so the API's
+3. Domain: `email.techomato.com`. It must share the `techomato.com` site with the API so the API's
    `SameSite=Lax` cookies are sent.
 4. CI (`.github/workflows/ci.yml`) runs typecheck, tests, build and `npm audit` on every push.
 5. If you edit the inline theme script in `index.html`, recompute its `sha256-…` in the CSP in `vercel.json`

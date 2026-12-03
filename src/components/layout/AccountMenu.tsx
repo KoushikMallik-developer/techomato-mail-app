@@ -19,7 +19,7 @@ export function AccountMenu() {
     <div ref={ref} className="relative">
       <button
         type="button"
-        aria-label={`TMail Account: ${name} (${user.email})`}
+        aria-label={`Techomato Email Account: ${name} (${user.email})`}
         aria-expanded={open}
         aria-haspopup="dialog"
         onClick={() => setOpen((o) => !o)}
@@ -35,7 +35,7 @@ export function AccountMenu() {
             shadow-menu animate-pop"
         >
           <div className="flex items-center justify-between border-b border-divider px-4 py-2.5 text-xs text-fg-muted">
-            <span className="font-semibold text-fg">Techomato Mail</span>
+            <span className="font-semibold text-fg">Techomato Email</span>
             <button type="button" onClick={() => dispatch(logout())} className="rounded-md px-2 py-1 font-semibold text-primary hover:bg-hover">
               Sign out
             </button>
@@ -46,7 +46,7 @@ export function AccountMenu() {
               <p className="truncate text-base font-semibold">{name}</p>
               <p className="truncate text-sm text-fg-muted">{user.email}</p>
               <Link to="/settings/account" onClick={close} className="mt-1 inline-block text-sm font-semibold text-primary hover:underline">
-                Manage your TMail Account
+                Manage your Techomato Email Account
               </Link>
             </div>
           </div>

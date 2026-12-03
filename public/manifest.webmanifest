@@ -1,6 +1,6 @@
 {
-  "name": "TMail",
-  "short_name": "TMail",
+  "name": "Techomato Email",
+  "short_name": "Techomato",
   "description": "Secure email by Techomato",
   "start_url": "/mail/inbox",
   "display": "standalone",

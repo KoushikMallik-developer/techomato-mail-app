@@ -85,7 +85,7 @@ export function AccountTab() {
 
   return (
     <>
-      <SettingRow label="Your TMail account">
+      <SettingRow label="Your Techomato Email account">
         <div className="flex items-center gap-4">
           <Avatar name={user.profile.display_name || user.full_name} className="size-16 text-3xl" />
           <div className="min-w-0">

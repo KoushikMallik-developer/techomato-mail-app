@@ -121,6 +121,8 @@ const axiosBaseQuery: BaseQueryFn<{ url: string; method?: AxiosRequestConfig['me
 export const attachmentUrl = (folder: string, uid: number, index: number) =>
   `${api.defaults.baseURL}/mail/messages/${uid}/attachments/${index}?folder=${encodeURIComponent(folder)}`
 
+export const sourceUrl = (folder: string, uid: number) => `${api.defaults.baseURL}/mail/messages/${uid}/source?folder=${encodeURIComponent(folder)}`
+
 export const mailApi = createApi({
   reducerPath: 'mailApi',
   baseQuery: axiosBaseQuery,

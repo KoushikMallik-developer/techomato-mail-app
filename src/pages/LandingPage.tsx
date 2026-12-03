@@ -83,15 +83,15 @@ const STORIES = [
   {
     icon: Radio,
     title: 'New mail appears as it arrives',
-    body: 'TMail keeps a live connection to your mailbox, so new mail shows up without refreshing, even when the same mailbox is open in Thunderbird or on your phone.',
+    body: 'Techomato Email keeps a live connection to your mailbox, so new mail shows up without refreshing, even when the same mailbox is open in Thunderbird or on your phone.',
     demo: <LiveDemo />,
   },
 ]
 
 const STEPS = [
   { icon: UserPlus, title: 'Your admin creates your account', body: `With your name, your @${DOMAIN} address and your personal email.` },
-  { icon: MailCheck, title: 'Check your personal email', body: '"Your TMail account is ready" arrives with a setup link. It works once, for 24 hours.' },
-  { icon: Lock, title: 'Verify and choose a password', body: 'Pick a strong password. Your mailbox is created, and you sign in to TMail.' },
+  { icon: MailCheck, title: 'Check your personal email', body: '"Your Techomato Email account is ready" arrives with a setup link. It works once, for 24 hours.' },
+  { icon: Lock, title: 'Verify and choose a password', body: 'Pick a strong password. Your mailbox is created, and you sign in to Techomato Email.' },
 ]
 
 const MORE = [
@@ -129,12 +129,12 @@ export default function LandingPage() {
             Your <span className="text-primary-inverse">@{DOMAIN}</span> inbox, built for the workday
           </h1>
           <p className="mx-auto mt-6 max-w-xl text-lg text-on-shell-muted">
-            TMail is Techomato's own webmail: a reading pane, real search, labels and undo send, running on Techomato's mail servers.
+            Techomato Email is Techomato's own webmail: a reading pane, real search, labels and undo send, running on Techomato's mail servers.
             Accounts are created by your admin.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <Link to="/login" className={primaryCta}>
-              Sign in to TMail <ArrowRight className="size-4" aria-hidden />
+              Sign in to Techomato Email <ArrowRight className="size-4" aria-hidden />
             </Link>
             <a href="#access" className="inline-flex h-11 items-center gap-2 rounded-lg bg-shell-field px-5 text-md font-semibold text-on-shell hover:bg-shell-field-hover">
               How do I get an account?
@@ -236,7 +236,7 @@ export default function LandingPage() {
               <p className="mt-2 text-on-shell-muted">Sign in with your @{DOMAIN} address.</p>
             </div>
             <Link to="/login" className={primaryCta}>
-              Sign in to TMail <ArrowRight className="size-4" aria-hidden />
+              Sign in to Techomato Email <ArrowRight className="size-4" aria-hidden />
             </Link>
           </div>
         </section>

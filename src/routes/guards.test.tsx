@@ -35,6 +35,6 @@ describe('route guards', () => {
   })
   it('shows a splash while the session is being restored', () => {
     app('unknown', '/mail/inbox')
-    expect(screen.getByRole('status', { name: 'Loading TMail' })).toBeInTheDocument()
+    expect(screen.getByRole('status', { name: 'Loading Techomato Email' })).toBeInTheDocument()
   })
 })

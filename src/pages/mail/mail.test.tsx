@@ -22,12 +22,13 @@ const msg = (uid: number, over: Partial<MessageSummary> = {}): MessageSummary =>
   date: '2026-11-30T10:00:00+00:00', size: 100, snippet: `Snippet ${uid}`, seen: true, flagged: false, answered: false,
   has_attachments: false, ...over,
 })
-const detail: MessageDetail = {
-  ...msg(61, { subject: 'Rich mail', seen: false }), folder: 'INBOX', bcc: [], reply_to: [], message_id: '<x@y>', references: '',
+let sender = 's61@example.org'
+const detail = (): MessageDetail => ({
+  ...msg(61, { subject: 'Rich mail', seen: false, from: [{ name: 'Sender', email: sender }] }), folder: 'INBOX', bcc: [], reply_to: [], message_id: '<x@y>', references: '',
   html: '<p>Hello <b>there</b></p><img src="https://tracker.example/p.gif">', has_remote_content: true,
   attachments: [{ index: 0, filename: 'report.pdf', content_type: 'application/pdf', size: 2048 }],
   to: [{ name: 'John Doe', email: 'john.doe@techomato.com' }],
-}
+})
 
 type Req = { url: string; method?: string; data?: Record<string, unknown>; params?: Record<string, unknown> }
 const request = () => api.request
@@ -35,6 +36,7 @@ let starred: Set<number>
 
 beforeEach(() => {
   starred = new Set()
+  sender = 's61@example.org'
   vi.spyOn(api, 'request').mockImplementation((async (cfg: Req) => {
     if (cfg.url === '/mail/folders') return { data: { folders } }
     if (cfg.url === '/mail/messages') {
@@ -42,7 +44,7 @@ beforeEach(() => {
       const uids = before ? [11, 10] : [61, 60]
       return { data: { messages: uids.map((u) => msg(u, { seen: u !== 61, flagged: starred.has(u) })), total: 61, offset: before ? 50 : 0, next_cursor: before ? null : 12 } }
     }
-    if (cfg.url === '/mail/messages/61') return { data: detail }
+    if (cfg.url === '/mail/messages/61') return { data: detail() }
     if (cfg.url === '/mail/search') return { data: { messages: [{ ...msg(61, { seen: false, subject: 'Unread hit' }), folder: 'INBOX' }], total: 1 } }
     if (cfg.url === '/mail/messages/flags' && cfg.data?.flagged !== undefined) {
       ;(cfg.data.uids as number[]).forEach((u) => (cfg.data!.flagged ? starred.add(u) : starred.delete(u)))
@@ -69,7 +71,7 @@ describe('mailbox list', () => {
   it('shows conversations newest first with unread styling and paging', async () => {
     renderMail('/mail/inbox')
     const list = await screen.findByRole('list', { name: 'Inbox conversations' })
-    expect(document.title).toBe('Inbox (2) – TMail')
+    expect(document.title).toBe('Inbox (2) – Techomato Email')
     const rows = within(list).getAllByRole('listitem')
     expect(rows).toHaveLength(2)
     expect(within(rows[0]).getByRole('button', { name: /^Unread, Sender 61, Subject 61/ })).toBeInTheDocument()
@@ -155,6 +157,23 @@ describe('reader', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Display images below' }))
     expect(frame.getAttribute('srcdoc')).toContain('img-src data: https: http:')
     expect(screen.queryByText(/Images in this message are hidden/)).not.toBeInTheDocument()
+  })
+
+  it('shows images at once for our own domain, but never in Spam', async () => {
+    sender = 'colleague@techomato.com'
+    const { unmount } = renderMail('/mail/inbox/61')
+    expect((await screen.findByTitle('Message body')).getAttribute('srcdoc')).toContain('img-src data: https: http:')
+    expect(screen.queryByRole('button', { name: 'Display images below' })).not.toBeInTheDocument()
+    unmount()
+    renderMail('/mail/spam/61')
+    expect((await screen.findByTitle('Message body')).getAttribute('srcdoc')).toContain('img-src data:">')
+  })
+
+  it('opens the raw source in a new tab', async () => {
+    const open = vi.spyOn(window, 'open').mockReturnValue(null)
+    renderMail('/mail/inbox/61')
+    await userEvent.click(await screen.findByRole('button', { name: 'Show original' }))
+    expect(open).toHaveBeenCalledWith(expect.stringContaining('/mail/messages/61/source?folder=INBOX'), '_blank', 'noopener')
   })
 
   it('lists attachments as downloads from the API', async () => {

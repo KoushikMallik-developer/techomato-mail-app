@@ -5,10 +5,10 @@ const f = { name: 'Ana <Lee>', title: 'Designer', company: 'Techomato', location
 
 describe('buildSignature', () => {
   it('escapes input, skips empty lines and points logos at the app origin', () => {
-    const html = buildSignature('techomato', f, 'https://tmail.techomato.com')
+    const html = buildSignature('techomato', f, 'https://email.techomato.com')
     expect(html).toContain('Ana &lt;Lee&gt;')
     expect(html).not.toContain('<Lee>')
-    expect(html).toContain('src="https://tmail.techomato.com/email/techomato-logo.png"')
+    expect(html).toContain('src="https://email.techomato.com/email/techomato-logo.png"')
     expect(html).not.toContain('font-size:13px') // empty location line left out
   })
 

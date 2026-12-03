@@ -2,7 +2,7 @@ import { MoreHorizontal } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useAppSelector } from '@/app/store'
 
-// Quoted history as Gmail, Outlook, Yahoo, Thunderbird and TMail itself mark it.
+// Quoted history as Gmail, Outlook, Yahoo, Thunderbird and Techomato Email itself mark it.
 const QUOTES = '.gmail_quote, .tmail-quote, .yahoo_quoted, .moz-cite-prefix, .moz-cite-prefix ~ blockquote, #appendonsend ~ *, #divRplyFwdMsg, #divRplyFwdMsg ~ *'
 const MIN_ZOOM = 0.5 // below this, wide mail scrolls sideways instead of shrinking further
 // Mail with a background of its own (not white) is designed for white paper; anything else follows the app's theme.

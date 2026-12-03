@@ -2,7 +2,7 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* TMail "Tomato & Ink": ink shell, white work panes, one tomato accent for actions, selection and unread.
+/* Techomato Email "Tomato & Ink": ink shell, white work panes, one tomato accent for actions, selection and unread.
    Tailwind's own theme: each --color-x becomes bg-x / text-x / border-x. `.dark` swaps the values below. */
 @theme {
   --font-sans: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;

@@ -111,7 +111,7 @@ export default function LoginPage() {
             <ChevronDown className="size-4 shrink-0" />
           </button>
         ) : (
-          'to continue to TMail'
+          'to continue to Techomato Email'
         )
       }
     >

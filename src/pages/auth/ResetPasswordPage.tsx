@@ -38,7 +38,7 @@ export default function ResetPasswordPage({ setup = false }: { setup?: boolean }
         subtitle={
           ok
             ? setup
-              ? 'Your password is set and your mailbox is being prepared. Sign in to start using TMail.'
+              ? 'Your password is set and your mailbox is being prepared. Sign in to start using Techomato Email.'
               : 'You were signed out everywhere. Sign in with your new password.'
             : setup
               ? 'This setup link is invalid, expired or already used. Ask your Techomato admin to send a new one.'
@@ -62,7 +62,7 @@ export default function ResetPasswordPage({ setup = false }: { setup?: boolean }
       title={setup ? 'Set up your account' : 'Change password'}
       subtitle={
         setup
-          ? 'Your TMail account is ready. Create a strong password to verify it and start using TMail.'
+          ? 'Your Techomato Email account is ready. Create a strong password to verify it and start using Techomato Email.'
           : "Create a strong password you don't use on other sites"
       }
       loading={formState.isSubmitting}

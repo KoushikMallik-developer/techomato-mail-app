@@ -11,5 +11,5 @@ h2{margin:0 0 4px;font-size:16px}p{margin:0 0 16px;font-size:12px;color:#69737e}
 </style><div class="wrap" id="sheet"></div><script>
 const opts=[['current','Current','Tile + envelope + T'],['tomato','B · final','Faceted tomato envelope'],];
 const src=k=>k==='current'?'/favicon.svg':'/design/logo/'+k+'.svg';
-let h='';for(const dark of [false,true])for(const [k,t,d] of opts){h+=`<div class="card ${dark?'dark':''}"><h2>${t}</h2><p>${d}</p><div class="row">${[128,64,32,16].map(s=>`<img src="${src(k)}" width="${s}" height="${s}">`).join('')}</div><div class="lock"><img src="${src(k)}" width="36">TMail</div><div class="tab" style="margin-top:14px"><img src="${src(k)}" width="16">Inbox (3) – TMail</div></div>`}
+let h='';for(const dark of [false,true])for(const [k,t,d] of opts){h+=`<div class="card ${dark?'dark':''}"><h2>${t}</h2><p>${d}</p><div class="row">${[128,64,32,16].map(s=>`<img src="${src(k)}" width="${s}" height="${s}">`).join('')}</div><div class="lock"><img src="${src(k)}" width="36">Techomato Email</div><div class="tab" style="margin-top:14px"><img src="${src(k)}" width="16">Inbox (3) – Techomato Email</div></div>`}
 document.getElementById('sheet').innerHTML=h;</script>

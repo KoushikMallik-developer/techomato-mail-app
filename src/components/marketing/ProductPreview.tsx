@@ -8,7 +8,7 @@ import { LogoMark } from '@/components/ui/Logo'
 // Illustrative content only: not real mail or real people.
 const ROWS = [
   { from: 'Priya Sharma', subject: 'Project kickoff notes', snippet: 'Sharing the agenda for Monday…', time: '9:41 AM', unread: true, star: true, clip: true },
-  { from: 'Techomato Team', subject: 'Welcome to TMail', snippet: 'Your new address is ready to use.', time: '8:02 AM', unread: true },
+  { from: 'Techomato Team', subject: 'Welcome to Techomato Email', snippet: 'Your new address is ready to use.', time: '8:02 AM', unread: true },
   { from: 'Arjun Das', subject: 'Re: Weekend plans', snippet: 'Sounds great, see you there!', time: 'Yesterday' },
   { from: 'Billing', subject: 'Your invoice for November', snippet: 'Thanks for your payment.', time: 'Yesterday', clip: true },
   { from: 'Meera Iyer', subject: 'Design review', snippet: 'Left a few comments on the…', time: 'Mon', star: true },
@@ -27,7 +27,7 @@ const LABELS = [
   { l: 'Clients', c: HUES.teal },
 ]
 
-/** A static, illustrative TMail window for the landing page, drawn after the real app shell. Its colours are fixed
+/** A static, illustrative Techomato Email window for the landing page, drawn after the real app shell. Its colours are fixed
  *  on purpose: it always shows the light theme, whatever theme the visitor uses. */
 export function ProductPreview() {
   return (
@@ -37,7 +37,7 @@ export function ProductPreview() {
         <div className="flex shrink-0 items-center gap-2 sm:w-[184px]">
           <Menu className="size-3.5 text-white/80" />
           <LogoMark className="size-5" />
-          <span className="text-xs font-semibold">TMail</span>
+          <span className="text-xs font-semibold">Techomato Email</span>
         </div>
         <span className="flex h-6 max-w-md flex-1 items-center gap-2 rounded-md bg-white/10 px-2 text-2xs text-white/60">
           <Search className="size-3" /> Search mail

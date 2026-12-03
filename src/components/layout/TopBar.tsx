@@ -22,7 +22,7 @@ export function TopBar({ menuExpanded, onMenu, onQuickSettings, onSearch }: Prop
         <button type="button" aria-label="Main menu" title="Main menu" aria-expanded={menuExpanded} onClick={onMenu} className={shellButton}>
           <Menu className="size-5" />
         </button>
-        <Link to="/mail/inbox" aria-label="TMail inbox" className="hidden rounded-lg px-1.5 py-1 sm:block">
+        <Link to="/mail/inbox" aria-label="Techomato Email inbox" className="hidden rounded-lg px-1.5 py-1 sm:block">
           <Logo tone="shell" />
         </Link>
       </div>

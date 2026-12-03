@@ -15,7 +15,7 @@
         { "key": "Strict-Transport-Security", "value": "max-age=63072000; includeSubDomains" },
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' 'sha256-lxY1/H3RuXYLMVxVjDJ+eX/nOtG5o6T3hbPDmt+IUZ0='; frame-src 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https:; connect-src 'self' https://api.tmail.techomato.com wss://api.tmail.techomato.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+          "value": "default-src 'self'; script-src 'self' 'sha256-lxY1/H3RuXYLMVxVjDJ+eX/nOtG5o6T3hbPDmt+IUZ0='; frame-src 'none'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https:; connect-src 'self' https://api.email.techomato.com wss://api.email.techomato.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
         }
       ]
     }

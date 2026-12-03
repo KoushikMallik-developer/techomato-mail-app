@@ -10,7 +10,7 @@ import axios, { AxiosError, type InternalAxiosRequestConfig } from 'axios'
 export const api = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL || '/api/v1',
   withCredentials: true,
-  headers: { 'X-Requested-With': 'TMail' },
+  headers: { 'X-Requested-With': 'Techomato Email' },
   timeout: 20000,
 })
 
@@ -67,7 +67,7 @@ api.interceptors.response.use(undefined, async (error: AxiosError<ApiErrorBody>)
 /** Human-readable message for any thrown value. */
 export function errorMessage(e: unknown, fallback = 'Something went wrong. Please try again.'): string {
   if (axios.isAxiosError<ApiErrorBody>(e)) {
-    if (!e.response) return "Can't reach TMail. Check your connection."
+    if (!e.response) return "Can't reach Techomato Email. Check your connection."
     const body = e.response.data?.error
     if (body?.details?.length) return body.details[0].message.replace(/^Value error, /, '')
     return body?.message ?? fallback

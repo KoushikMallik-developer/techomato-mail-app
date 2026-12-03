@@ -1,10 +1,10 @@
 # Design
 
-TMail's visual system, "Tomato & Ink". It is a full webmail client in the Gmail/Outlook tradition, with its own identity: an ink app bar, white work panes on a cool ground, and one tomato accent. Tokens live in `src/index.css`. Components use only the token names, so light and dark stay in sync.
+Techomato Email's visual system, "Tomato & Ink". It is a full webmail client in the Gmail/Outlook tradition, with its own identity: an ink app bar, white work panes on a cool ground, and one tomato accent. Tokens live in `src/index.css`. Components use only the token names, so light and dark stay in sync.
 
 ## Principles
 
-- **Familiar first.** The layout, navigation and controls follow Gmail and Outlook web, so habits from those apps carry over. TMail's identity comes from color, type, density and one signature move. It never changes how things work.
+- **Familiar first.** The layout, navigation and controls follow Gmail and Outlook web, so habits from those apps carry over. Techomato Email's identity comes from color, type, density and one signature move. It never changes how things work.
 - **Tomato means "act here" or "new".** It is used for primary actions (Compose, Send), the selected folder, unread markers and the focus ring. It is not decoration.
 - **Mail stays calm.** Read rows recede, unread rows stand forward, and there are no ornamental effects.
 
@@ -88,7 +88,7 @@ Category hues (`HUES` in `Avatar.tsx`): 8 mid-tone fills shared by avatars, labe
 ## Brand
 
 - **Logo:** a faceted tomato envelope: a rounded envelope in four tomato reds (`#9b2b16` flap, `#c93d24` body, `#da4b31`/`#b5351e` sides, `#ec6a50` front). Source: `public/favicon.svg`; `LogoMark` inlines the same drawing. No leaves or stem, no tile, no recolouring. Keep clear space of a quarter of its width; minimum size 16px.
-- **Name:** "TMail" in the product and in copy ("your TMail account"); "Techomato Mail" as the email sender name and in launch copy. Never "Techomato mail". **Tagline:** "Secure email by Techomato", used everywhere a one-liner is needed (meta, emails, footers, brand panel).
+- **Name:** "Techomato Email" in the product and in copy ("your Techomato Email account"); the same name is the email sender name and is used in launch copy. Never "Techomato mail". **Tagline:** "Secure email by Techomato", used everywhere a one-liner is needed (meta, emails, footers, brand panel).
 - **Help:** support@techomato.com.
 - **Assets:** `public/og.png` (1200×630 link preview), `public/email/header.png` (email header), `public/email/tmail-logo.png` (96px logo for email signatures), `public/apple-touch-icon.png` (180px home-screen icon), `public/icon-192.png` and `public/icon-512.png` (web app manifest). Their HTML sources live in `design/banners/`; re-export after changing the logo or tagline.
 
@@ -96,10 +96,10 @@ Category hues (`HUES` in `Avatar.tsx`): 8 mid-tone fills shared by avatars, labe
 
 System emails are built in the API (`app/mail/templates.py`) from one shared layout, so every email looks the same and new ones get the design for free.
 
-- **Layout:** cool ground (`#eceff2`), a 600px white card with 16px corners, the `header.png` banner, a tomato uppercase kicker, a 30px ink headline, 16px body text in `#4b5561`, then the signature. Under the card: "Need help? Write to support@techomato.com" and "TMail · Secure email by Techomato · tmail.techomato.com".
+- **Layout:** cool ground (`#eceff2`), a 600px white card with 16px corners, the `header.png` banner, a tomato uppercase kicker, a 30px ink headline, 16px body text in `#4b5561`, then the signature. Under the card: "Need help? Write to support@techomato.com" and "Techomato Email · Secure email by Techomato · email.techomato.com".
 - **Action:** when the email exists to get a click, one tomato button (14×28px padding, 10px corners) and, under it, the raw link to paste. Never two buttons.
-- **Signature:** TMail logo | 2px tomato rule | details, side by side. Letters a person sends (the launch email) carry their name, role and email, and set Reply-To to them. Automatic emails are signed "The TMail Team, Techomato".
-- **Sender:** always "Techomato Mail" <no-reply@techomato.com>.
+- **Signature:** Techomato Email logo | 2px tomato rule | details, side by side. Letters a person sends (the launch email) carry their name, role and email, and set Reply-To to them. Automatic emails are signed "The Techomato Email Team, Techomato".
+- **Sender:** always "Techomato Email" <no-reply@techomato.com>.
 - **Light and dark:** inline styles are the light design. Each palette colour maps to a dark replacement (`DARK` in the template code) that applies under `prefers-color-scheme: dark` and in Outlook.com. Use only those palette colours inline, or the email will not switch.
 - **Plain text:** every email has a plain-text twin with the same content and signature.
-- **Links and images** are built from `FRONTEND_URL` (`https://tmail.techomato.com` in production).
+- **Links and images** are built from `FRONTEND_URL` (`https://email.techomato.com` in production).

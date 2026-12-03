@@ -8,7 +8,7 @@ export interface SignatureFields {
 }
 
 export const SIGNATURE_STYLES: { id: SignatureStyle; label: string }[] = [
-  { id: 'tmail', label: 'TMail logo' },
+  { id: 'tmail', label: 'Techomato Email logo' },
   { id: 'techomato', label: 'Techomato logo' },
   { id: 'plain', label: 'No logo' },
 ]
@@ -29,7 +29,7 @@ export function buildSignature(style: SignatureStyle, f: SignatureFields, origin
     `<img src="${origin}/email/${file}" width="56" height="56" alt="${alt}" style="display:block;border:0;width:56px;height:56px;margin:0 auto">`
   const logo =
     style === 'tmail'
-      ? `${img('tmail-logo.png', 'TMail')}<div style="margin-top:4px;font-size:14px;font-weight:700;line-height:1.2;color:#1c2229">TMail</div>`
+      ? `${img('tmail-logo.png', 'Techomato Email')}<div style="margin-top:4px;font-size:14px;font-weight:700;line-height:1.2;color:#1c2229">Techomato Email</div>`
       : style === 'techomato'
         ? img('techomato-logo.png', 'Techomato')
         : ''

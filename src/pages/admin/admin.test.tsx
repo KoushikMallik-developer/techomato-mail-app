@@ -21,7 +21,7 @@ beforeEach(() => {
     if (cfg.url === '/admin/users/u3') return { data: ana }
     if (cfg.url === '/admin/users/u3/resend-setup') return { data: null }
     if (cfg.url === '/admin/announcements/launch/preview')
-      return { data: { subject: 'Techomato Mail is live', html: '<p>Hello</p>', from: 'Techomato Mail <no-reply@techomato.com>', reply_to: 'boss@techomato.com' } }
+      return { data: { subject: 'Techomato Email is live', html: '<p>Hello</p>', from: 'Techomato Email <no-reply@techomato.com>', reply_to: 'boss@techomato.com' } }
     if (cfg.url === '/admin/announcements/launch') return { data: { sent: ((cfg as { data?: unknown }).data as { recipients: string[] }).recipients.length } }
     if (cfg.url === '/admin/users/u2' && cfg.method === 'patch') return { data: {} }
     if (cfg.url === '/admin/users/u2') {
@@ -85,7 +85,7 @@ describe('admin console', () => {
 
   it('sends the launch email to valid, de-duplicated addresses after confirming', async () => {
     renderAdmin('/admin/announce', 'admin')
-    expect(await screen.findByText('Techomato Mail <no-reply@techomato.com>')).toBeInTheDocument()
+    expect(await screen.findByText('Techomato Email <no-reply@techomato.com>')).toBeInTheDocument()
     const box = screen.getByLabelText('Recipients')
     const send = screen.getByRole('button', { name: 'Send launch email' })
     await userEvent.type(box, 'ana@example.org, nope')

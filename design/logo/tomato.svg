@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">
-  <!-- TMail: a faceted tomato envelope; the flap and sides fold toward the centre. -->
+  <!-- Techomato Email: a faceted tomato envelope; the flap and sides fold toward the centre. -->
   <defs><clipPath id="tm-env"><rect x="3" y="9" width="42" height="30" rx="10"/></clipPath></defs>
   <g clip-path="url(#tm-env)">
     <rect x="3" y="9" width="42" height="30" fill="#c93d24"/>

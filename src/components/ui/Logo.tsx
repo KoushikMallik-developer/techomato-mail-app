@@ -1,6 +1,6 @@
 import { useId } from 'react'
 
-/** TMail mark: a faceted tomato envelope. Source: public/favicon.svg. */
+/** Techomato Email mark: a faceted tomato envelope. Source: public/favicon.svg. */
 export function LogoMark({ className = 'size-8' }: { className?: string }) {
   const clip = useId()
   return (
@@ -26,7 +26,7 @@ export function Logo({ className = '', tone = 'default' }: { className?: string;
     <span className={`inline-flex items-center gap-2.5 ${className}`}>
       <LogoMark />
       <span className={`text-[19px] font-semibold leading-none tracking-[-0.01em] ${tone === 'shell' ? 'text-on-shell' : 'text-fg'}`}>
-        TMail
+        Techomato Email
       </span>
     </span>
   )

@@ -42,7 +42,7 @@ export function AuthCard({ title, subtitle, loading, children }: Props) {
         <div
           className={`flex min-w-0 flex-col px-6 md:justify-center pb-10 pt-8 sm:px-12 sm:py-12 ${loading ? 'pointer-events-none opacity-60' : ''}`}
         >
-          <Link to="/" aria-label="TMail home" className="inline-block w-fit">
+          <Link to="/" aria-label="Techomato Email home" className="inline-block w-fit">
             <Logo />
           </Link>
           <h1 className="mt-8 text-balance text-display font-semibold leading-[1.15] tracking-[-0.02em] text-fg">{title}</h1>
