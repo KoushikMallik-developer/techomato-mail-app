@@ -90,7 +90,7 @@ Category hues (`HUES` in `Avatar.tsx`): 8 mid-tone fills shared by avatars, labe
 - **Logo:** a faceted tomato envelope: a rounded envelope in four tomato reds (`#9b2b16` flap, `#c93d24` body, `#da4b31`/`#b5351e` sides, `#ec6a50` front). Source: `public/favicon.svg`; `LogoMark` inlines the same drawing. No leaves or stem, no tile, no recolouring. Keep clear space of a quarter of its width; minimum size 16px.
 - **Name:** "Techomato Email" in the product and in copy ("your Techomato Email account"); the same name is the email sender name and is used in launch copy. Never "Techomato mail". **Tagline:** "Secure email by Techomato", used everywhere a one-liner is needed (meta, emails, footers, brand panel).
 - **Help:** support@techomato.com.
-- **Assets:** `public/og.png` (1200×630 link preview), `public/email/header.png` (email header), `public/email/tmail-logo.png` (96px logo for email signatures), `public/apple-touch-icon.png` (180px home-screen icon), `public/icon-192.png` and `public/icon-512.png` (web app manifest). Their HTML sources live in `design/banners/`; re-export after changing the logo or tagline.
+- **Assets:** `public/og.png` (1200×630 link preview), `public/email/header.png` (email header), `public/email/email-logo.png` (96px logo for email signatures), `public/apple-touch-icon.png` (180px home-screen icon), `public/icon-192.png` and `public/icon-512.png` (web app manifest). Their HTML sources live in `design/banners/`; re-export after changing the logo or tagline.
 
 ## Email
 

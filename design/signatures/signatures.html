@@ -34,11 +34,11 @@
 
   <section class="card">
     <h2>1 · Techomato Email logo</h2>
-    <div class="sig" id="prev-tmail"></div>
+    <div class="sig" id="prev-email"></div>
     <div class="row">
-      <button data-copy="tmail">Copy signature</button>
-      <button class="ghost" data-source="tmail">Copy HTML source</button>
-      <span class="status" id="status-tmail" role="status"></span>
+      <button data-copy="email">Copy signature</button>
+      <button class="ghost" data-source="email">Copy HTML source</button>
+      <span class="status" id="status-email" role="status"></span>
     </div>
   </section>
 
@@ -54,7 +54,7 @@
 
   <section class="card">
     <h2>How they look in dark mode</h2>
-    <div class="sig dark" id="dark-tmail"></div>
+    <div class="sig dark" id="dark-email"></div>
     <p style="margin:8px 0 0;font-size:13px;color:#69737e">Mail apps in dark mode lighten dark text on their own; the logos have transparent backgrounds.</p>
   </section>
 
@@ -85,9 +85,9 @@
 </td>`
 
   const SIGS = {
-    tmail: (base, dark = false) => `<table cellpadding="0" cellspacing="0" border="0" role="presentation" style="border-collapse:collapse;${FONT}"><tr>
+    email: (base, dark = false) => `<table cellpadding="0" cellspacing="0" border="0" role="presentation" style="border-collapse:collapse;${FONT}"><tr>
 <td style="padding:0 16px 0 0;vertical-align:middle;text-align:center">
-<img src="${base}/email/tmail-logo.png" width="56" height="56" alt="Techomato Email" style="display:block;border:0;width:56px;height:56px;margin:0 auto">
+<img src="${base}/email/email-logo.png" width="56" height="56" alt="Techomato Email" style="display:block;border:0;width:56px;height:56px;margin:0 auto">
 <div style="margin-top:4px;font-size:14px;font-weight:700;line-height:1.2;color:${dark ? '#f4f5f6' : '#1c2229'};${FONT}">Techomato Email</div>
 </td>${details(dark)}</tr></table>`,
     techomato: (base, dark = false) => `<table cellpadding="0" cellspacing="0" border="0" role="presentation" style="border-collapse:collapse;${FONT}"><tr>
@@ -97,7 +97,7 @@
   }
 
   for (const id of Object.keys(SIGS)) document.getElementById(`prev-${id}`).innerHTML = SIGS[id]('')
-  document.getElementById('dark-tmail').innerHTML = SIGS.tmail('', true)
+  document.getElementById('dark-email').innerHTML = SIGS.email('', true)
 
   const say = (id, msg) => {
     const el = document.getElementById(`status-${id}`)

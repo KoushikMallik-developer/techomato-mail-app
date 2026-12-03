@@ -64,7 +64,7 @@ describe('reply and forward rules', () => {
     expect(f.inReplyTo).toBeUndefined()
     expect(f.attachments).toEqual([expect.objectContaining({ filename: 'plan.pdf', status: 'done', ref: { folder: 'INBOX', uid: 7, index: 0 } })])
     expect(f.html).toContain('---------- Forwarded message ---------')
-    expect(f.html).toContain('<div class="tmail-signature">-- <br><b>John</b></div>')
+    expect(f.html).toContain('<div class="email-signature">-- <br><b>John</b></div>')
   })
 
   it('quoted mail cannot run code or load trackers in the editor', () => {

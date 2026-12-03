@@ -56,7 +56,7 @@ const tile = (on: boolean) =>
 /** Fills the signature from a ready-made design with the user's own name and job title. */
 function SignatureTemplate({ onUse }: { onUse: (html: string) => void }) {
   const user = useAppSelector((s) => s.auth.user!)
-  const [style, setStyle] = useState<SignatureStyle>('tmail')
+  const [style, setStyle] = useState<SignatureStyle>('email')
   const [f, setF] = useState<SignatureFields>({ name: user.profile.display_name || user.full_name, title: '', company: '', location: '' })
   const field = (k: keyof SignatureFields, label: string) => (
     <TextField label={label} value={f[k]} onChange={(e) => setF({ ...f, [k]: e.target.value })} />

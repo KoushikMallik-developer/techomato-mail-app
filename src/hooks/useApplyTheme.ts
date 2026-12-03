@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import type { Theme } from '@/features/auth/types'
 
-export const THEME_KEY = 'tmail.theme'
+export const THEME_KEY = 'email.theme'
 
 /** Puts the `dark` class on <html> and remembers the choice for the pre-paint script in index.html. */
 export function useApplyTheme(theme: Theme | undefined) {

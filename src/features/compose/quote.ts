@@ -22,7 +22,7 @@ export function safeQuote(html: string): string {
 }
 
 export const signatureHtml = (signature: string | null | undefined) =>
-  signature ? `<br><br><div class="tmail-signature">-- <br>${signature}</div>` : ''
+  signature ? `<br><br><div class="email-signature">-- <br>${signature}</div>` : ''
 
 const prefixed = (subject: string, prefix: 'Re' | 'Fwd') =>
   new RegExp(`^${prefix}:`, 'i').test(subject.trim()) ? subject : `${prefix}: ${subject}`
@@ -51,7 +51,7 @@ export function replyInit(m: MessageDetail, mode: ReplyMode, me: string, timeZon
     ].join('<br>')
     return {
       subject: prefixed(m.subject, 'Fwd'),
-      html: `<br>${signatureHtml(signature)}<br><div class="tmail-quote">${header}<br><br>${body}</div>`,
+      html: `<br>${signatureHtml(signature)}<br><div class="email-quote">${header}<br><br>${body}</div>`,
       attachments: m.attachments.map((a) => ({
         key: `f${m.uid}-${a.index}`,
         filename: a.filename,
@@ -71,7 +71,7 @@ export function replyInit(m: MessageDetail, mode: ReplyMode, me: string, timeZon
     cc,
     subject: prefixed(m.subject, 'Re'),
     html:
-      `<br>${signatureHtml(signature)}<br><div class="tmail-quote">On ${esc(date)}, ${who(sender)} wrote:<br>` +
+      `<br>${signatureHtml(signature)}<br><div class="email-quote">On ${esc(date)}, ${who(sender)} wrote:<br>` +
       `<blockquote style="margin:0 0 0 .8ex;border-left:1px solid #ccc;padding-left:1ex">${body}</blockquote></div>`,
     inReplyTo: m.message_id || null,
     references: m.references || null,

@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/Button'
 import { useDismiss } from '@/hooks/useDismiss'
 import { fieldClass } from '@/components/ui/TextField'
 
-export const RECENT_SEARCHES_KEY = 'tmail.recentSearches'
+export const RECENT_SEARCHES_KEY = 'email.recentSearches'
 const QUICK = [
   { label: 'Unread', q: 'is:unread', icon: MailOpen },
   { label: 'Starred', q: 'is:starred', icon: Star },

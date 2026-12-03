@@ -53,7 +53,7 @@ const EDITOR = [
   'min-h-[160px] flex-1 overflow-y-auto px-4 py-3 text-sm leading-relaxed text-fg outline-none',
   '[&_ul]:list-disc [&_ul]:pl-[2em] [&_ol]:list-decimal [&_ol]:pl-[2em] [&_img]:h-auto [&_img]:max-w-full',
   '[&_blockquote]:ml-[0.8ex] [&_blockquote]:border-l [&_blockquote]:border-divider [&_blockquote]:pl-[1ex]',
-  '[&_a]:text-primary [&_a]:underline [&_.tmail-quote]:text-fg-muted [&_.tmail-signature]:text-fg-muted',
+  '[&_a]:text-primary [&_a]:underline [&_.email-quote]:text-fg-muted [&_.email-signature]:text-fg-muted',
   'dark:[&_*]:bg-transparent! dark:[&_*]:text-inherit! dark:[&_a]:text-primary!',
 ].join(' ')
 
@@ -137,13 +137,13 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor({ initialH
             <Button variant="text" onClick={() => setLink(null)}>
               Cancel
             </Button>
-            <Button type="submit" form="tmail-link-form">
+            <Button type="submit" form="email-link-form">
               Insert
             </Button>
           </>
         }
       >
-        <form id="tmail-link-form" noValidate onSubmit={insertLink}>
+        <form id="email-link-form" noValidate onSubmit={insertLink}>
           <TextField
             label="Web address or email"
             autoFocus

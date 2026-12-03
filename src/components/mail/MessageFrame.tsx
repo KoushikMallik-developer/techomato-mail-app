@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useAppSelector } from '@/app/store'
 
 // Quoted history as Gmail, Outlook, Yahoo, Thunderbird and Techomato Email itself mark it.
-const QUOTES = '.gmail_quote, .tmail-quote, .yahoo_quoted, .moz-cite-prefix, .moz-cite-prefix ~ blockquote, #appendonsend ~ *, #divRplyFwdMsg, #divRplyFwdMsg ~ *'
+const QUOTES = '.gmail_quote, .email-quote, .yahoo_quoted, .moz-cite-prefix, .moz-cite-prefix ~ blockquote, #appendonsend ~ *, #divRplyFwdMsg, #divRplyFwdMsg ~ *'
 const MIN_ZOOM = 0.5 // below this, wide mail scrolls sideways instead of shrinking further
 // Mail with a background of its own (not white) is designed for white paper; anything else follows the app's theme.
 const BACKGROUND = /(background[\w-]*|bgcolor)\s*[:=]/i
@@ -48,7 +48,7 @@ export function MessageFrame({ html, showImages }: { html: string; showImages: b
       `pre{white-space:pre-wrap}blockquote{margin:0 0 0 .8ex;border-left:1px solid #ccc;padding-left:1ex}` +
       // Themed: colours are copied from the app's tokens on load; color-scheme keeps the frame transparent.
       (themed ? `html{color-scheme:dark}html,body{background:transparent;color:var(--fg)}body *{color:inherit!important;background-color:transparent!important}a{color:var(--primary)!important}blockquote{border-color:var(--divider)!important}` : '') +
-      `html:not(.show-quoted) [data-tmail-quote]{display:none!important}</style>` +
+      `html:not(.show-quoted) [data-email-quote]{display:none!important}</style>` +
       `</head><body>${html}</body></html>`,
     [html, showImages, dark, themed],
   )
@@ -71,9 +71,9 @@ export function MessageFrame({ html, showImages }: { html: string; showImages: b
     }
     // Fold quoted history, but never a forward (that is the message) or the whole body.
     const quotes = [...doc.querySelectorAll<HTMLElement>(QUOTES)].filter((q) => !/Forwarded message|Original Message/i.test(q.textContent ?? ''))
-    quotes.forEach((q) => q.setAttribute('data-tmail-quote', ''))
-    if (quotes.length && !(doc.body.innerText ?? doc.body.textContent ?? '').trim()) quotes.forEach((q) => q.removeAttribute('data-tmail-quote'))
-    setTrimmed(doc.querySelector('[data-tmail-quote]') !== null)
+    quotes.forEach((q) => q.setAttribute('data-email-quote', ''))
+    if (quotes.length && !(doc.body.innerText ?? doc.body.textContent ?? '').trim()) quotes.forEach((q) => q.removeAttribute('data-email-quote'))
+    setTrimmed(doc.querySelector('[data-email-quote]') !== null)
     setShowQuoted(false) // a reload (e.g. showing images) folds the history again
 
     const fit = () => {
