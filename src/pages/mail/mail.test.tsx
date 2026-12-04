@@ -144,6 +144,28 @@ describe('mailbox list', () => {
   })
 })
 
+describe('list width', () => {
+  it('resizes from the keyboard within its limits and remembers the choice', async () => {
+    renderAt(
+      <Routes>
+        <Route path=":folder" element={<MailView />}>
+          <Route path=":uid" element={<MessagePage />} />
+        </Route>
+      </Routes>,
+      { path: '/mail/inbox', route: '/mail/*', state: { auth: { status: 'authenticated', user: readyUser } } },
+    )
+    const handle = await screen.findByRole('separator', { name: 'Resize message list' })
+    handle.focus()
+    await userEvent.keyboard('{End}{ArrowRight}')
+    expect(handle).toHaveAttribute('aria-valuenow', '600')
+    await userEvent.keyboard('{Home}{ArrowLeft}')
+    expect(handle).toHaveAttribute('aria-valuenow', '320')
+    await userEvent.keyboard('{ArrowRight}')
+    expect(localStorage.getItem('email.listWidth')).toBe('336')
+    localStorage.removeItem('email.listWidth')
+  })
+})
+
 describe('reader', () => {
   it('renders the body in a locked-down iframe and blocks remote images until asked', async () => {
     renderMail('/mail/inbox/61')

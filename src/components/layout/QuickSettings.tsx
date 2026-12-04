@@ -1,9 +1,11 @@
 import { X } from 'lucide-react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useAppDispatch, useAppSelector } from '@/app/store'
 import { IconButton } from '@/components/ui/Button'
 import { authApi, type UserUpdate } from '@/features/auth/authApi'
 import { userUpdated } from '@/features/auth/authSlice'
+import { playChime, setSoundEnabled, soundEnabled } from '@/features/mail/newMailSound'
 import type { Density, Theme } from '@/features/auth/types'
 import { showToast } from '@/features/ui/toastSlice'
 import { errorMessage } from '@/lib/api'
@@ -23,6 +25,7 @@ const THEMES: { value: Theme; label: string }[] = [
 export function QuickSettings({ open, onClose }: { open: boolean; onClose: () => void }) {
   const profile = useAppSelector((s) => s.auth.user!.profile)
   const dispatch = useAppDispatch()
+  const [sound, setSound] = useState(soundEnabled)
 
   const save = async (patch: UserUpdate) => {
     try {
@@ -66,6 +69,20 @@ export function QuickSettings({ open, onClose }: { open: boolean; onClose: () =>
           ))}
         </fieldset>
       ))}
+      <label className="-mx-2 mt-6 flex cursor-pointer items-center gap-3 rounded-lg border-t border-divider px-2 pb-2 pt-4 text-sm">
+        <input
+          type="checkbox"
+          checked={sound}
+          onChange={(e) => {
+            const on = e.target.checked
+            setSound(on)
+            setSoundEnabled(on)
+            if (on) playChime() // let them hear it
+          }}
+          className="size-4 accent-primary"
+        />
+        Sound for new mail
+      </label>
     </aside>
   )
 }

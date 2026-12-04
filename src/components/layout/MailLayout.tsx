@@ -6,6 +6,7 @@ import { ComposeDock } from '@/components/compose/ComposeDock'
 import { LabelDialog } from '@/components/mail/LabelDialog'
 import { openCompose } from '@/features/compose/composeSlice'
 import { signatureHtml } from '@/features/compose/quote'
+import { useNewMailSound } from '@/features/mail/newMailSound'
 import { useRealtime } from '@/features/mail/useRealtime'
 import { showToast } from '@/features/ui/toastSlice'
 import { useApplyTheme } from '@/hooks/useApplyTheme'
@@ -29,6 +30,7 @@ export default function MailLayout() {
 
   const mailboxReady = user.mailbox_status === 'ready'
   useRealtime(mailboxReady)
+  useNewMailSound(mailboxReady)
   const whenReady = (fn: () => void) => () =>
     mailboxReady ? fn() : dispatch(showToast(`Your mailbox ${user.email} is still being set up.`))
   const compose = whenReady(() => dispatch(openCompose({ html: signatureHtml(user.profile.signature_html) })))

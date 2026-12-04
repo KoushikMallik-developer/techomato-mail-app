@@ -1,6 +1,5 @@
 import { MoreHorizontal } from 'lucide-react'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { useAppSelector } from '@/app/store'
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 
 // Quoted history as Gmail, Outlook, Yahoo, Thunderbird and Techomato Email itself mark it.
 const QUOTES = '.gmail_quote, .email-quote, .yahoo_quoted, .moz-cite-prefix, .moz-cite-prefix ~ blockquote, #appendonsend ~ *, #divRplyFwdMsg, #divRplyFwdMsg ~ *'
@@ -34,14 +33,28 @@ function canvasColour(doc: Document): number[] | null {
   return null
 }
 
+const deviceDark = () => window.matchMedia?.('(prefers-color-scheme: dark)')
+/** "<app is dark>/<device is dark>", read from the page itself, so it changes only once the theme is really applied. */
+const scheme = () => `${document.documentElement.classList.contains('dark')}/${!!deviceDark()?.matches}`
+function watchScheme(changed: () => void) {
+  const app = new MutationObserver(changed)
+  app.observe(document.documentElement, { attributeFilter: ['class'] })
+  const device = deviceDark()
+  device?.addEventListener('change', changed)
+  return () => {
+    app.disconnect()
+    device?.removeEventListener('change', changed)
+  }
+}
+
 export function MessageFrame({ html, showImages }: { html: string; showImages: boolean }) {
   const ref = useRef<HTMLIFrameElement>(null)
   const [height, setHeight] = useState(160)
   const [trimmed, setTrimmed] = useState(false) // there is quoted history to show
   const [showQuoted, setShowQuoted] = useState(false)
   const [blended, setBlended] = useState(false) // a dark-by-design mail recoloured to the app's surface
-  const theme = useAppSelector((s) => s.auth.user?.profile.theme)
-  const dark = theme === 'dark' || (theme === 'system' && !!window.matchMedia?.('(prefers-color-scheme: dark)').matches)
+  const colours = useSyncExternalStore(watchScheme, scheme)
+  const dark = colours.startsWith('true')
   const themed = dark && !BACKGROUND.test(html.replace(WHITE_BACKGROUND, '')) // the app's surface instead of white paper
   const srcDoc = useMemo(
     () =>
@@ -65,14 +78,19 @@ export function MessageFrame({ html, showImages }: { html: string; showImages: b
     for (const k of ['fg', 'primary', 'divider']) doc.documentElement.style.setProperty(`--${k}`, app.getPropertyValue(`--color-${k}`))
     // Dark mail in the dark app: swap its near-black canvas for the app's surface so it doesn't read as a black slab.
     setBlended(false)
-    const canvas = dark && !themed ? canvasColour(doc) : null
-    if (canvas && (0.2126 * canvas[0] + 0.7152 * canvas[1] + 0.0722 * canvas[2]) / 255 < DARK_CANVAS) {
+    const blend = (triesLeft: number) => {
+      if (!ref.current || ref.current.contentDocument !== doc) return
+      // A frame swapped in by a theme change can report its load before it has anything to hit-test.
+      if (!doc.elementFromPoint(2, 2)) return void (triesLeft && requestAnimationFrame(() => blend(triesLeft - 1)))
+      const canvas = canvasColour(doc)
+      if (!canvas || (0.2126 * canvas[0] + 0.7152 * canvas[1] + 0.0722 * canvas[2]) / 255 >= DARK_CANVAS) return
       const surface = app.getPropertyValue('--color-surface')
       const same = (el: Element) => getComputedStyle(el).backgroundColor.replace(/\s/g, '') === `rgb(${canvas.slice(0, 3).join(',')})`
       doc.querySelectorAll<HTMLElement>('body *').forEach((el) => same(el) && el.style.setProperty('background-color', surface, 'important'))
       doc.documentElement.style.background = doc.body.style.background = surface
       setBlended(true)
     }
+    if (dark && !themed) blend(10)
     // Fold quoted history, but never a forward (that is the message) or the whole body.
     const quotes = [...doc.querySelectorAll<HTMLElement>(QUOTES)].filter((q) => !/Forwarded message|Original Message/i.test(q.textContent ?? ''))
     quotes.forEach((q) => q.setAttribute('data-email-quote', ''))
@@ -108,7 +126,10 @@ export function MessageFrame({ html, showImages }: { html: string; showImages: b
 
   return (
     <>
+      {/* A theme change loads a fresh frame: the mail's own dark styles switch live, but what we measured and
+          recoloured in the old one would not. */}
       <iframe
+        key={colours}
         ref={ref}
         title="Message body"
         sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox"
