@@ -25,7 +25,7 @@ export function Logo({ className = '', tone = 'default' }: { className?: string;
   return (
     <span className={`inline-flex items-center gap-2.5 ${className}`}>
       <LogoMark />
-      <span className={`text-[19px] font-semibold leading-none tracking-[-0.01em] ${tone === 'shell' ? 'text-on-shell' : 'text-fg'}`}>
+      <span className={`whitespace-nowrap text-[19px] font-semibold leading-none tracking-[-0.01em] ${tone === 'shell' ? 'text-on-shell' : 'text-fg'}`}>
         Techomato Email
       </span>
     </span>

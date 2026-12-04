@@ -1,3 +1,4 @@
+import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { ChevronDown, ShieldCheck } from 'lucide-react'
 import { useState } from 'react'
@@ -29,7 +30,7 @@ function IdentifierStep({ onNext }: { onNext: (id: string) => void }) {
         error={formState.errors.identifier?.message}
         {...register('identifier')}
       />
-      <Link to="/forgot-password" className="mt-3 inline-block text-sm font-semibold text-primary hover:underline">
+      <Link to="/forgot-password" className="mt-3 inline-block text-sm font-semibold pointer-coarse:py-3 text-primary hover:underline">
         Forgot password?
       </Link>
       <p className="mt-8 flex items-start gap-2.5 text-sm text-fg-muted">
@@ -92,6 +93,7 @@ function PasswordStep({ identifier }: { identifier: string }) {
 }
 
 export default function LoginPage() {
+  useDocumentTitle('Sign in')
   const [identifier, setIdentifier] = useState<string | null>(null)
   const display = identifier && !identifier.includes('@') ? `${identifier}@${DOMAIN}` : identifier
 

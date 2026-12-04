@@ -21,12 +21,12 @@ Tokens live in `@theme` in `src/index.css`; each `--color-x` is the Tailwind cla
 | `--color-surface` | `#ffffff` | `#181d23` | Work panes, unread rows, cards |
 | `--color-surface-2` | `#f1f3f5` | `#222930` | Chips, skeletons, quiet fills |
 | `--color-surface-3` | `#f7f8f9` | `#1c2228` | Read rows, notices |
-| `--color-fg` / `--color-fg-muted` / `--color-fg-subtle` | `#1c2229` / `#4b5561` / `#69737e` | `#e8eaed` / `#b6bec7` / `#8f99a3` | Text, from strongest to quietest |
+| `--color-fg` / `--color-fg-muted` / `--color-fg-subtle` | `#1c2229` / `#4b5561` / `#5f6974` | `#e8eaed` / `#b6bec7` / `#8f99a3` | Text, from strongest to quietest |
 | `--color-divider` / `--color-outline` | `#e2e5e9` / `#848d97` | `#2b333b` / `#6f7882` | Hairlines / control borders on hover |
 | `--color-primary` | `#c93d24` | `#ff8a70` | Tomato: actions, unread, focus, selection |
 | `--color-primary-container` | `#fbe3dc` | `#4a2119` | Active folder, selected or open row |
 | `--color-star` | `#e0a100` | `#f5c04a` | Starred |
-| `--color-error` / `--color-success` | `#b42318` / `#1d7a46` | `#ff8f86` / `#6fd49a` | States: always paired with an icon or words |
+| `--color-error` / `--color-success` | `#b42318` / `#196a3d` | `#ff8f86` / `#6fd49a` | States: always paired with an icon or words |
 
 | `--color-ink` | `#1c2229` | `#1c2229` | Brand panels that stay ink in both themes: sign-in art, product mock |
 
@@ -56,7 +56,7 @@ Category hues (`HUES` in `Avatar.tsx`): 8 mid-tone fills shared by avatars, labe
 - **Sidebar:** a full-width tomato Compose button, then a "Folders" group showing all seven system folders, then a "Labels" group with colored dots, then the storage meter.
   - Unread counts are tomato. The Drafts total is muted.
   - The collapsed rail shows a tomato dot for unread.
-- **Signature move:** the reading pane. From 1280px wide, the list (440px, 500px from 1536px) sits beside the open message. Below that width you see either the list or the message, never both.
+- **Signature move:** the reading pane. From 1280px wide, the list (400px by default; drag the divider for 320–600px, never more than half) sits beside the open message. Below that width you see either the list or the message, never both.
   - Routes nest under `MailView`, so the list never remounts while you read.
 - **Message row:**
   - Avatar, sender and date on line 1; subject, preview and star on line 2.
@@ -77,7 +77,7 @@ Category hues (`HUES` in `Avatar.tsx`): 8 mid-tone fills shared by avatars, labe
 - **Settings:** a section nav (icon, label, hint) beside a content column of bordered setting cards. Theme and density are picked from preview tiles. A sticky bar appears when there are unsaved changes.
 - **Admin console:** an ink header with "Back to mail", a vertical section nav, stat tiles with tinted icons, and status breakdowns as one proportional bar with a legend. Tables sit in bordered cards.
 - **Auth pages:** a split card (28px radius) on the ink shell with a faint tomato glow. Left half (from 768px): an ink brand panel with the envelope artwork (`public/brand/banner.svg`) and "Your @techomato.com inbox, built for the workday". Right half: logo, a 32px heading, subtitle and the form in one vertically centred column. The same card serves password reset and account setup (`/activate`). Phones get a full-bleed white page with the form at the top.
-- **Landing:** an ink hero with the product preview overlapping the fold, three feature stories each with a small live-looking demo, a three-step "Getting access" section (admin creates, setup email, choose password), a checklist and a closing sign-in band. No sign-up anywhere: employees only.
+- **Landing:** an ink hero banner (headline and actions beside the floating envelope art in `HeroArt.tsx`, tomato glows and a dot grid behind; stacked below 1024px; the art's motion stops under reduced motion) with the product preview overlapping the fold, three feature stories each with a small live-looking demo, a three-step "Getting access" section (admin creates, setup email, choose password), a checklist and a closing sign-in band. No sign-up anywhere: employees only.
 - **Mobile:** a floating tomato Compose button (bottom right). Lists and the reader pad their bottoms to clear it.
 - **States:** skeleton rows while lists load, an icon with a teaching sentence for empty folders, and an "Nothing open" placeholder for the empty reading pane.
 

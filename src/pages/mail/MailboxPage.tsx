@@ -131,7 +131,7 @@ function FilterPills({ value, onChange }: { value: FilterId; onChange: (v: Filte
           role="radio"
           aria-checked={value === f.id}
           onClick={() => onChange(f.id)}
-          className={`h-7 shrink-0 rounded-full px-3 text-xs pointer-coarse:h-9 font-semibold transition-colors ${
+          className={`h-7 shrink-0 rounded-full px-3 text-xs pointer-coarse:h-11 font-semibold transition-colors ${
             value === f.id ? 'bg-fg text-surface' : 'bg-surface-2 text-fg-muted hover:bg-hover hover:text-fg'
           }`}
         >
@@ -143,13 +143,14 @@ function FilterPills({ value, onChange }: { value: FilterId; onChange: (v: Filte
 }
 
 function MessageList({ folder, folders, unread }: { folder: CurrentFolder; folders: Folder[]; unread: number }) {
+  const Heading = useParams().uid ? 'h2' : 'h1' // an open message's subject is then the page's h1
   const [filter, setFilter] = useState<FilterId>('all')
   const active = FILTERS.find((f) => f.id === filter)!
   return (
     <>
       <div className="flex shrink-0 flex-wrap items-center gap-x-3 gap-y-2 px-4 pb-2 pt-3">
         <div className="flex min-w-0 items-baseline gap-2">
-          <h1 className="truncate text-lg font-semibold text-fg">{folder.label}</h1>
+          <Heading className="truncate text-lg font-semibold text-fg">{folder.label}</Heading>
           {unread > 0 && <span className="shrink-0 text-xs font-semibold text-primary">{unread.toLocaleString()} unread</span>}
         </div>
         {folder.role !== 'drafts' && (
@@ -288,8 +289,8 @@ function EmptyBar({ folder }: { folder: CurrentFolder }) {
   }
   return (
     <div className="flex shrink-0 flex-wrap items-center justify-center gap-x-2 gap-y-1 border-t border-divider bg-surface-3 px-4 py-2 text-center text-xs text-fg-muted">
-      <span>Messages here can be deleted forever.</span>
-      <button type="button" className="font-medium text-primary hover:underline" onClick={() => setConfirming(true)}>
+      <span>Deleting from here is permanent.</span>
+      <button type="button" className="min-h-6 font-medium text-primary hover:underline pointer-coarse:min-h-11" onClick={() => setConfirming(true)}>
         {what}
       </button>
       <Dialog

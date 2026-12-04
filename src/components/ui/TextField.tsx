@@ -9,7 +9,7 @@ interface Props extends InputHTMLAttributes<HTMLInputElement> {
 }
 
 /** Compact field (selects, filters, inline inputs) for forms denser than TextField's 56px; focus uses the global outline. */
-export const fieldClass = 'h-9 rounded-lg border border-divider bg-surface px-3 text-sm text-fg hover:border-outline'
+export const fieldClass = 'h-9 pointer-coarse:h-11 rounded-lg border border-divider bg-surface px-3 text-sm text-fg hover:border-outline'
 
 /** Outlined text field with a floating label. */
 export const TextField = forwardRef<HTMLInputElement, Props>(function TextField(

@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/ui/LoadError'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { CheckCircle2, Laptop, Smartphone, XCircle } from 'lucide-react'
 import { useCallback, useEffect, useState } from 'react'
@@ -59,10 +60,13 @@ export function SecurityTab() {
   const [sessions, setSessions] = useState<DeviceSession[] | null>(null)
   const [history, setHistory] = useState<LoginEvent[] | null>(null)
 
+  const [failed, setFailed] = useState({ sessions: false, history: false })
+
   const load = useCallback(() => {
-    authApi.sessions().then(setSessions).catch((e) => dispatch(showToast(errorMessage(e), 'error')))
-    authApi.loginHistory().then(setHistory).catch(() => setHistory([]))
-  }, [dispatch])
+    setFailed({ sessions: false, history: false })
+    authApi.sessions().then(setSessions).catch(() => setFailed((f) => ({ ...f, sessions: true })))
+    authApi.loginHistory().then(setHistory).catch(() => setFailed((f) => ({ ...f, history: true })))
+  }, [])
   useEffect(load, [load])
 
   const act = async (fn: () => Promise<unknown>, done: string) => {
@@ -81,7 +85,9 @@ export function SecurityTab() {
         <ChangePassword />
       </SettingRow>
       <SettingRow label="Your devices">
-        {!sessions ? (
+        {!sessions && failed.sessions ? (
+          <LoadError what="your devices" onRetry={load} />
+        ) : !sessions ? (
           <div className="space-y-3" aria-busy>
             {[0, 1].map((i) => <div key={i} className="h-12 max-w-xl animate-pulse rounded-lg bg-surface-3" />)}
           </div>
@@ -116,15 +122,18 @@ export function SecurityTab() {
         )}
       </SettingRow>
       <SettingRow label="Recent sign-in activity">
+        {!history && failed.history && <LoadError what="your sign-in activity" onRetry={load} />}
         {history?.length === 0 && <p className="text-fg-muted">No activity yet.</p>}
         <ul className="max-w-xl space-y-2">
           {history?.slice(0, 10).map((h, i) => (
             <li key={i} className="flex items-center gap-3">
               {h.action === 'login.succeeded' ? <CheckCircle2 className="size-4 shrink-0 text-success" aria-label="Succeeded" /> : <XCircle className="size-4 shrink-0 text-error" aria-label="Failed" />}
-              <span className="min-w-0 flex-1 truncate">
-                {h.action === 'login.succeeded' ? 'Signed in' : 'Failed sign-in attempt'} · {describeAgent(h.user_agent).label}
-              </span>
-              <span className="shrink-0 text-xs text-fg-muted">{when(h.created_at)}</span>
+              <div className="flex min-w-0 flex-1 flex-col sm:flex-row sm:items-center sm:gap-3">
+                <span className="min-w-0 flex-1">
+                  {h.action === 'login.succeeded' ? 'Signed in' : 'Failed sign-in attempt'} · {describeAgent(h.user_agent).label}
+                </span>
+                <span className="shrink-0 text-xs text-fg-muted">{when(h.created_at)}</span>
+              </div>
             </li>
           ))}
         </ul>

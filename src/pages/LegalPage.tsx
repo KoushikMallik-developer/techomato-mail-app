@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { Logo } from '@/components/ui/Logo'
+import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 
 // DRAFT legal text — must be reviewed and replaced by Techomato before public launch.
 const DOCS = {
@@ -25,6 +26,7 @@ const DOCS = {
 
 export default function LegalPage({ doc }: { doc: keyof typeof DOCS }) {
   const { title, sections } = DOCS[doc]
+  useDocumentTitle(title)
   return (
     <div className="min-h-full bg-bg">
       <header className="bg-shell">
@@ -33,8 +35,8 @@ export default function LegalPage({ doc }: { doc: keyof typeof DOCS }) {
             <Logo tone="shell" />
           </Link>
           <nav className="flex gap-1 text-sm">
-            <Link to="/terms" className={`rounded-lg px-3 py-1.5 ${doc === 'terms' ? 'bg-shell-field font-semibold text-on-shell' : 'text-on-shell-muted hover:text-on-shell'}`}>Terms</Link>
-            <Link to="/privacy" className={`rounded-lg px-3 py-1.5 ${doc === 'privacy' ? 'bg-shell-field font-semibold text-on-shell' : 'text-on-shell-muted hover:text-on-shell'}`}>Privacy</Link>
+            <Link to="/terms" className={`rounded-lg px-3 py-1.5 pointer-coarse:py-3 ${doc === 'terms' ? 'bg-shell-field font-semibold text-on-shell' : 'text-on-shell-muted hover:text-on-shell'}`}>Terms</Link>
+            <Link to="/privacy" className={`rounded-lg px-3 py-1.5 pointer-coarse:py-3 ${doc === 'privacy' ? 'bg-shell-field font-semibold text-on-shell' : 'text-on-shell-muted hover:text-on-shell'}`}>Privacy</Link>
           </nav>
         </div>
       </header>

@@ -17,7 +17,7 @@ import {
 } from '@/features/compose/composeSlice'
 import { fileSize } from '@/features/mail/format'
 import { mailApi, useLimitsQuery } from '@/features/mail/mailApi'
-import { actionToast, showToast } from '@/features/ui/toastSlice'
+import { actionToast, dismissToast, showToast } from '@/features/ui/toastSlice'
 import { errorCode, errorMessage } from '@/lib/api'
 import { Editor, type EditorHandle } from './Editor'
 import { isValidEmail, RecipientInput } from './RecipientInput'
@@ -27,7 +27,9 @@ const hasContent = (w: ComposeState) =>
   w.to.length + w.cc.length + w.bcc.length + w.attachments.length > 0 || !!w.subject.trim() || !!w.html.replace(/<[^>]*>|&nbsp;|\s/g, '')
 
 /** Everything needed to reopen a window after Undo or a failed send. */
-const snapshot = ({ key: _k, initialHtml: _i, revision: _r, saveState: _s, ...rest }: ComposeState) => rest
+const snapshot = ({ key: _k, revision: _r, saveState: _s, ...rest }: ComposeState) => rest
+/** A window brought back this way counts as unsaved, so it autosaves and can't be closed away. */
+const reopened = (w: ComposeState) => ({ ...snapshot(w), revision: 1 })
 
 export function ComposeWindow({ w }: { w: ComposeState }) {
   const dispatch = useAppDispatch()
@@ -78,17 +80,49 @@ export function ComposeWindow({ w }: { w: ComposeState }) {
     () => () => {
       const cur = lastSeen.current
       if (finished.current || cur.revision === savedRevision.current || !hasContent(cur)) return
-      void saving.current.then(() => composeApi.saveDraft(cur)).catch(() => undefined)
+      saving.current = saving.current
+        .then(async () => {
+          const r = await composeApi.saveDraft(cur)
+          // Still open (only taken off screen): the next save must replace this copy, not add another.
+          if (r.uid) dispatch(draftSaved({ key: w.key, draftRef: { folder: r.folder, uid: r.uid }, order: attachmentOrder(cur.attachments).map((a) => a.key) }))
+        })
+        .catch(() => {
+          if (latest() || store.getState().auth.status !== 'authenticated') return
+          dispatch(actionToast("Couldn't save an older draft.", 'Reopen', () => dispatch(openCompose(reopened(cur))), 30_000))
+        })
     },
     [],
   )
 
-  const close = async () => {
+  const unsaved = () => {
     const cur = latest()
-    if (cur && cur.revision !== savedRevision.current && hasContent(cur)) {
-      void save().then(() => dispatch(showToast('Draft saved.')))
+    return !!cur && !finished.current && cur.revision !== savedRevision.current && hasContent(cur)
+  }
+
+  // Autosave waits a moment after typing; until it has succeeded, leaving the page would lose the words.
+  useEffect(() => {
+    const warn = (e: BeforeUnloadEvent) => {
+      if (unsaved()) e.preventDefault()
     }
-    await saving.current
+    window.addEventListener('beforeunload', warn)
+    return () => window.removeEventListener('beforeunload', warn)
+  }, [])
+
+  const close = async () => {
+    const changed = unsaved()
+    await save()
+    await save() // again if more was typed during the first; nothing to do otherwise
+    if (unsaved()) {
+      const uploading = latest()?.attachments.some((a) => a.status === 'uploading')
+      ui({ minimized: false })
+      dispatch(
+        uploading
+          ? showToast('Please wait until your attachments finish uploading.')
+          : showToast("Couldn't save your draft, so this message is still open. Try again, or discard it.", 'error'),
+      )
+      return
+    }
+    if (changed) dispatch(showToast('Draft saved.'))
     finished.current = true
     dispatch(closeCompose(w.key))
   }
@@ -119,15 +153,20 @@ export function ComposeWindow({ w }: { w: ComposeState }) {
       return
     setSending(true)
     finished.current = true
+    // The window closes before the server has the message: say so, and warn if the page is left meanwhile.
+    const hold = (e: BeforeUnloadEvent) => e.preventDefault()
+    window.addEventListener('beforeunload', hold)
+    const note = showToast('Sending…', 'default', { duration: 0 })
     await saving.current // the draft_ref sent must be the newest saved copy
     const cur = latest() ?? w
     dispatch(closeCompose(w.key))
+    dispatch(note)
     try {
       const out = await composeApi.send(cur)
       const undo = async () => {
         try {
           await composeApi.cancel(out.id)
-          dispatch(openCompose(snapshot(cur)))
+          dispatch(openCompose(reopened(cur)))
           dispatch(showToast('Sending undone.'))
         } catch (e) {
           dispatch(showToast(errorCode(e) === 'already_sent' ? 'Too late to undo: your message was already sent.' : errorMessage(e), 'error'))
@@ -138,8 +177,11 @@ export function ComposeWindow({ w }: { w: ComposeState }) {
       dispatch(seconds > 0 ? actionToast('Message sent.', 'Undo', undo, seconds * 1000) : showToast('Message sent.'))
       dispatch(mailApi.util.invalidateTags(['Limits', 'Contacts']))
     } catch (e) {
-      dispatch(openCompose(snapshot(cur)))
+      dispatch(openCompose(reopened(cur)))
       dispatch(showToast(errorMessage(e), 'error'))
+    } finally {
+      window.removeEventListener('beforeunload', hold)
+      dispatch(dismissToast(note.payload.id))
     }
   }
 
@@ -228,12 +270,12 @@ export function ComposeWindow({ w }: { w: ComposeState }) {
           trailing={
             <span className="flex shrink-0 gap-2 text-sm text-fg-muted">
               {!w.showCc && (
-                <button type="button" className="hover:underline" onClick={() => ui({ showCc: true })}>
+                <button type="button" className="min-h-6 min-w-6 px-0.5 hover:underline pointer-coarse:min-h-11 pointer-coarse:min-w-11" onClick={() => ui({ showCc: true })}>
                   Cc
                 </button>
               )}
               {!w.showBcc && (
-                <button type="button" className="hover:underline" onClick={() => ui({ showBcc: true })}>
+                <button type="button" className="min-h-6 min-w-6 px-0.5 hover:underline pointer-coarse:min-h-11 pointer-coarse:min-w-11" onClick={() => ui({ showBcc: true })}>
                   Bcc
                 </button>
               )}
@@ -250,7 +292,7 @@ export function ComposeWindow({ w }: { w: ComposeState }) {
           onChange={(e) => edit({ subject: e.target.value.replace(/[\r\n]/g, ' ') })}
           className="h-10 shrink-0 border-b border-divider bg-transparent px-4 text-sm text-fg outline-none placeholder:text-fg-muted focus:border-primary"
         />
-        <Editor ref={editor} label="Message Body" initialHtml={w.initialHtml} autoFocus={!!w.to.length} onChange={(html) => edit({ html })} />
+        <Editor ref={editor} label="Message Body" initialHtml={w.html} autoFocus={!!w.to.length} onChange={(html) => edit({ html })} />
 
         {w.attachments.length > 0 && (
           <ul aria-label="Attachments" className="mx-4 mb-2 flex max-h-28 shrink-0 flex-col gap-1 overflow-y-auto">

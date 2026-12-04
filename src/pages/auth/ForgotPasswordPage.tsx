@@ -1,3 +1,4 @@
+import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { MailCheck } from 'lucide-react'
 import { useState } from 'react'
@@ -12,6 +13,7 @@ import { identifierSchema } from '@/features/auth/schemas'
 import { errorMessage } from '@/lib/api'
 
 export default function ForgotPasswordPage() {
+  useDocumentTitle('Account recovery')
   const location = useLocation()
   const [sent, setSent] = useState(false)
   const { register, handleSubmit, setError, formState } = useForm<z.infer<typeof identifierSchema>>({

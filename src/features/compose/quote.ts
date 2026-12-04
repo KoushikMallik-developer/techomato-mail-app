@@ -7,13 +7,16 @@ export type ReplyMode = 'reply' | 'replyAll' | 'forward'
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!)
 const who = (a: Address | undefined) => (a ? (a.name ? `${esc(a.name)} &lt;${esc(a.email)}&gt;` : esc(a.email)) : '')
 
-/** Quoted mail goes into our own page (the editor), not a sandbox: drop anything that could act on it. */
-export function safeQuote(html: string): string {
+/**
+ * Quoted mail goes into our own page (the editor), not a sandbox: drop anything that could act on it.
+ * Web images stay only when `keepImages` says the user is already seeing them; otherwise opening the editor would load trackers.
+ */
+export function safeQuote(html: string, keepImages = false): string {
   const doc = new DOMParser().parseFromString(html, 'text/html')
   doc.querySelectorAll('script, style, link, meta, iframe, object, embed, form, base').forEach((el) => el.remove())
-  // Remote images are tracking pixels as often as not; the sandboxed reader blocks them, so the editor must too.
+  const allowed = keepImages ? /^(data|cid|https?):/i : /^(data|cid):/i
   doc.querySelectorAll('img').forEach((img) => {
-    if (!/^(data|cid):/i.test(img.getAttribute('src') ?? '')) img.remove()
+    if (!allowed.test(img.getAttribute('src') ?? '')) img.remove()
   })
   doc.querySelectorAll('*').forEach((el) => {
     for (const attr of [...el.attributes]) if (/^on/i.test(attr.name)) el.removeAttribute(attr.name)
@@ -35,11 +38,11 @@ function uniq(list: Address[]) {
 }
 
 /** Gmail's reply/forward composition rules. */
-export function replyInit(m: MessageDetail, mode: ReplyMode, me: string, timeZone: string, signature: string | null): ComposeInit {
+export function replyInit(m: MessageDetail, mode: ReplyMode, me: string, timeZone: string, signature: string | null, keepImages = false): ComposeInit {
   me = me.toLowerCase()
   const sender = m.from[0]
   const date = fullDate(m.date, timeZone)
-  const body = safeQuote(m.html)
+  const body = safeQuote(m.html, keepImages)
   if (mode === 'forward') {
     const header = [
       '---------- Forwarded message ---------',
@@ -86,7 +89,7 @@ export function draftInit(m: MessageDetail): ComposeInit {
     cc: m.cc,
     bcc: m.bcc,
     subject: m.subject,
-    html: safeQuote(m.html),
+    html: safeQuote(m.html, true), // my own draft: dropping its images here would delete them on the next save
     draftRef: { folder: m.folder, uid: m.uid },
     attachments: m.attachments.map((a) => ({
       key: `d${m.uid}-${a.index}`,

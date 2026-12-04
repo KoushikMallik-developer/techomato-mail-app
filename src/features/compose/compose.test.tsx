@@ -74,6 +74,15 @@ describe('reply and forward rules', () => {
     expect(q).toContain('src="data:image/png;base64,AA"')
   })
 
+  it('keeps web images when forwarding mail whose images are showing, and in my own drafts', () => {
+    const img = 'src="https://tracker.example/p.gif"'
+    expect(replyInit(original, 'forward', me, 'UTC', null).html).not.toContain(img)
+    const f = replyInit(original, 'forward', me, 'UTC', null, true)
+    expect(f.html).toContain(img)
+    expect(f.html).not.toMatch(/script|onerror/)
+    expect(draftInit({ ...original, folder: 'Drafts' }).html).toContain(img)
+  })
+
   it('reopened drafts point their attachments at the draft itself', () => {
     const d = draftInit({ ...original, folder: 'Drafts', bcc: [{ name: '', email: 'boss@example.org' }] })
     expect(d.draftRef).toEqual({ folder: 'Drafts', uid: 7 })

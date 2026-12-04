@@ -91,7 +91,7 @@ export function MessageRow({ message: m, selected, active, showRecipient, timeZo
         aria-checked={selected}
         aria-label={`Select: ${subject}`}
         onClick={stop(onSelect)}
-        className={`relative z-10 inline-flex shrink-0 items-center justify-center rounded-full ${compact ? 'mt-px size-5 rounded-md' : 'mt-0.5 size-9'}`}
+        className={`relative z-10 inline-flex shrink-0 items-center justify-center rounded-full pointer-coarse:after:absolute pointer-coarse:after:-inset-1 ${compact ? 'mt-px size-5 rounded-md pointer-coarse:after:-inset-2.5' : 'mt-0.5 size-9'}`}
       >
         {compact ? (
           selected ? (
@@ -117,7 +117,7 @@ export function MessageRow({ message: m, selected, active, showRecipient, timeZo
         <div className="flex h-5 items-center gap-2">
           <span className={`min-w-0 flex-1 truncate ${unread ? 'font-bold text-fg' : 'text-fg'}`}>{who}</span>
           {m.has_attachments && <Paperclip className="size-3.5 shrink-0 text-fg-subtle" aria-label="Has attachment" />}
-          <span className={`shrink-0 text-xs tabular-nums md:group-hover:hidden md:group-focus-within:hidden ${unread ? 'font-bold text-primary' : 'text-fg-muted'}`}>{date}</span>
+          <span className={`shrink-0 text-xs tabular-nums md:group-hover:hidden md:group-focus-within:hidden ${unread ? 'font-bold text-primary-hover' : 'text-fg-muted'}`}>{date}</span>
           <div className="-my-1.5 hidden items-center md:group-hover:flex md:group-focus-within:flex">
             {onArchive && (
               <RowAction label="Archive" onClick={onArchive}>
@@ -155,7 +155,7 @@ export function groupedRows<T extends MessageSummary>(items: T[], timeZone: stri
     if (group !== last) {
       last = group
       out.push(
-        <li key={`group-${group}`} role="presentation" className="sticky top-0 z-[1] border-b border-divider bg-surface-3 px-4 py-1.5 text-xs font-semibold text-fg-muted">
+        <li key={`group-${group}`} aria-hidden className="sticky top-0 z-[11] border-b border-divider bg-surface-3 px-4 py-1.5 text-xs font-semibold text-fg-muted">
           {group}
         </li>,
       )

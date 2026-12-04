@@ -123,7 +123,8 @@ export function GeneralTab() {
       </SettingRow>
       <SettingRow label="Time zone">
         <select aria-label="Time zone" className={`${fieldClass} w-full max-w-xs`} value={draft.timezone} onChange={(e) => set('timezone', e.target.value)}>
-          {TIMEZONES.map((tz) => (
+          {/* the browser's list has no "UTC" (the default) and only one spelling of renamed zones */}
+          {[...new Set(['UTC', draft.timezone, ...TIMEZONES])].map((tz) => (
             <option key={tz}>{tz}</option>
           ))}
         </select>

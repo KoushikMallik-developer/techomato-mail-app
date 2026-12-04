@@ -57,12 +57,20 @@ api.interceptors.response.use(undefined, async (error: AxiosError<ApiErrorBody>)
         refreshing = null
       })
     await refreshing
-  } catch {
+  } catch (e) {
+    if (isOutage(e)) throw e // the session may be fine; the server just can't say
     onSessionExpired()
     throw error
   }
   return api(original)
 })
+
+/** No answer, or the server's own failure: says nothing about whether we are signed in. */
+export function isOutage(e: unknown): boolean {
+  if (!axios.isAxiosError(e)) return false
+  const status = e.response?.status
+  return !status || status >= 500 || status === 429
+}
 
 /** Human-readable message for any thrown value. */
 export function errorMessage(e: unknown, fallback = 'Something went wrong. Please try again.'): string {

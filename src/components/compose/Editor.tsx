@@ -153,7 +153,7 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor({ initialH
           />
         </form>
       </Dialog>
-      <div role="toolbar" aria-label="Formatting options" className="mx-3 mb-1 flex flex-wrap items-center gap-0.5 rounded-full bg-surface-3 px-2 py-0.5">
+      <div role="toolbar" aria-label="Formatting options" className="mx-3 mb-1 flex items-center gap-0.5 rounded-full bg-surface-3 px-2 py-0.5 pointer-coarse:mx-2 pointer-coarse:px-1">
         {TOOLS.map(({ label: l, icon: Icon, run }) => (
           <button
             key={l}
@@ -166,7 +166,7 @@ export const Editor = forwardRef<EditorHandle, Props>(function Editor({ initialH
               run()
               if (el.current) onChange(el.current.innerHTML)
             }}
-            className="inline-flex size-8 items-center justify-center rounded text-fg-muted hover:bg-hover pointer-coarse:size-11"
+            className="inline-flex size-8 min-w-0 items-center justify-center rounded text-fg-muted hover:bg-hover pointer-coarse:size-11"
           >
             <Icon className="size-4" />
           </button>

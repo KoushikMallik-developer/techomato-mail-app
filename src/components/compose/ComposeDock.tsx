@@ -1,3 +1,4 @@
+import { Outlet } from 'react-router-dom'
 import { useAppSelector } from '@/app/store'
 import { ComposeWindow } from './ComposeWindow'
 
@@ -11,5 +12,15 @@ export function ComposeDock() {
         <ComposeWindow key={w.key} w={w} />
       ))}
     </div>
+  )
+}
+
+/** Keeps messages being written on screen while moving between mail, settings and admin. */
+export default function ComposeLayout() {
+  return (
+    <>
+      <Outlet />
+      <ComposeDock />
+    </>
   )
 }

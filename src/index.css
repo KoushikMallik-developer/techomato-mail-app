@@ -18,7 +18,7 @@
   --color-surface-3: #f7f8f9; /* read rows, subtle fills */
   --color-fg: #1c2229;
   --color-fg-muted: #4b5561;
-  --color-fg-subtle: #69737e;
+  --color-fg-subtle: #5f6974;
   --color-outline: #848d97;
   --color-divider: #e2e5e9;
   --color-hover: rgba(28, 34, 41, 0.06);
@@ -28,7 +28,7 @@
   --color-primary-container: #fbe3dc; /* active folder, selected rows */
   --color-star: #e0a100;
   --color-error: #b42318;
-  --color-success: #1d7a46;
+  --color-success: #196a3d;
   --color-snackbar: #1c2229;
   --color-primary-inverse: #ff9f87; /* action text on the snackbar */
   --color-ink: #1c2229; /* brand panels that stay ink in both themes (sign-in art, product mock) */
@@ -61,7 +61,15 @@
   --animate-drawer: drawer 0.2s cubic-bezier(0.2, 0.9, 0.3, 1);
   --animate-slide-up: slide-up 0.2s ease-out;
   --animate-indeterminate: indeterminate 1.2s ease-in-out infinite;
+  --animate-float: float 6s ease-in-out infinite; /* landing banner only; use as motion-safe: */
+  --animate-route: route 1.2s linear infinite;
 
+  @keyframes float {
+    50% { transform: translateY(-10px); }
+  }
+  @keyframes route {
+    to { stroke-dashoffset: -24; }
+  }
   @keyframes pop {
     from { transform: translateY(-4px) scale(0.98); opacity: 0; }
   }
@@ -141,6 +149,34 @@
   *,
   ::before,
   ::after {
-    @apply motion-reduce:duration-[0.01ms]! motion-reduce:[animation-duration:0.01ms]!;
+    @apply motion-reduce:duration-[0.01ms]! motion-reduce:[animation-duration:0.01ms]! motion-reduce:[animation-iteration-count:1]!;
+  }
+}
+
+/* Admin tables on phones and upright tablets: each row becomes a card, and cells name themselves from data-label.
+   Unlayered on purpose, so it beats the cells' utility classes. */
+@media (width < 64rem) {
+  .stack-table,
+  .stack-table :is(tbody, tr, td) {
+    display: block;
+  }
+  .stack-table thead {
+    display: none;
+  }
+  .stack-table tr {
+    padding-block: 0.5rem;
+  }
+  .stack-table td {
+    max-width: none;
+    padding-block: 0.125rem;
+    text-align: left;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .stack-table td[data-label]::before {
+    content: attr(data-label) ': ';
+    font-family: var(--font-sans);
+    font-size: 0.75rem;
+    color: var(--color-fg-muted);
   }
 }

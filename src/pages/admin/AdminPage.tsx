@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/ui/LoadError'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { AlertTriangle, ArrowLeft, ChevronLeft, ChevronRight, LayoutDashboard, type LucideIcon, Mail, MailCheck, Megaphone, MonitorSmartphone, ScrollText, Send, ShieldAlert, ShieldCheck, UserPlus, Users2 } from 'lucide-react'
 import { useState } from 'react'
@@ -68,13 +69,13 @@ export default function AdminPage() {
   return (
     <div className="flex h-full flex-col bg-bg">
       <header className="flex h-14 shrink-0 items-center gap-3 bg-shell px-4 text-on-shell dark:border-b dark:border-divider">
-        <Link to="/mail/inbox" aria-label="Back to Techomato Email" className="flex items-center gap-2">
+        <Link to="/mail/inbox" aria-label="Back to Techomato Email" className="flex items-center gap-2 pointer-coarse:py-1.5">
           <Logo tone="shell" />
         </Link>
         <span className="flex items-center gap-1.5 rounded-md bg-shell-field px-2.5 py-1 text-sm font-semibold text-on-shell">
-          <ShieldCheck className="size-4" aria-hidden /> Admin console
+          <ShieldCheck className="size-4" aria-hidden /> Admin<span className="max-sm:hidden"> console</span>
         </span>
-        <Link to="/mail/inbox" className="ml-auto hidden h-9 items-center gap-2 rounded-lg px-3 text-sm text-on-shell-muted hover:bg-shell-field-hover hover:text-on-shell sm:inline-flex">
+        <Link to="/mail/inbox" className="ml-auto hidden h-9 items-center gap-2 rounded-lg px-3 text-sm text-on-shell-muted hover:bg-shell-field-hover hover:text-on-shell sm:inline-flex pointer-coarse:h-11">
           <Mail className="size-4" aria-hidden /> Back to mail
         </Link>
         <div className="max-sm:ml-auto">
@@ -88,7 +89,7 @@ export default function AdminPage() {
               key={id}
               to={`/admin/${id}`}
               className={({ isActive }) =>
-                `flex shrink-0 items-center gap-3 whitespace-nowrap rounded-lg px-3 py-2 text-sm transition-colors ${
+                `flex shrink-0 items-center gap-3 whitespace-nowrap rounded-lg px-3 py-2 text-sm transition-colors pointer-coarse:py-3 ${
                   isActive ? 'bg-primary-container font-semibold text-fg' : 'text-fg hover:bg-hover'
                 }`
               }
@@ -102,7 +103,7 @@ export default function AdminPage() {
             </NavLink>
           ))}
         </nav>
-        <main className="mb-2 mr-2 min-h-0 flex-1 overflow-y-auto rounded-xl border border-divider bg-surface max-md:mx-2 md:mt-2">
+        <main tabIndex={0} className="mb-2 mr-2 min-h-0 flex-1 overflow-y-auto rounded-xl border border-divider bg-surface max-md:mx-2 md:mt-2">
           {!id && (
             <div className="border-b border-divider px-6 pb-4 pt-5">
               <h1 className="text-xl font-semibold text-fg">{current.label}</h1>
@@ -171,9 +172,9 @@ function Breakdown({ title, data }: { title: string; data: Record<string, number
 }
 
 function Overview() {
-  const { data, isLoading, error } = useAdminStatsQuery(undefined, { pollingInterval: 60_000 })
+  const { data, isLoading, refetch } = useAdminStatsQuery(undefined, { pollingInterval: 60_000 })
   if (isLoading) return <Muted>Loading…</Muted>
-  if (error || !data) return <Muted>Can't load statistics.</Muted>
+  if (!data) return <LoadError what="the statistics" onRetry={refetch} />
   const users = Object.values(data.users_by_status).reduce((a, b) => a + b, 0)
   return (
     <div className="grid gap-4 p-6 sm:grid-cols-2 lg:grid-cols-4">
@@ -198,7 +199,7 @@ function Users() {
   const [q, setQ] = useState('')
   const [offset, setOffset] = useState(0)
   const [creating, setCreating] = useState(false)
-  const { data, isFetching } = useAdminUsersQuery({ q: q || undefined, limit: PAGE, offset })
+  const { data, currentData, isFetching, error, refetch } = useAdminUsersQuery({ q: q || undefined, limit: PAGE, offset })
   return (
     <div>
       <NewUserDialog open={creating} onClose={() => setCreating(false)} />
@@ -231,8 +232,9 @@ function Users() {
           </div>
         )}
       </div>
-      <div className="m-4 overflow-x-auto rounded-xl border border-divider">
-        <table className={`w-full ${isFetching ? 'opacity-60' : ''}`}>
+      {error && !currentData && !isFetching && <LoadError what="the users" onRetry={refetch} />}
+      <div className={`m-4 overflow-x-auto rounded-xl border border-divider ${error && !currentData ? 'hidden' : ''}`}>
+        <table className={`stack-table w-full ${isFetching ? 'opacity-60' : ''}`}>
           <thead>
             <tr className="border-b border-divider">
               <th className={th}>User</th>
@@ -254,20 +256,21 @@ function Users() {
                     </span>
                   </Link>
                 </td>
-                <td className={td}>{u.role.replace('_', ' ')}</td>
-                <td className={td}>
+                <td className={td} data-label="Role">{u.role.replace('_', ' ')}</td>
+                <td className={td} data-label="Account">
                   <Pill value={u.status} />
                 </td>
-                <td className={td}>
+                <td className={td} data-label="Mailbox">
                   <Pill value={u.mailbox_status} />
                 </td>
-                <td className={`${td} whitespace-nowrap text-fg-muted`}>{when(u.created_at)}</td>
+                <td data-label="Created" className={`${td} whitespace-nowrap text-fg-muted`}>{when(u.created_at)}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
-      {data && !data.items.length && <Muted>No users match.</Muted>}
+      {isFetching && !currentData && <Muted>Loading…</Muted>}
+      {currentData && !currentData.items.length && <Muted>No users match.</Muted>}
     </div>
   )
 }
@@ -344,7 +347,7 @@ function NewUserDialog({ open, onClose }: { open: boolean; onClose: () => void }
 function UserDetail({ id }: { id: string }) {
   const dispatch = useAppDispatch()
   const me = useAppSelector((s) => s.auth.user)
-  const { data: u, isLoading, error } = useAdminUserQuery(id)
+  const { data: u, isLoading, error, refetch } = useAdminUserQuery(id)
   const [update, { isLoading: saving }] = useAdminUpdateUserMutation()
   const [retry] = useAdminRetryProvisioningMutation()
   const [revoke] = useAdminRevokeSessionsMutation()
@@ -354,6 +357,7 @@ function UserDetail({ id }: { id: string }) {
   const [limit, setLimit] = useState<string | null>(null)
 
   if (isLoading) return <Muted>Loading…</Muted>
+  if (!u && error && (error as { status?: number }).status !== 404) return <LoadError what="this user" onRetry={refetch} />
   if (error || !u) return <Muted>User not found.</Muted>
   const self = me?.id === u.id
   const isSuper = me?.role === 'super_admin'
@@ -548,12 +552,13 @@ function UserDetail({ id }: { id: string }) {
 
 function AuditTable({ userId, action }: { userId?: string; action?: string }) {
   const [offset, setOffset] = useState(0)
-  const { data, isLoading } = useAdminAuditQuery({ user_id: userId, action: action || undefined, limit: 50, offset })
-  if (isLoading) return <Muted>Loading…</Muted>
+  const { data, currentData, isFetching, error, refetch } = useAdminAuditQuery({ user_id: userId, action: action || undefined, limit: 50, offset })
+  if (isFetching && !data?.items.length) return <Muted>Loading…</Muted>
+  if (error && !currentData) return <LoadError what="the events" onRetry={refetch} />
   if (!data?.items.length) return <Muted>No events.</Muted>
   return (
     <div className="m-4 overflow-x-auto rounded-xl border border-divider">
-      <table className="w-full">
+      <table className="stack-table w-full">
         <thead>
           <tr className="border-b border-divider">
             <th className={th}>When</th>
@@ -568,9 +573,9 @@ function AuditTable({ userId, action }: { userId?: string; action?: string }) {
             <tr key={e.id} className="border-b border-divider align-top">
               <td className={`${td} whitespace-nowrap text-fg-muted`}>{when(e.created_at)}</td>
               <td className={`${td} font-mono text-xs`}>{e.action}</td>
-              <td className={td}>{e.actor_email ?? '—'}</td>
-              <td className={`${td} text-fg-muted`}>{e.ip ?? '—'}</td>
-              <td className={`${td} max-w-xs break-words font-mono text-xs text-fg-muted`}>
+              <td className={td} data-label="By">{e.actor_email ?? '—'}</td>
+              <td data-label="IP" className={`${td} text-fg-muted`}>{e.ip ?? '—'}</td>
+              <td className={`${td} max-w-xs break-words font-mono text-xs text-fg-muted`} data-label={e.target_id || Object.keys(e.meta).length ? 'Details' : undefined}>
                 {e.target_id && <span className="block">target {e.target_id}</span>}
                 {Object.keys(e.meta).length > 0 && JSON.stringify(e.meta)}
               </td>
@@ -598,7 +603,7 @@ const MAX_RECIPIENTS = 100
 /** The launch letter: paste addresses, check the real rendered email, send one message per person. */
 function Announce() {
   const dispatch = useAppDispatch()
-  const { data: preview } = useAdminLaunchPreviewQuery()
+  const { data: preview, error: previewError, refetch: reloadPreview } = useAdminLaunchPreviewQuery()
   const [send, { isLoading }] = useAdminSendLaunchMutation()
   const [text, setText] = useState('')
   const [confirm, setConfirm] = useState(false)
@@ -657,7 +662,9 @@ function Announce() {
           <dt className="text-fg-muted">Subject</dt>
           <dd className="truncate font-semibold text-fg">{preview?.subject ?? '…'}</dd>
         </dl>
-        <div className="p-4">{preview && <MessageFrame html={preview.html} showImages />}</div>
+        <div className="p-4">
+          {preview ? <MessageFrame html={preview.html} showImages /> : previewError && <LoadError what="the preview" onRetry={reloadPreview} />}
+        </div>
       </section>
 
       <Dialog
@@ -703,8 +710,9 @@ function Audit() {
 
 function Abuse() {
   const [hours, setHours] = useState(24)
-  const { data, isLoading } = useAdminAbuseQuery(hours, { pollingInterval: 60_000 })
-  if (isLoading || !data) return <Muted>Loading…</Muted>
+  const { data, isLoading, refetch } = useAdminAbuseQuery(hours, { pollingInterval: 60_000 })
+  if (isLoading) return <Muted>Loading…</Muted>
+  if (!data) return <LoadError what="the sending report" onRetry={refetch} />
   return (
     <div className="p-6">
       <div className="flex flex-wrap items-center gap-4">
@@ -721,7 +729,7 @@ function Abuse() {
       {data.top_senders.length === 0 ? (
         <p className="text-sm text-fg-muted">No mail sent in this window.</p>
       ) : (
-        <div className="overflow-x-auto rounded-xl border border-divider"><table className="w-full">
+        <div className="overflow-x-auto rounded-xl border border-divider"><table className="stack-table w-full">
           <thead>
             <tr className="border-b border-divider">
               <th className={th}>Sender</th>
@@ -739,9 +747,9 @@ function Abuse() {
                   </Link>
                   {s.sending_disabled && <span className="ml-2"><Pill value="blocked" /></span>}
                 </td>
-                <td className={`${td} text-right tabular-nums`}>{s.messages}</td>
-                <td className={`${td} text-right tabular-nums`}>{s.recipients}</td>
-                <td className={`${td} text-right tabular-nums ${s.failed ? 'text-error' : ''}`}>{s.failed}</td>
+                <td className={`${td} text-right tabular-nums`} data-label="Messages">{s.messages}</td>
+                <td className={`${td} text-right tabular-nums`} data-label="Recipients">{s.recipients}</td>
+                <td className={`${td} text-right tabular-nums ${s.failed ? 'text-error' : ''}`} data-label="Failed">{s.failed}</td>
               </tr>
             ))}
           </tbody>

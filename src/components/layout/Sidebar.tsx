@@ -33,7 +33,7 @@ function FolderLink({ to, label, icon: Icon, count, quiet, dot, expanded, onNavi
       onClick={onNavigate}
       title={expanded ? undefined : label}
       className={({ isActive }) =>
-        `relative flex h-9 items-center gap-3 rounded-lg text-sm transition-colors ${expanded ? 'mx-2 pl-3 pr-2.5' : 'mx-auto w-12 justify-center'}
+        `relative flex h-9 pointer-coarse:h-11 items-center gap-3 rounded-lg text-sm transition-colors ${expanded ? 'mx-2 pl-3 pr-2.5' : 'mx-auto w-12 justify-center'}
         ${isActive ? 'bg-primary-container font-semibold text-fg' : 'text-fg hover:bg-hover'}`
       }
     >

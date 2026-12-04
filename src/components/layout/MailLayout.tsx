@@ -2,7 +2,6 @@ import { Pencil } from 'lucide-react'
 import { useState } from 'react'
 import { Outlet, useNavigate } from 'react-router-dom'
 import { useAppDispatch, useAppSelector } from '@/app/store'
-import { ComposeDock } from '@/components/compose/ComposeDock'
 import { LabelDialog } from '@/components/mail/LabelDialog'
 import { openCompose } from '@/features/compose/composeSlice'
 import { signatureHtml } from '@/features/compose/quote'
@@ -41,6 +40,16 @@ export default function MailLayout() {
 
   return (
     <div className="flex h-full flex-col bg-bg">
+      <a
+        href="#content"
+        onClick={(e) => {
+          e.preventDefault()
+          document.getElementById('content')?.focus()
+        }}
+        className="sr-only rounded-lg bg-primary font-semibold text-on-primary focus:not-sr-only focus:px-4 focus:py-2 focus:fixed focus:left-2 focus:top-2 focus:z-50"
+      >
+        Skip to content
+      </a>
       <TopBar
         menuExpanded={isMobile() ? drawer : expanded}
         onMenu={() => (isMobile() ? setDrawer((d) => !d) : setExpanded((e) => !e))}
@@ -60,7 +69,7 @@ export default function MailLayout() {
             </div>
           </div>
         )}
-        <main className="flex min-w-0 flex-1 flex-col overflow-hidden bg-surface md:my-2 md:mr-2 md:rounded-xl md:border md:border-divider md:shadow-pane">
+        <main id="content" tabIndex={-1} className="flex min-w-0 flex-1 flex-col overflow-hidden bg-surface md:my-2 md:mr-2 md:rounded-xl md:border md:border-divider md:shadow-pane">
           <Outlet />
         </main>
         <QuickSettings open={quick} onClose={() => setQuick(false)} />
@@ -73,7 +82,6 @@ export default function MailLayout() {
       >
         <Pencil className="size-6" aria-hidden />
       </button>
-      <ComposeDock />
       <LabelDialog open={newLabel} onClose={() => setNewLabel(false)} />
     </div>
   )

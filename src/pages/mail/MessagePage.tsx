@@ -56,10 +56,10 @@ function Reader({ folder, folders, uid }: { folder: CurrentFolder; folders: Fold
   }
 
   const me = user?.email.toLowerCase() ?? ''
-  const respond = (mode: ReplyMode) => m && user && dispatch(openCompose(replyInit(m, mode, me, user.profile.timezone, user.profile.signature_html)))
   // Mail from our own domain shows its images at once. shortcut: trusts the From header, so never in Spam, where forged senders land.
   const domain = (e?: string) => e?.split('@')[1]?.toLowerCase()
   const showImages = images || (folder.role !== 'junk' && !!me && domain(m?.from[0]?.email) === domain(me))
+  const respond = (mode: ReplyMode) => m && user && dispatch(openCompose(replyInit(m, mode, me, user.profile.timezone, user.profile.signature_html, showImages)))
   const manyRecipients = !!m && [...m.to, ...m.cc].filter((a) => a.email.toLowerCase() !== me).length > 1
 
   const toolbar = (

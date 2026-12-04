@@ -1,3 +1,4 @@
+import { useDocumentTitle } from '@/hooks/useDocumentTitle'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useState } from 'react'
 import { useForm } from 'react-hook-form'
@@ -19,6 +20,7 @@ export default function ResetPasswordPage({ setup = false }: { setup?: boolean }
   const { register, handleSubmit, setError, formState } = useForm<z.infer<typeof newPasswordSchema>>({
     resolver: zodResolver(newPasswordSchema),
   })
+  useDocumentTitle(state === 'invalid' ? 'Link expired' : setup ? 'Set up your account' : 'Change password')
 
   const submit = handleSubmit(async ({ password }) => {
     try {

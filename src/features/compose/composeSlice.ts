@@ -24,9 +24,8 @@ export interface ComposeWindow {
   cc: Address[]
   bcc: Address[]
   subject: string
-  /** Editor HTML. `initialHtml` seeds the editor once; `html` tracks what the user typed. */
+  /** Editor HTML: what the user typed; the editor reads it only when it appears. */
   html: string
-  initialHtml: string
   attachments: ComposeAttachment[]
   draftRef: MessageRef | null
   replyRef: MessageRef | null
@@ -41,7 +40,7 @@ export interface ComposeWindow {
   revision: number
 }
 
-export type ComposeInit = Partial<Omit<ComposeWindow, 'key' | 'initialHtml' | 'revision' | 'saveState'>>
+export type ComposeInit = Partial<Omit<ComposeWindow, 'key' | 'saveState'>>
 
 let nextKey = 1
 const MAX_OPEN = 3 // like Gmail, older windows minimise first; beyond this the oldest is closed (its draft is saved)
@@ -63,19 +62,16 @@ const composeSlice = createSlice({
         if (state.length > MAX_OPEN) state.shift()
       },
       prepare(init: ComposeInit = {}) {
-        const html = init.html ?? ''
         return {
           payload: {
-            to: [], cc: [], bcc: [], subject: '', attachments: [], draftRef: null, replyRef: null, inReplyTo: null, references: null,
+            to: [], cc: [], bcc: [], subject: '', html: '', attachments: [], draftRef: null, replyRef: null, inReplyTo: null, references: null,
             minimized: false, maximized: false,
             ...init,
             showCc: init.showCc ?? !!init.cc?.length,
             showBcc: init.showBcc ?? !!init.bcc?.length,
             key: `c${nextKey++}`,
-            html,
-            initialHtml: html,
             saveState: 'idle' as const,
-            revision: 0,
+            revision: init.revision ?? 0,
           },
         }
       },

@@ -123,7 +123,7 @@ export function SearchBox({ onSearch }: { onSearch: (q: string) => void }) {
           title="Advanced search"
           aria-expanded={panel === 'advanced'}
           onClick={() => setPanel((p) => (p === 'advanced' ? 'none' : 'advanced'))}
-          className={`mr-1 inline-flex size-8 items-center justify-center rounded-md ${panel === 'none' ? 'text-on-shell-muted hover:bg-shell-field-hover' : 'text-fg-muted hover:bg-hover'}`}
+          className={`mr-1 inline-flex size-8 pointer-coarse:size-10 items-center justify-center rounded-md ${panel === 'none' ? 'text-on-shell-muted hover:bg-shell-field-hover' : 'text-fg-muted hover:bg-hover'}`}
         >
           <SlidersHorizontal className="size-4" />
         </button>

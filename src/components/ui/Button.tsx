@@ -20,7 +20,7 @@ export function Button({
   return (
     <button
       type={type}
-      className={`inline-flex h-9 items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold
+      className={`inline-flex h-9 items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold pointer-coarse:h-11
         transition-[background-color,box-shadow,filter] active:brightness-95 disabled:cursor-not-allowed disabled:opacity-50 disabled:shadow-none disabled:active:brightness-100 ${variants[variant]} ${className}`}
       {...rest}
     />

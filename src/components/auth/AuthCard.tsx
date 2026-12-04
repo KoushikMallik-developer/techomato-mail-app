@@ -53,9 +53,9 @@ export function AuthCard({ title, subtitle, loading, children }: Props) {
       <footer className="flex w-full items-center justify-between gap-4 px-6 py-5 text-xs text-fg-muted sm:max-w-[480px] sm:px-2 sm:text-on-shell-muted md:max-w-[1000px]">
         <span>© {new Date().getFullYear()} Techomato</span>
         <nav className="flex gap-1">
-          <a className="rounded-md px-2 py-1 hover:underline" href="https://techomato.com" target="_blank" rel="noreferrer">Help</a>
-          <Link className="rounded-md px-2 py-1 hover:underline" to="/privacy">Privacy</Link>
-          <Link className="rounded-md px-2 py-1 hover:underline" to="/terms">Terms</Link>
+          <a className="rounded-md px-2 py-1 hover:underline pointer-coarse:py-3.5" href="https://techomato.com" target="_blank" rel="noreferrer">Help</a>
+          <Link className="rounded-md px-2 py-1 hover:underline pointer-coarse:py-3.5" to="/privacy">Privacy</Link>
+          <Link className="rounded-md px-2 py-1 hover:underline pointer-coarse:py-3.5" to="/terms">Terms</Link>
         </nav>
       </footer>
     </div>
@@ -64,5 +64,5 @@ export function AuthCard({ title, subtitle, loading, children }: Props) {
 
 /** Bottom action row: secondary on the left, primary on the right. 40px targets. */
 export function AuthActions({ children }: { children: ReactNode }) {
-  return <div className="mt-8 flex flex-wrap items-center justify-end gap-2 [&>*]:h-10 [&>*]:px-5">{children}</div>
+  return <div className="mt-8 flex flex-wrap items-center justify-end gap-2 [&>*]:h-10 [&>*]:px-5 pointer-coarse:[&>*]:h-11">{children}</div>
 }

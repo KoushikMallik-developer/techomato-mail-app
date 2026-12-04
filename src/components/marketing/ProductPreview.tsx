@@ -97,7 +97,7 @@ export function ProductPreview() {
           <div className="w-full shrink-0 md:w-[46%] md:border-r md:border-[#e2e5e9]">
             <div className="flex items-center gap-2 px-3 pb-1.5 pt-2">
               <span className="text-[13px] font-semibold">Inbox</span>
-              <span className="text-2xs font-semibold text-[#c93d24]">2 unread</span>
+              <span className="text-2xs font-semibold text-[#af321b]">2 unread</span>
               <span className="ml-auto flex gap-1 text-[9px] font-semibold">
                 {['All', 'Unread', 'Starred'].map((f, i) => (
                   <span key={f} className={`rounded-full px-2 py-0.5 ${i === 0 ? 'bg-[#1c2229] text-white' : 'bg-[#f1f3f5] text-[#4b5561]'}`}>
@@ -122,7 +122,7 @@ export function ProductPreview() {
                   <div className="flex items-center gap-1">
                     <span className={`flex-1 truncate ${r.unread ? 'font-bold' : ''}`}>{r.from}</span>
                     {r.clip && <Paperclip className="size-2.5 text-[#69737e]" />}
-                    <span className={`text-2xs ${r.unread ? 'font-bold text-[#c93d24]' : 'text-[#4b5561]'}`}>{r.time}</span>
+                    <span className={`text-2xs ${r.unread ? 'font-bold text-[#af321b]' : 'text-[#4b5561]'}`}>{r.time}</span>
                   </div>
                   <div className="flex items-center gap-1">
                     <span className="min-w-0 flex-1 truncate">

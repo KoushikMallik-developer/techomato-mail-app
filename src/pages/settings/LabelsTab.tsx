@@ -1,3 +1,4 @@
+import { LoadError } from '@/components/ui/LoadError'
 import { useState } from 'react'
 import { useAppDispatch, useAppSelector } from '@/app/store'
 import { LabelDialog } from '@/components/mail/LabelDialog'
@@ -15,12 +16,13 @@ const card = 'rounded-xl border border-divider bg-surface overflow-hidden'
 export function LabelsTab() {
   const dispatch = useAppDispatch()
   const ready = useAppSelector((s) => s.auth.user?.mailbox_status === 'ready')
-  const { data: folders, isLoading } = useFoldersQuery(undefined, { skip: !ready })
+  const { data: folders, isLoading, error, refetch } = useFoldersQuery(undefined, { skip: !ready })
   const [dialog, setDialog] = useState<{ renaming?: string } | null>(null)
   const [removing, setRemoving] = useState<string | null>(null)
   const [remove, { isLoading: deleting }] = useDeleteFolderMutation()
 
   if (!ready) return <p className="text-sm text-fg-muted">Labels are available once your mailbox is ready.</p>
+  if (error && !folders) return <LoadError what="your labels" onRetry={refetch} />
   if (isLoading || !folders) return <p className="text-sm text-fg-muted">Loading…</p>
 
   const confirmRemove = async () => {
